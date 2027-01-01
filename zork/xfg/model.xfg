@@ -10,6 +10,12 @@ kinds {
     blocked { form-help = "Said when you cannot go." }
     per { form-help = "The routine of the source that decides." }
   }
+  # What the Hint button says. Of a room, the first hint whose conditions are all true. See hints.txt for the conditions.
+  hint {
+    when { value = [] }
+    text { form-required = "yes" }
+  }
+  hinted { hints { form-each = "kinds.hint" } }
   room {
     title { form-required = "yes" }
     text { form-help = "Without it, `action` describes the room." }
@@ -21,6 +27,7 @@ kinds {
     pseudo { }
     painting { form-help = "The file art/zork/NAME.jpg. Rooms that look alike share one." }
     exits { form-each = "kinds.exit" }
+    hints { form-each = "kinds.hint" }
   }
   object {
     name { }
@@ -65,6 +72,11 @@ rooms {
       sw { to { value = "rooms.stone-barrow" } needs { value = "flags.won-flag" } }
       in { to { value = "rooms.stone-barrow" } needs { value = "flags.won-flag" } }
     }
+    hints {
+      h1 { when { value = ["won-flag"] } text { value = "A path has opened that was not here before. SOUTHWEST." } }
+      h2 { when { value = ["!moved:advertisement"] } text { value = "There may be something for you in the mailbox. OPEN MAILBOX, then READ LEAFLET." } }
+      h3 { text { value = "The front door never opens. Walk around the house: NORTH, and then on to the back." } }
+    }
   }
   stone-barrow {
     isa = "kinds.room"
@@ -76,6 +88,9 @@ rooms {
     painting { value = "stone-barrow" }
     exits {
       ne { to { value = "rooms.west-of-house" } }
+    }
+    hints {
+      h1 { text { value = "You have found it all. IN, and this story ends and another begins." } }
     }
   }
   north-of-house {
@@ -94,6 +109,9 @@ rooms {
       north { to { value = "rooms.path" } }
       south { blocked { value = "The windows are all boarded." } }
     }
+    hints {
+      h1 { text { value = "There is no way in on this side. EAST takes you behind the house. NORTH is the forest, with a tree worth climbing." } }
+    }
   }
   south-of-house {
     isa = "kinds.room"
@@ -110,6 +128,9 @@ rooms {
       nw { to { value = "rooms.west-of-house" } }
       south { to { value = "rooms.forest-3" } }
       north { blocked { value = "The windows are all boarded." } }
+    }
+    hints {
+      h1 { text { value = "There is no way in on this side. EAST takes you behind the house." } }
     }
   }
   east-of-house {
@@ -129,6 +150,10 @@ rooms {
       west { to { value = "rooms.kitchen" } door { value = "objects.kitchen-window" } }
       in { to { value = "rooms.kitchen" } door { value = "objects.kitchen-window" } }
     }
+    hints {
+      h1 { when { value = ["!open:kitchen-window"] } text { value = "The small window is not quite shut. OPEN WINDOW." } }
+      h2 { text { value = "The window is open. WEST, into the kitchen." } }
+    }
   }
   forest-1 {
     isa = "kinds.room"
@@ -145,6 +170,11 @@ rooms {
       east { to { value = "rooms.path" } }
       south { to { value = "rooms.forest-3" } }
       west { blocked { value = "You would need a machete to go further west." } }
+    }
+    hints {
+      h1 { when { value = ["here:bauble", "!has:bauble"] } text { value = "The bird has dropped something. TAKE BAUBLE." } }
+      h2 { when { value = ["has:canary", "open:egg", "!sing-song"] } text { value = "A songbird lives in these woods, and you have a clockwork one. WIND CANARY." } }
+      h3 { text { value = "The forest goes round in circles. EAST is the path, with the big tree." } }
     }
   }
   forest-2 {
@@ -163,6 +193,11 @@ rooms {
       south { to { value = "rooms.clearing" } }
       west { to { value = "rooms.path" } }
     }
+    hints {
+      h1 { when { value = ["here:bauble", "!has:bauble"] } text { value = "The bird has dropped something. TAKE BAUBLE." } }
+      h2 { when { value = ["has:canary", "open:egg", "!sing-song"] } text { value = "A songbird lives in these woods, and you have a clockwork one. WIND CANARY." } }
+      h3 { text { value = "The forest goes round in circles. WEST is the path, with the big tree." } }
+    }
   }
   mountains {
     isa = "kinds.room"
@@ -178,6 +213,9 @@ rooms {
       east { blocked { value = "The mountains are impassable." } }
       south { to { value = "rooms.forest-2" } }
       west { to { value = "rooms.forest-2" } }
+    }
+    hints {
+      h1 { text { value = "Nobody gets over these mountains. WEST." } }
     }
   }
   forest-3 {
@@ -197,6 +235,11 @@ rooms {
       west { to { value = "rooms.forest-1" } }
       nw { to { value = "rooms.south-of-house" } }
     }
+    hints {
+      h1 { when { value = ["here:bauble", "!has:bauble"] } text { value = "The bird has dropped something. TAKE BAUBLE." } }
+      h2 { when { value = ["has:canary", "open:egg", "!sing-song"] } text { value = "A songbird lives in these woods, and you have a clockwork one. WIND CANARY." } }
+      h3 { text { value = "The forest goes round in circles. NORTHWEST is the house." } }
+    }
   }
   path {
     isa = "kinds.room"
@@ -214,6 +257,12 @@ rooms {
       south { to { value = "rooms.north-of-house" } }
       west { to { value = "rooms.forest-1" } }
     }
+    hints {
+      h1 { when { value = ["here:bauble", "!has:bauble"] } text { value = "The bird has dropped something. TAKE BAUBLE." } }
+      h2 { when { value = ["has:canary", "open:egg", "!sing-song"] } text { value = "A songbird lives in these woods, and you have a clockwork one. WIND CANARY." } }
+      h3 { when { value = ["!moved:egg"] } text { value = "The big tree has low branches. UP." } }
+      h4 { text { value = "SOUTH is the house. NORTH is a clearing with a great many leaves." } }
+    }
   }
   up-a-tree {
     isa = "kinds.room"
@@ -226,6 +275,10 @@ rooms {
     exits {
       down { to { value = "rooms.path" } }
       up { blocked { value = "You cannot climb any higher." } }
+    }
+    hints {
+      h1 { when { value = ["!moved:egg"] } text { value = "The nest is not empty. TAKE EGG, and be careful with it: do not try to open it yourself." } }
+      h2 { text { value = "The nest has given you its treasure. DOWN." } }
     }
   }
   grating-clearing {
@@ -242,6 +295,11 @@ rooms {
       west { to { value = "rooms.forest-1" } }
       south { to { value = "rooms.path" } }
       down { per { value = "grating-exit" } }
+    }
+    hints {
+      h1 { when { value = ["!grate-revealed"] } text { value = "So many leaves, in one pile. MOVE LEAVES." } }
+      h2 { when { value = ["!grunlock"] } text { value = "The grating is locked from below. Somebody in the maze under it has no more use for a key." } }
+      h3 { text { value = "The grating is a back door to the maze. SOUTH leads to the house." } }
     }
   }
   clearing {
@@ -260,6 +318,9 @@ rooms {
       south { to { value = "rooms.forest-3" } }
       west { to { value = "rooms.east-of-house" } }
     }
+    hints {
+      h1 { text { value = "WEST is the house. EAST is a fine view, and a way down to the river." } }
+    }
   }
   kitchen {
     isa = "kinds.room"
@@ -277,6 +338,14 @@ rooms {
       up { to { value = "rooms.attic" } }
       down { to { value = "rooms.studio" } needs { value = "flags.false-flag" } blocked { value = "Only Santa Claus climbs down chimneys." } }
     }
+    hints {
+      h1 { when { value = ["!moved:garlic", "open:sandwich-bag"] } text { value = "TAKE GARLIC. Somebody far below hates the smell." } }
+      h2 { when { value = ["!moved:garlic"] } text { value = "Look in the sack on the table. OPEN SACK, then TAKE GARLIC. Somebody far below hates the smell." } }
+      h3 { when { value = ["!moved:lamp"] } text { value = "Most of this story is dark. WEST, there is a lantern in the next room." } }
+      h4 { when { value = ["!moved:rope"] } text { value = "UP in the attic is a rope, and you will need it. Take a light." } }
+      h5 { when { value = ["loot"] } text { value = "You have treasure with you. WEST, to the trophy case." } }
+      h6 { text { value = "WEST is the living room, and the way down." } }
+    }
   }
   attic {
     isa = "kinds.room"
@@ -288,6 +357,11 @@ rooms {
     painting { value = "attic" }
     exits {
       down { to { value = "rooms.kitchen" } }
+    }
+    hints {
+      h1 { when { value = ["!moved:rope"] } text { value = "TAKE ROPE. A place far below has a railing and a long drop." } }
+      h2 { when { value = ["!moved:knife"] } text { value = "TAKE KNIFE. It is better than the sword against a quick opponent." } }
+      h3 { text { value = "There is nothing more up here. DOWN." } }
     }
   }
   living-room {
@@ -303,6 +377,33 @@ rooms {
       east { to { value = "rooms.kitchen" } }
       west { to { value = "rooms.strange-passage" } needs { value = "flags.magic-flag" } blocked { value = "The door is nailed shut." } }
       down { per { value = "trap-door-exit" } }
+    }
+    hints {
+      h1 { when { value = ["!moved:lamp"] } text { value = "TAKE LAMP, and then TAKE SWORD. You will need both below." } }
+      h2 { when { value = ["won-flag"] } text { value = "You have found everything. Look in the trophy case once more: READ MAP." } }
+      h3 { when { value = ["has:egg", "!open:egg"] } text { value = "Keep the egg out of the case for now. You would only break it, but there is a thief with nimble fingers. Your other treasures go in the case." } }
+      h4 { when { value = ["loot", "!open:trophy-case"] } text { value = "The trophy case is for your treasures. OPEN CASE." } }
+      h5 { when { value = ["has:sceptre", "!rainbow-flag"] } text { value = "Before the sceptre goes in the case, wave it at the end of the rainbow, down by the river. Your other treasures can go in now." } }
+      h6 { when { value = ["has:torch", "!moved:diamond"] } text { value = "Keep the torch until you are done in the coal mine. Your other treasures go in the case." } }
+      h7 { when { value = ["loot"] } text { value = "Put your treasures in the trophy case, one at a time. They count twice: once found, once here." } }
+      h8 { when { value = ["!rug-moved"] } text { value = "That is a big rug for a house with nothing to hide. MOVE RUG." } }
+      h9 { when { value = ["!open:trap-door"] } text { value = "OPEN TRAP DOOR." } }
+      h10 { when { value = ["!on:lamp", "!has:torch"] } text { value = "Light your lamp before you go down." } }
+      h11 { when { value = ["!troll-flag", "!has:sword"] } text { value = "Take the sword with you. Something large lives below." } }
+      h12 { when { value = ["!moved:painting"] } text { value = "Down, and then south from the cellar: a gallery, where the thieves forgot one painting." } }
+      h13 { when { value = ["!moved:bag-of-coins"] } text { value = "Next is the maze: down, north past the troll's room, and west. There are coins in it." } }
+      h14 { when { value = ["!moved:chalice"] } text { value = "Next is the thief. He lives above the cyclops, on the far side of the maze. Give him the egg before you fight him." } }
+      h15 { when { value = ["!low-tide", "!gates-open"] } text { value = "Next is the dam, far to the northeast of the troll's room. With a wrench you can empty the lake behind it." } }
+      h16 { when { value = ["!moved:torch"] } text { value = "Next is the temple. Take the rope, and go southeast from the round room." } }
+      h17 { when { value = ["!moved:skull"] } text { value = "Next is Hades, below the temple. You need the bell, the candles, the black book and matches." } }
+      h18 { when { value = ["!moved:coffin"] } text { value = "There is still a gold coffin under the temple. The only way out with it is to pray." } }
+      h19 { when { value = ["!moved:pot-of-gold"] } text { value = "Something royal from the coffin works at the end of the rainbow, down by the river." } }
+      h20 { when { value = ["!moved:emerald"] } text { value = "Next is the river. The plastic below the dam is a boat, if you find a pump on the north side of the lake." } }
+      h21 { when { value = ["!moved:bar"] } text { value = "East of the round room is a loud room with a platinum bar." } }
+      h22 { when { value = ["!moved:trunk"] } text { value = "The bottom of the empty lake is worth a look." } }
+      h23 { when { value = ["!moved:trident"] } text { value = "North of the empty lake is a drowned room with a trident." } }
+      h24 { when { value = ["!moved:diamond"] } text { value = "Last is the coal mine, behind the mirror. Take the torch, the lamp, the garlic and the screwdriver." } }
+      h25 { text { value = "If a treasure is missing from the case, the thief has probably walked off with it. Look where he lives." } }
     }
   }
   cellar {
@@ -320,6 +421,13 @@ rooms {
       up { to { value = "rooms.living-room" } door { value = "objects.trap-door" } }
       west { blocked { value = "You try to ascend the ramp, but it is impossible, and you slide back down." } }
     }
+    hints {
+      h1 { when { value = ["loot", "open:trap-door"] } text { value = "UP, and put your treasure in the case." } }
+      h2 { when { value = ["!moved:painting"] } text { value = "SOUTH is an art gallery, and not everything in it is stolen." } }
+      h3 { when { value = ["!troll-flag", "has:sword"] } text { value = "NORTH. There is a troll, so have your sword ready." } }
+      h4 { when { value = ["!troll-flag"] } text { value = "NORTH is a troll. You want the sword from the living room first." } }
+      h5 { text { value = "NORTH is the way to everything else. The trap door stays open once you have opened it a second time." } }
+    }
   }
   troll-room {
     isa = "kinds.room"
@@ -333,6 +441,12 @@ rooms {
       south { to { value = "rooms.cellar" } }
       east { to { value = "rooms.ew-passage" } needs { value = "flags.troll-flag" } blocked { value = "The troll fends you off with a menacing gesture." } }
       west { to { value = "rooms.maze-1" } needs { value = "flags.troll-flag" } blocked { value = "The troll fends you off with a menacing gesture." } }
+    }
+    hints {
+      h1 { when { value = ["!troll-flag", "has:sword"] } text { value = "He will not let you pass. ATTACK TROLL WITH SWORD, and don't stop." } }
+      h2 { when { value = ["!troll-flag"] } text { value = "You can't pass him without a weapon. The sword is in the living room." } }
+      h3 { when { value = ["!magic-flag"] } text { value = "WEST is the maze, with coins, a cyclops and a thief. EAST is everything else." } }
+      h4 { text { value = "EAST to the round room, the dam and the temple. SOUTH is the cellar." } }
     }
   }
   east-of-chasm {
@@ -348,6 +462,11 @@ rooms {
       east { to { value = "rooms.gallery" } }
       down { blocked { value = "The chasm probably leads straight to the infernal regions." } }
     }
+    hints {
+      h1 { when { value = ["!moved:painting"] } text { value = "EAST is an art gallery." } }
+      h2 { when { value = ["loot", "!open:trap-door"] } text { value = "Somebody has shut the trap door. EAST, and through the gallery, is another way up." } }
+      h3 { text { value = "The chasm has no bottom. NORTH is the cellar." } }
+    }
   }
   gallery {
     isa = "kinds.room"
@@ -359,6 +478,11 @@ rooms {
     exits {
       west { to { value = "rooms.east-of-chasm" } }
       north { to { value = "rooms.studio" } }
+    }
+    hints {
+      h1 { when { value = ["!moved:painting"] } text { value = "The vandals left one. TAKE PAINTING." } }
+      h2 { when { value = ["loot", "!open:trap-door"] } text { value = "The trap door is shut, but there is a chimney in the next room. NORTH." } }
+      h3 { text { value = "WEST goes back to the cellar. NORTH is a studio with a chimney." } }
     }
   }
   studio {
@@ -374,6 +498,9 @@ rooms {
       south { to { value = "rooms.gallery" } }
       up { per { value = "up-chimney-function" } }
     }
+    hints {
+      h1 { text { value = "You can squeeze UP the chimney to the kitchen, with your lamp and one more thing, but never empty-handed." } }
+    }
   }
   maze-1 {
     isa = "kinds.room"
@@ -388,6 +515,9 @@ rooms {
       south { to { value = "rooms.maze-2" } }
       west { to { value = "rooms.maze-4" } }
     }
+    hints {
+      h1 { text { value = "Drop things to mark the rooms, or trust me. SOUTH." } }
+    }
   }
   maze-2 {
     isa = "kinds.room"
@@ -400,6 +530,9 @@ rooms {
       south { to { value = "rooms.maze-1" } }
       down { per { value = "maze-diodes" } }
       east { to { value = "rooms.maze-3" } }
+    }
+    hints {
+      h1 { text { value = "EAST." } }
     }
   }
   maze-3 {
@@ -414,6 +547,9 @@ rooms {
       north { to { value = "rooms.maze-4" } }
       up { to { value = "rooms.maze-5" } }
     }
+    hints {
+      h1 { text { value = "UP." } }
+    }
   }
   maze-4 {
     isa = "kinds.room"
@@ -427,6 +563,9 @@ rooms {
       north { to { value = "rooms.maze-1" } }
       east { to { value = "rooms.dead-end-1" } }
     }
+    hints {
+      h1 { text { value = "This is not the way. WEST." } }
+    }
   }
   dead-end-1 {
     isa = "kinds.room"
@@ -437,6 +576,9 @@ rooms {
     painting { value = "dead-end" }
     exits {
       south { to { value = "rooms.maze-4" } }
+    }
+    hints {
+      h1 { text { value = "SOUTH." } }
     }
   }
   maze-5 {
@@ -451,6 +593,11 @@ rooms {
       north { to { value = "rooms.maze-3" } }
       sw { to { value = "rooms.maze-6" } }
     }
+    hints {
+      h1 { when { value = ["!moved:bag-of-coins"] } text { value = "TAKE COINS, and then TAKE KEY. Leave the bones and the rusty knife in peace." } }
+      h2 { when { value = ["!moved:keys"] } text { value = "TAKE KEY. It fits a grating." } }
+      h3 { text { value = "The cyclops is SOUTHWEST from here, and then a few more turns." } }
+    }
   }
   dead-end-2 {
     isa = "kinds.room"
@@ -461,6 +608,9 @@ rooms {
     painting { value = "dead-end" }
     exits {
       west { to { value = "rooms.maze-5" } }
+    }
+    hints {
+      h1 { text { value = "WEST." } }
     }
   }
   maze-6 {
@@ -475,6 +625,10 @@ rooms {
       east { to { value = "rooms.maze-7" } }
       west { to { value = "rooms.maze-6" } }
       up { to { value = "rooms.maze-9" } }
+    }
+    hints {
+      h1 { when { value = ["!moved:bag-of-coins"] } text { value = "DOWN is somebody who was less lucky than you, and what they carried." } }
+      h2 { text { value = "EAST, towards the cyclops." } }
     }
   }
   maze-7 {
@@ -491,6 +645,10 @@ rooms {
       east { to { value = "rooms.maze-8" } }
       south { to { value = "rooms.maze-15" } }
     }
+    hints {
+      h1 { when { value = ["!moved:bag-of-coins"] } text { value = "WEST, if you want the coins." } }
+      h2 { text { value = "SOUTH, towards the cyclops." } }
+    }
   }
   maze-8 {
     isa = "kinds.room"
@@ -504,6 +662,9 @@ rooms {
       west { to { value = "rooms.maze-8" } }
       se { to { value = "rooms.dead-end-3" } }
     }
+    hints {
+      h1 { text { value = "NORTHEAST." } }
+    }
   }
   dead-end-3 {
     isa = "kinds.room"
@@ -514,6 +675,9 @@ rooms {
     painting { value = "dead-end" }
     exits {
       north { to { value = "rooms.maze-8" } }
+    }
+    hints {
+      h1 { text { value = "NORTH." } }
     }
   }
   maze-9 {
@@ -531,6 +695,9 @@ rooms {
       west { to { value = "rooms.maze-12" } }
       nw { to { value = "rooms.maze-9" } }
     }
+    hints {
+      h1 { text { value = "NORTH." } }
+    }
   }
   maze-10 {
     isa = "kinds.room"
@@ -543,6 +710,9 @@ rooms {
       east { to { value = "rooms.maze-9" } }
       west { to { value = "rooms.maze-13" } }
       up { to { value = "rooms.maze-11" } }
+    }
+    hints {
+      h1 { text { value = "EAST." } }
     }
   }
   maze-11 {
@@ -558,6 +728,9 @@ rooms {
       nw { to { value = "rooms.maze-13" } }
       sw { to { value = "rooms.maze-12" } }
     }
+    hints {
+      h1 { text { value = "NORTHEAST is a room with a grating, and the way out to the forest. DOWN leads back into the maze." } }
+    }
   }
   grating-room {
     isa = "kinds.room"
@@ -570,6 +743,12 @@ rooms {
     exits {
       sw { to { value = "rooms.maze-11" } }
       up { to { value = "rooms.grating-clearing" } door { value = "objects.grate" } blocked { value = "The grating is closed." } }
+    }
+    hints {
+      h1 { when { value = ["!grunlock", "has:keys"] } text { value = "UNLOCK GRATE WITH KEY." } }
+      h2 { when { value = ["!grunlock"] } text { value = "The grating is locked. The key lies beside a skeleton in the maze." } }
+      h3 { when { value = ["!open:grate"] } text { value = "OPEN GRATE." } }
+      h4 { text { value = "UP is the forest. SOUTHWEST is the maze." } }
     }
   }
   maze-12 {
@@ -586,6 +765,9 @@ rooms {
       up { to { value = "rooms.maze-9" } }
       north { to { value = "rooms.dead-end-4" } }
     }
+    hints {
+      h1 { text { value = "UP." } }
+    }
   }
   dead-end-4 {
     isa = "kinds.room"
@@ -596,6 +778,9 @@ rooms {
     painting { value = "dead-end" }
     exits {
       south { to { value = "rooms.maze-12" } }
+    }
+    hints {
+      h1 { text { value = "SOUTH." } }
     }
   }
   maze-13 {
@@ -611,6 +796,9 @@ rooms {
       south { to { value = "rooms.maze-10" } }
       west { to { value = "rooms.maze-11" } }
     }
+    hints {
+      h1 { text { value = "EAST." } }
+    }
   }
   maze-14 {
     isa = "kinds.room"
@@ -625,6 +813,10 @@ rooms {
       ne { to { value = "rooms.maze-7" } }
       south { to { value = "rooms.maze-7" } }
     }
+    hints {
+      h1 { when { value = ["!moved:bag-of-coins"] } text { value = "NORTHEAST." } }
+      h2 { text { value = "WEST, and you are nearly at the cyclops." } }
+    }
   }
   maze-15 {
     isa = "kinds.room"
@@ -637,6 +829,10 @@ rooms {
       west { to { value = "rooms.maze-14" } }
       south { to { value = "rooms.maze-7" } }
       se { to { value = "rooms.cyclops-room" } }
+    }
+    hints {
+      h1 { when { value = ["!moved:bag-of-coins"] } text { value = "SOUTH for the coins. SOUTHEAST is a cyclops." } }
+      h2 { text { value = "SOUTHEAST is the cyclops. He is less brave than he looks." } }
     }
   }
   cyclops-room {
@@ -652,6 +848,12 @@ rooms {
       east { to { value = "rooms.strange-passage" } needs { value = "flags.magic-flag" } blocked { value = "The east wall is solid rock." } }
       up { to { value = "rooms.treasure-room" } needs { value = "flags.cyclops-flag" } blocked { value = "The cyclops doesn't look like he'll let you past." } }
     }
+    hints {
+      h1 { when { value = ["!cyclops-flag", "!magic-flag"] } text { value = "A Greek once blinded his father, and he still runs from the name. ULYSSES." } }
+      h2 { when { value = ["!moved:chalice"] } text { value = "UP is where the thief lives. Bring the egg for him, and the knife for afterwards." } }
+      h3 { when { value = ["magic-flag"] } text { value = "He left in a hurry, through the wall. EAST is a short way home." } }
+      h4 { text { value = "UP is where the thief lives." } }
+    }
   }
   strange-passage {
     isa = "kinds.room"
@@ -664,6 +866,9 @@ rooms {
       west { to { value = "rooms.cyclops-room" } }
       in { to { value = "rooms.cyclops-room" } }
       east { to { value = "rooms.living-room" } }
+    }
+    hints {
+      h1 { text { value = "This is the short way between the cyclops and the house. EAST is the living room." } }
     }
   }
   treasure-room {
@@ -678,6 +883,14 @@ rooms {
     painting { value = "treasure-room" }
     exits {
       down { to { value = "rooms.cyclops-room" } }
+    }
+    hints {
+      h1 { when { value = ["here:thief", "has:egg", "!open:egg"] } text { value = "He can open it without a scratch. GIVE EGG TO THIEF." } }
+      h2 { when { value = ["here:thief", "in:egg/thief", "!open:egg"] } text { value = "He works best alone. Go away for a few turns, and come back with the knife." } }
+      h3 { when { value = ["here:thief", "has:knife"] } text { value = "ATTACK THIEF WITH KNIFE. If it goes badly, leave and rest. He is weaker when you have more points." } }
+      h4 { when { value = ["here:thief"] } text { value = "This is his home, and he will fight for it. The knife from the attic is the best weapon." } }
+      h5 { when { value = ["!moved:chalice"] } text { value = "TAKE CHALICE, and everything else that he has stolen." } }
+      h6 { text { value = "Take everything that he has stolen, the egg too. Then DOWN." } }
     }
   }
   reservoir-south {
@@ -696,6 +909,12 @@ rooms {
       west { to { value = "rooms.stream-view" } }
       north { to { value = "rooms.reservoir" } needs { value = "flags.low-tide" } blocked { value = "You would drown." } }
     }
+    hints {
+      h1 { when { value = ["low-tide", "!moved:trunk"] } text { value = "The lake is gone. NORTH, and look at the bottom." } }
+      h2 { when { value = ["low-tide"] } text { value = "The lake is gone, and you can walk across. NORTH is the pump, and a drowned room." } }
+      h3 { when { value = ["gates-open"] } text { value = "The water is falling. WAIT a few turns." } }
+      h4 { text { value = "The water is too deep. EAST is the dam, and there you can do something about it." } }
+    }
   }
   reservoir {
     isa = "kinds.room"
@@ -713,6 +932,12 @@ rooms {
       west { to { value = "rooms.in-stream" } }
       down { blocked { value = "The dam blocks your way." } }
     }
+    hints {
+      h1 { when { value = ["low-tide", "!moved:trunk"] } text { value = "Somebody lost their luggage here. TAKE TRUNK." } }
+      h2 { when { value = ["!moved:pump"] } text { value = "NORTH is a pump." } }
+      h3 { when { value = ["!moved:trident"] } text { value = "NORTH, and on, is a drowned room." } }
+      h4 { text { value = "SOUTH, before anybody closes the dam." } }
+    }
   }
   reservoir-north {
     isa = "kinds.room"
@@ -727,6 +952,11 @@ rooms {
       north { to { value = "rooms.atlantis-room" } }
       south { to { value = "rooms.reservoir" } needs { value = "flags.low-tide" } blocked { value = "You would drown." } }
     }
+    hints {
+      h1 { when { value = ["!moved:pump"] } text { value = "TAKE PUMP. A pile of plastic below the dam is waiting for it." } }
+      h2 { when { value = ["!moved:trident"] } text { value = "NORTH is a room that was under water for a long time." } }
+      h3 { text { value = "SOUTH is the way back over the bottom of the lake." } }
+    }
   }
   stream-view {
     isa = "kinds.room"
@@ -740,6 +970,9 @@ rooms {
     exits {
       east { to { value = "rooms.reservoir-south" } }
       west { blocked { value = "The stream emerges from a spot too small for you to enter." } }
+    }
+    hints {
+      h1 { text { value = "There is nothing to find along the stream. EAST is the lake." } }
     }
   }
   in-stream {
@@ -758,6 +991,9 @@ rooms {
       down { to { value = "rooms.reservoir" } }
       east { to { value = "rooms.reservoir" } }
     }
+    hints {
+      h1 { text { value = "The stream is too narrow further up. EAST is the lake." } }
+    }
   }
   mirror-room-1 {
     isa = "kinds.room"
@@ -771,6 +1007,9 @@ rooms {
       west { to { value = "rooms.twisting-passage" } }
       east { to { value = "rooms.small-cave" } }
     }
+    hints {
+      h1 { text { value = "NORTH, and then west, is the coal mine. The mirror goes back to its twin: rub it." } }
+    }
   }
   mirror-room-2 {
     isa = "kinds.room"
@@ -783,6 +1022,11 @@ rooms {
       west { to { value = "rooms.winding-passage" } }
       north { to { value = "rooms.narrow-passage" } }
       east { to { value = "rooms.tiny-cave" } }
+    }
+    hints {
+      h1 { when { value = ["!mirror-mung", "!moved:jade"] } text { value = "There are two of these mirrors. RUB MIRROR, and you are at the other one, near the coal mine." } }
+      h2 { when { value = ["!lld-flag"] } text { value = "EAST, and down, is Hades. NORTH is the round room." } }
+      h3 { text { value = "NORTH is the round room." } }
     }
   }
   small-cave {
@@ -799,6 +1043,9 @@ rooms {
       south { to { value = "rooms.atlantis-room" } }
       west { to { value = "rooms.twisting-passage" } }
     }
+    hints {
+      h1 { text { value = "NORTH is a mirror, and behind it the coal mine. DOWN is the drowned room." } }
+    }
   }
   tiny-cave {
     isa = "kinds.room"
@@ -814,6 +1061,10 @@ rooms {
       west { to { value = "rooms.winding-passage" } }
       down { to { value = "rooms.entrance-to-hades" } }
     }
+    hints {
+      h1 { when { value = ["!lld-flag"] } text { value = "DOWN is Hades. Take the bell, the black book, the candles and matches, or you will only be laughed at." } }
+      h2 { text { value = "NORTH is the mirror room." } }
+    }
   }
   cold-passage {
     isa = "kinds.room"
@@ -825,6 +1076,9 @@ rooms {
     exits {
       south { to { value = "rooms.mirror-room-1" } }
       west { to { value = "rooms.slide-room" } }
+    }
+    hints {
+      h1 { text { value = "WEST leads to the coal mine. SOUTH is a mirror." } }
     }
   }
   narrow-passage {
@@ -838,6 +1092,9 @@ rooms {
       north { to { value = "rooms.round-room" } }
       south { to { value = "rooms.mirror-room-2" } }
     }
+    hints {
+      h1 { text { value = "NORTH is the round room. SOUTH is a mirror." } }
+    }
   }
   winding-passage {
     isa = "kinds.room"
@@ -849,6 +1106,9 @@ rooms {
     exits {
       north { to { value = "rooms.mirror-room-2" } }
       east { to { value = "rooms.tiny-cave" } }
+    }
+    hints {
+      h1 { text { value = "NORTH is a mirror. EAST is a cave with a way down." } }
     }
   }
   twisting-passage {
@@ -862,6 +1122,9 @@ rooms {
       north { to { value = "rooms.mirror-room-1" } }
       east { to { value = "rooms.small-cave" } }
     }
+    hints {
+      h1 { text { value = "NORTH is a mirror. EAST is a cave with a way down." } }
+    }
   }
   atlantis-room {
     isa = "kinds.room"
@@ -874,6 +1137,10 @@ rooms {
     exits {
       up { to { value = "rooms.small-cave" } }
       south { to { value = "rooms.reservoir-north" } }
+    }
+    hints {
+      h1 { when { value = ["!moved:trident"] } text { value = "Poseidon left something behind. TAKE TRIDENT." } }
+      h2 { text { value = "UP is a cave, and further on the coal mine. SOUTH is the lake." } }
     }
   }
   ew-passage {
@@ -891,6 +1158,9 @@ rooms {
       down { to { value = "rooms.chasm-room" } }
       north { to { value = "rooms.chasm-room" } }
     }
+    hints {
+      h1 { text { value = "EAST is the round room, where all the ways meet. WEST is the troll's room." } }
+    }
   }
   round-room {
     isa = "kinds.room"
@@ -905,6 +1175,12 @@ rooms {
       north { to { value = "rooms.ns-passage" } }
       south { to { value = "rooms.narrow-passage" } }
       se { to { value = "rooms.engravings-cave" } }
+    }
+    hints {
+      h1 { when { value = ["has:rope", "!dome-flag"] } text { value = "You have a rope. SOUTHEAST, there is a place for it." } }
+      h2 { when { value = ["!low-tide", "!gates-open"] } text { value = "NORTH, and then northeast, is a dam with something to adjust." } }
+      h3 { when { value = ["!moved:bar"] } text { value = "EAST is a very loud room, with a platinum bar." } }
+      h4 { text { value = "NORTH is the dam, EAST the loud room, SOUTHEAST the temple, SOUTH the mirror room, and WEST the way home." } }
     }
   }
   deep-canyon {
@@ -921,6 +1197,10 @@ rooms {
       sw { to { value = "rooms.ns-passage" } }
       down { to { value = "rooms.loud-room" } }
     }
+    hints {
+      h1 { when { value = ["!low-tide", "!gates-open"] } text { value = "EAST is the dam that holds back all this water." } }
+      h2 { text { value = "NORTHWEST is the lake, EAST the dam, and DOWN the loud room." } }
+    }
   }
   damp-cave {
     isa = "kinds.room"
@@ -934,6 +1214,9 @@ rooms {
       west { to { value = "rooms.loud-room" } }
       east { to { value = "rooms.white-cliffs-north" } }
       south { blocked { value = "It is too narrow for most insects." } }
+    }
+    hints {
+      h1 { text { value = "There is nothing here but mud. WEST. The crack to the east ends at the river." } }
     }
   }
   loud-room {
@@ -949,6 +1232,11 @@ rooms {
       west { to { value = "rooms.round-room" } }
       up { to { value = "rooms.deep-canyon" } }
     }
+    hints {
+      h1 { when { value = ["!moved:bar", "!loud-flag"] } text { value = "The room repeats everything, so give it a word for that. ECHO." } }
+      h2 { when { value = ["!moved:bar"] } text { value = "TAKE BAR." } }
+      h3 { text { value = "The room has nothing more to say. WEST." } }
+    }
   }
   ns-passage {
     isa = "kinds.room"
@@ -961,6 +1249,9 @@ rooms {
       north { to { value = "rooms.chasm-room" } }
       ne { to { value = "rooms.deep-canyon" } }
       south { to { value = "rooms.round-room" } }
+    }
+    hints {
+      h1 { text { value = "NORTHEAST leads to the dam. SOUTH is the round room." } }
     }
   }
   chasm-room {
@@ -979,6 +1270,9 @@ rooms {
       south { to { value = "rooms.ns-passage" } }
       down { blocked { value = "Are you out of your mind?" } }
     }
+    hints {
+      h1 { text { value = "The chasm has no bottom. NORTHEAST is the lake." } }
+    }
   }
   entrance-to-hades {
     isa = "kinds.room"
@@ -994,6 +1288,16 @@ rooms {
       in { to { value = "rooms.land-of-living-dead" } needs { value = "flags.lld-flag" } blocked { value = "Some invisible force prevents you from passing through the gate." } }
       south { to { value = "rooms.land-of-living-dead" } needs { value = "flags.lld-flag" } blocked { value = "Some invisible force prevents you from passing through the gate." } }
     }
+    hints {
+      h1 { when { value = ["lld-flag", "!moved:skull"] } text { value = "The spirits are gone. SOUTH." } }
+      h2 { when { value = ["lld-flag"] } text { value = "You have been here. UP." } }
+      h3 { when { value = ["xc"] } text { value = "Now the words, and quickly. READ BOOK." } }
+      h4 { when { value = ["xb", "has:candles"] } text { value = "The bell has got their attention. Now light: LIGHT MATCH, and then LIGHT CANDLES WITH MATCH." } }
+      h5 { when { value = ["xb"] } text { value = "The bell has got their attention, and the candles are on the floor. TAKE CANDLES, LIGHT MATCH, then LIGHT CANDLES WITH MATCH." } }
+      h6 { when { value = ["here:hot-bell"] } text { value = "Too slow. The bell is still hot; wait until it has cooled, and start again." } }
+      h7 { when { value = ["has:bell", "has:book", "has:candles"] } text { value = "There is an order to these things: bell, candles, book. RING BELL." } }
+      h8 { text { value = "The spirits want a proper ceremony: the bell from the temple, the book and the candles from the altar, and matches from the dam." } }
+    }
   }
   land-of-living-dead {
     isa = "kinds.room"
@@ -1007,6 +1311,10 @@ rooms {
       out { to { value = "rooms.entrance-to-hades" } }
       north { to { value = "rooms.entrance-to-hades" } }
     }
+    hints {
+      h1 { when { value = ["!moved:skull"] } text { value = "One of them had expensive taste. TAKE SKULL." } }
+      h2 { text { value = "NORTH, back to the living." } }
+    }
   }
   engravings-cave {
     isa = "kinds.room"
@@ -1018,6 +1326,9 @@ rooms {
     exits {
       nw { to { value = "rooms.round-room" } }
       east { to { value = "rooms.dome-room" } }
+    }
+    hints {
+      h1 { text { value = "EAST is a great dome. NORTHWEST is the round room." } }
     }
   }
   egypt-room {
@@ -1032,6 +1343,10 @@ rooms {
       west { to { value = "rooms.north-temple" } }
       up { to { value = "rooms.north-temple" } }
     }
+    hints {
+      h1 { when { value = ["!moved:coffin"] } text { value = "TAKE COFFIN. It is heavy, so put other things down first. And look inside it when you are outside." } }
+      h2 { text { value = "WEST is the temple." } }
+    }
   }
   dome-room {
     isa = "kinds.room"
@@ -1044,6 +1359,11 @@ rooms {
     exits {
       west { to { value = "rooms.engravings-cave" } }
       down { to { value = "rooms.torch-room" } needs { value = "flags.dome-flag" } blocked { value = "You cannot go down without fracturing many bones." } }
+    }
+    hints {
+      h1 { when { value = ["dome-flag"] } text { value = "DOWN the rope. You will leave by another way." } }
+      h2 { when { value = ["has:rope"] } text { value = "TIE ROPE TO RAILING." } }
+      h3 { text { value = "It is too far to jump. There is a rope in the attic of the house." } }
     }
   }
   torch-room {
@@ -1059,6 +1379,10 @@ rooms {
       up { blocked { value = "You cannot reach the rope." } }
       south { to { value = "rooms.north-temple" } }
       down { to { value = "rooms.north-temple" } }
+    }
+    hints {
+      h1 { when { value = ["!moved:torch"] } text { value = "TAKE TORCH. It never goes out, so you can save your lamp." } }
+      h2 { text { value = "You can't reach the rope again. SOUTH is the temple." } }
     }
   }
   north-temple {
@@ -1077,6 +1401,14 @@ rooms {
       up { to { value = "rooms.torch-room" } }
       south { to { value = "rooms.south-temple" } }
     }
+    hints {
+      h1 { when { value = ["!moved:bell"] } text { value = "TAKE BELL." } }
+      h2 { when { value = ["!moved:candles"] } text { value = "SOUTH is the altar, with the rest of what a ceremony needs." } }
+      h3 { when { value = ["has:coffin"] } text { value = "You won't get that through any hole. SOUTH, and ask for help from above." } }
+      h4 { when { value = ["!lld-flag"] } text { value = "SOUTH, and down the hole, is the way to Hades. The coffin to the east can wait until after that." } }
+      h5 { when { value = ["!moved:coffin"] } text { value = "EAST is a tomb with a gold coffin." } }
+      h6 { text { value = "SOUTH is the altar. A prayer there takes you out of here." } }
+    }
   }
   south-temple {
     isa = "kinds.room"
@@ -1089,6 +1421,13 @@ rooms {
     exits {
       north { to { value = "rooms.north-temple" } }
       down { to { value = "rooms.tiny-cave" } needs { value = "flags.coffin-cure" } blocked { value = "You haven't a prayer of getting the coffin down there." } }
+    }
+    hints {
+      h1 { when { value = ["!moved:candles"] } text { value = "TAKE CANDLES, and then TAKE BOOK." } }
+      h2 { when { value = ["has:coffin"] } text { value = "The hole is too small for the coffin, but this is a temple. PRAY." } }
+      h3 { when { value = ["!lld-flag"] } text { value = "DOWN the hole is the way to Hades. It is also a way out." } }
+      h4 { when { value = ["!moved:coffin"] } text { value = "NORTH, and then east, is a tomb with a gold coffin." } }
+      h5 { text { value = "PRAY, and you are back in the forest. DOWN is the other way out." } }
     }
   }
   dam-room {
@@ -1106,6 +1445,13 @@ rooms {
       north { to { value = "rooms.dam-lobby" } }
       west { to { value = "rooms.reservoir-south" } }
     }
+    hints {
+      h1 { when { value = ["low-tide"] } text { value = "The lake is empty. WEST is its shore, and EAST the foot of the dam." } }
+      h2 { when { value = ["gates-open"] } text { value = "The gates are open. It takes a few turns until the lake is empty." } }
+      h3 { when { value = ["gate-flag", "has:wrench"] } text { value = "The green bubble glows, so the bolt will move. TURN BOLT WITH WRENCH." } }
+      h4 { when { value = ["gate-flag"] } text { value = "The green bubble glows, so the bolt will move, but not by hand. There is a wrench in the maintenance room." } }
+      h5 { text { value = "The bolt moves only while the green bubble glows. NORTH, and north again, are the buttons for that." } }
+    }
   }
   dam-lobby {
     isa = "kinds.room"
@@ -1119,6 +1465,11 @@ rooms {
       north { to { value = "rooms.maintenance-room" } }
       east { to { value = "rooms.maintenance-room" } }
     }
+    hints {
+      h1 { when { value = ["!moved:match"] } text { value = "TAKE MATCHES. They are free." } }
+      h2 { when { value = ["!moved:wrench"] } text { value = "NORTH is the maintenance room." } }
+      h3 { text { value = "SOUTH is the dam." } }
+    }
   }
   maintenance-room {
     isa = "kinds.room"
@@ -1130,6 +1481,12 @@ rooms {
     exits {
       south { to { value = "rooms.dam-lobby" } }
       west { to { value = "rooms.dam-lobby" } }
+    }
+    hints {
+      h1 { when { value = ["!moved:wrench"] } text { value = "TAKE WRENCH, and then TAKE SCREWDRIVER." } }
+      h2 { when { value = ["!moved:screwdriver"] } text { value = "TAKE SCREWDRIVER. A machine in the coal mine wants it." } }
+      h3 { when { value = ["!gate-flag", "!gates-open", "!low-tide"] } text { value = "PUSH YELLOW BUTTON. Do not touch the blue one, unless you can swim." } }
+      h4 { text { value = "SOUTH is the lobby, and then the dam." } }
     }
   }
   dam-base {
@@ -1143,6 +1500,13 @@ rooms {
     exits {
       north { to { value = "rooms.dam-room" } }
       up { to { value = "rooms.dam-room" } }
+    }
+    hints {
+      h1 { when { value = ["in:adventurer/inflated-boat"] } text { value = "LAUNCH, and then just wait. The river does the rest." } }
+      h2 { when { value = ["here:inflated-boat"] } text { value = "Leave everything sharp behind, or the boat will not last. Then GET IN BOAT." } }
+      h3 { when { value = ["here:inflatable-boat", "has:pump"] } text { value = "INFLATE PLASTIC WITH PUMP." } }
+      h4 { when { value = ["here:inflatable-boat"] } text { value = "The plastic is a boat without air. The pump is on the north side of the lake, when the lake is empty." } }
+      h5 { text { value = "UP is the dam." } }
     }
   }
   river-1 {
@@ -1160,6 +1524,9 @@ rooms {
       down { to { value = "rooms.river-2" } }
       east { blocked { value = "The White Cliffs prevent your landing here." } }
     }
+    hints {
+      h1 { text { value = "The river carries you. WAIT." } }
+    }
   }
   river-2 {
     isa = "kinds.room"
@@ -1176,6 +1543,9 @@ rooms {
       east { blocked { value = "The White Cliffs prevent your landing here." } }
       west { blocked { value = "Just in time you steer away from the rocks." } }
     }
+    hints {
+      h1 { text { value = "The river carries you. WAIT." } }
+    }
   }
   river-3 {
     isa = "kinds.room"
@@ -1191,6 +1561,9 @@ rooms {
       land { to { value = "rooms.white-cliffs-north" } }
       west { to { value = "rooms.white-cliffs-north" } }
     }
+    hints {
+      h1 { text { value = "The river carries you. WAIT. The good beach is a little further down." } }
+    }
   }
   white-cliffs-north {
     isa = "kinds.room"
@@ -1205,6 +1578,9 @@ rooms {
       south { to { value = "rooms.white-cliffs-south" } needs { value = "flags.deflate" } blocked { value = "The path is too narrow." } }
       west { to { value = "rooms.damp-cave" } needs { value = "flags.deflate" } blocked { value = "The path is too narrow." } }
     }
+    hints {
+      h1 { text { value = "There is nothing here. Get back in the boat and go on, to the other side of the river." } }
+    }
   }
   white-cliffs-south {
     isa = "kinds.room"
@@ -1217,6 +1593,9 @@ rooms {
     painting { value = "white-cliffs-south" }
     exits {
       north { to { value = "rooms.white-cliffs-north" } needs { value = "flags.deflate" } blocked { value = "The path is too narrow." } }
+    }
+    hints {
+      h1 { text { value = "There is nothing here. Get back in the boat and go on, to the other side of the river." } }
     }
   }
   river-4 {
@@ -1235,6 +1614,10 @@ rooms {
       west { to { value = "rooms.white-cliffs-south" } }
       east { to { value = "rooms.sandy-beach" } }
     }
+    hints {
+      h1 { when { value = ["!moved:buoy"] } text { value = "TAKE BUOY, and then go ashore to the east. Further down is a waterfall." } }
+      h2 { text { value = "EAST is a beach. Further down is a waterfall." } }
+    }
   }
   river-5 {
     isa = "kinds.room"
@@ -1249,6 +1632,9 @@ rooms {
       east { to { value = "rooms.shore" } }
       land { to { value = "rooms.shore" } }
     }
+    hints {
+      h1 { text { value = "EAST, now! You can hear why." } }
+    }
   }
   shore {
     isa = "kinds.room"
@@ -1261,6 +1647,10 @@ rooms {
     exits {
       north { to { value = "rooms.sandy-beach" } }
       south { to { value = "rooms.aragain-falls" } }
+    }
+    hints {
+      h1 { when { value = ["!moved:scarab"] } text { value = "NORTH is a beach with a cave." } }
+      h2 { text { value = "SOUTH are the falls. NORTH is the sandy beach." } }
     }
   }
   sandy-beach {
@@ -1275,6 +1665,14 @@ rooms {
       ne { to { value = "rooms.sandy-cave" } }
       south { to { value = "rooms.shore" } }
     }
+    hints {
+      h1 { when { value = ["in:adventurer/inflated-boat"] } text { value = "GET OUT of the boat." } }
+      h2 { when { value = ["has:buoy", "!open:buoy"] } text { value = "The buoy rattles. OPEN BUOY." } }
+      h3 { when { value = ["has:buoy", "!moved:emerald"] } text { value = "TAKE EMERALD." } }
+      h4 { when { value = ["!moved:shovel"] } text { value = "TAKE SHOVEL." } }
+      h5 { when { value = ["!moved:scarab"] } text { value = "NORTHEAST is a cave full of sand." } }
+      h6 { text { value = "SOUTH leads to the falls, and a rainbow to walk home on." } }
+    }
   }
   sandy-cave {
     isa = "kinds.room"
@@ -1285,6 +1683,12 @@ rooms {
     painting { value = "sandy-cave" }
     exits {
       sw { to { value = "rooms.sandy-beach" } }
+    }
+    hints {
+      h1 { when { value = ["!moved:scarab", "seen:scarab"] } text { value = "TAKE SCARAB, and dig no more." } }
+      h2 { when { value = ["!moved:scarab", "has:shovel"] } text { value = "DIG SAND WITH SHOVEL, again and again, until something shows. Then stop." } }
+      h3 { when { value = ["!moved:scarab"] } text { value = "Something is buried here. There is a shovel on the beach." } }
+      h4 { text { value = "SOUTHWEST is the beach." } }
     }
   }
   aragain-falls {
@@ -1301,6 +1705,11 @@ rooms {
       north { to { value = "rooms.shore" } }
       up { to { value = "rooms.on-rainbow" } needs { value = "flags.rainbow-flag" } }
     }
+    hints {
+      h1 { when { value = ["rainbow-flag"] } text { value = "The rainbow carries you. WEST." } }
+      h2 { when { value = ["has:sceptre"] } text { value = "WAVE SCEPTRE." } }
+      h3 { text { value = "NORTH is the beach. Somebody with a sceptre could walk over that rainbow." } }
+    }
   }
   on-rainbow {
     isa = "kinds.room"
@@ -1313,6 +1722,9 @@ rooms {
     exits {
       west { to { value = "rooms.end-of-rainbow" } }
       east { to { value = "rooms.aragain-falls" } }
+    }
+    hints {
+      h1 { text { value = "WEST leads home. Don't stand here too long, and wave nothing." } }
     }
   }
   end-of-rainbow {
@@ -1329,6 +1741,12 @@ rooms {
       east { to { value = "rooms.on-rainbow" } needs { value = "flags.rainbow-flag" } }
       sw { to { value = "rooms.canyon-bottom" } }
     }
+    hints {
+      h1 { when { value = ["!rainbow-flag", "has:sceptre"] } text { value = "A rainbow is no bridge until somebody royal asks. WAVE SCEPTRE." } }
+      h2 { when { value = ["!rainbow-flag"] } text { value = "Something royal, waved here, would make this rainbow solid. Look for it in a coffin, under the temple." } }
+      h3 { when { value = ["!moved:pot-of-gold"] } text { value = "You know what is at the end of a rainbow. TAKE POT." } }
+      h4 { text { value = "SOUTHWEST, and up the cliff, leads home." } }
+    }
   }
   canyon-bottom {
     isa = "kinds.room"
@@ -1342,6 +1760,10 @@ rooms {
       up { to { value = "rooms.cliff-middle" } }
       north { to { value = "rooms.end-of-rainbow" } }
     }
+    hints {
+      h1 { when { value = ["rainbow-flag", "moved:pot-of-gold"] } text { value = "UP, and home with the gold." } }
+      h2 { text { value = "The path follows the water to the end of the rainbow. NORTH." } }
+    }
   }
   cliff-middle {
     isa = "kinds.room"
@@ -1354,6 +1776,10 @@ rooms {
     exits {
       up { to { value = "rooms.canyon-view" } }
       down { to { value = "rooms.canyon-bottom" } }
+    }
+    hints {
+      h1 { when { value = ["rainbow-flag", "moved:pot-of-gold"] } text { value = "UP, and home with the gold." } }
+      h2 { text { value = "DOWN to the river, or UP to the forest." } }
     }
   }
   canyon-view {
@@ -1372,6 +1798,11 @@ rooms {
       west { to { value = "rooms.forest-3" } }
       south { blocked { value = "Storm-tossed trees block your way." } }
     }
+    hints {
+      h1 { when { value = ["rainbow-flag", "moved:pot-of-gold"] } text { value = "You have been down there already. NORTHWEST leads home." } }
+      h2 { when { value = ["has:sceptre"] } text { value = "The end of the rainbow is down there. DOWN." } }
+      h3 { text { value = "You can climb down here, but at the bottom you will want something royal to wave. Look for it in a coffin, under the temple." } }
+    }
   }
   mine-entrance {
     isa = "kinds.room"
@@ -1385,6 +1816,9 @@ rooms {
       in { to { value = "rooms.squeeky-room" } }
       west { to { value = "rooms.squeeky-room" } }
     }
+    hints {
+      h1 { text { value = "WEST is the mine. SOUTH is the slide, a quick way home." } }
+    }
   }
   squeeky-room {
     isa = "kinds.room"
@@ -1397,6 +1831,10 @@ rooms {
       north { to { value = "rooms.bat-room" } }
       east { to { value = "rooms.mine-entrance" } }
     }
+    hints {
+      h1 { when { value = ["has:garlic"] } text { value = "NORTH. You smell right for it." } }
+      h2 { text { value = "The squeaking is a bat, and it is not small. You want the garlic from the kitchen." } }
+    }
   }
   bat-room {
     isa = "kinds.room"
@@ -1408,6 +1846,10 @@ rooms {
     exits {
       south { to { value = "rooms.squeeky-room" } }
       east { to { value = "rooms.shaft-room" } }
+    }
+    hints {
+      h1 { when { value = ["!moved:jade"] } text { value = "The garlic keeps it away. TAKE FIGURINE." } }
+      h2 { text { value = "EAST is the shaft." } }
     }
   }
   shaft-room {
@@ -1423,6 +1865,17 @@ rooms {
       west { to { value = "rooms.bat-room" } }
       north { to { value = "rooms.smelly-room" } }
     }
+    hints {
+      h1 { when { value = ["has:diamond"] } text { value = "WEST, and home by the slide." } }
+      h2 { when { value = ["in:diamond/raised-basket", "!here:raised-basket"] } text { value = "RAISE BASKET." } }
+      h3 { when { value = ["in:diamond/raised-basket"] } text { value = "TAKE DIAMOND, and the rest of your things." } }
+      h4 { when { value = ["moved:diamond"] } text { value = "WEST, and home by the slide." } }
+      h5 { when { value = ["has:torch", "here:raised-basket"] } text { value = "No flames in a coal mine! Turn on the lamp, and PUT TORCH IN BASKET. The screwdriver goes there too." } }
+      h6 { when { value = ["has:coal", "here:raised-basket"] } text { value = "PUT COAL IN BASKET, and then LOWER BASKET." } }
+      h7 { when { value = ["in:coal/raised-basket", "here:raised-basket"] } text { value = "The torch, the screwdriver and the coal should be in it. Then LOWER BASKET." } }
+      h8 { when { value = ["in:coal/raised-basket"] } text { value = "Now meet the basket at the bottom. NORTH, through the mine, and west from the ladder." } }
+      h9 { text { value = "The mine is NORTH. At its far end is a pile of coal: bring it here. A lump of coal can become something better." } }
+    }
   }
   smelly-room {
     isa = "kinds.room"
@@ -1436,6 +1889,12 @@ rooms {
     exits {
       down { to { value = "rooms.gas-room" } }
       south { to { value = "rooms.shaft-room" } }
+    }
+    hints {
+      h1 { when { value = ["has:torch"] } text { value = "That smell is gas. Put the torch in the basket to the south first, and use the lamp." } }
+      h2 { when { value = ["has:coal"] } text { value = "SOUTH is the basket." } }
+      h3 { when { value = ["in:diamond/raised-basket"] } text { value = "SOUTH is the basket." } }
+      h4 { text { value = "That smell is gas: carry nothing that burns. DOWN." } }
     }
   }
   gas-room {
@@ -1452,6 +1911,12 @@ rooms {
       up { to { value = "rooms.smelly-room" } }
       east { to { value = "rooms.mine-1" } }
     }
+    hints {
+      h1 { when { value = ["!moved:bracelet"] } text { value = "TAKE BRACELET." } }
+      h2 { when { value = ["has:coal"] } text { value = "UP, and back to the basket." } }
+      h3 { when { value = ["in:diamond/raised-basket"] } text { value = "UP, and back to the basket." } }
+      h4 { text { value = "EAST is the mine. Follow me: then northeast, southeast, southwest and down." } }
+    }
   }
   ladder-top {
     isa = "kinds.room"
@@ -1464,6 +1929,11 @@ rooms {
     exits {
       down { to { value = "rooms.ladder-bottom" } }
       up { to { value = "rooms.mine-4" } }
+    }
+    hints {
+      h1 { when { value = ["has:coal"] } text { value = "UP, and back to the basket." } }
+      h2 { when { value = ["in:diamond/raised-basket"] } text { value = "UP, and back to the basket." } }
+      h3 { text { value = "The ladder will hold. DOWN." } }
     }
   }
   ladder-bottom {
@@ -1479,6 +1949,12 @@ rooms {
       west { to { value = "rooms.timber-room" } }
       up { to { value = "rooms.ladder-top" } }
     }
+    hints {
+      h1 { when { value = ["has:coal"] } text { value = "UP, and take the coal to the basket at the top of the shaft." } }
+      h2 { when { value = ["in:diamond/raised-basket"] } text { value = "UP, and back to the top of the shaft." } }
+      h3 { when { value = ["!moved:coal"] } text { value = "SOUTH is the coal." } }
+      h4 { text { value = "WEST is a narrow way to the bottom of the shaft." } }
+    }
   }
   dead-end-5 {
     isa = "kinds.room"
@@ -1489,6 +1965,10 @@ rooms {
     painting { value = "dead-end-5" }
     exits {
       north { to { value = "rooms.ladder-bottom" } }
+    }
+    hints {
+      h1 { when { value = ["!moved:coal"] } text { value = "TAKE COAL." } }
+      h2 { text { value = "NORTH is the ladder." } }
     }
   }
   timber-room {
@@ -1502,6 +1982,10 @@ rooms {
     exits {
       east { to { value = "rooms.ladder-bottom" } }
       west { to { value = "rooms.lower-shaft" } needs { value = "flags.empty-handed" } blocked { value = "You cannot fit through this passage with that load." } }
+    }
+    hints {
+      h1 { when { value = ["in:diamond/raised-basket"] } text { value = "Pick up your things, and then EAST." } }
+      h2 { text { value = "The gap is so narrow that you can carry nothing at all, not even a lamp. DROP ALL, and then WEST. The torch in the basket gives light there." } }
     }
   }
   lower-shaft {
@@ -1518,6 +2002,13 @@ rooms {
       out { to { value = "rooms.timber-room" } needs { value = "flags.empty-handed" } blocked { value = "You cannot fit through this passage with that load." } }
       east { to { value = "rooms.timber-room" } needs { value = "flags.empty-handed" } blocked { value = "You cannot fit through this passage with that load." } }
     }
+    hints {
+      h1 { when { value = ["has:diamond"] } text { value = "The gap is too narrow for the diamond. PUT DIAMOND IN BASKET, the torch and the screwdriver too, and then EAST." } }
+      h2 { when { value = ["in:diamond/raised-basket"] } text { value = "EAST, empty-handed, and up through the mine again." } }
+      h3 { when { value = ["in:coal/raised-basket", "here:raised-basket"] } text { value = "Take everything out of the basket: TAKE COAL, TAKE TORCH, TAKE SCREWDRIVER. Then SOUTH." } }
+      h4 { when { value = ["has:coal"] } text { value = "SOUTH is the machine." } }
+      h5 { text { value = "The basket should come down here with coal, a torch and a screwdriver. SOUTH is a machine for them. EAST is the way out." } }
+    }
   }
   machine-room {
     isa = "kinds.room"
@@ -1528,6 +2019,16 @@ rooms {
     painting { value = "machine-room" }
     exits {
       north { to { value = "rooms.lower-shaft" } }
+    }
+    hints {
+      h1 { when { value = ["has:diamond"] } text { value = "NORTH, and put it in the basket." } }
+      h2 { when { value = ["in:diamond/machine", "!open:machine"] } text { value = "OPEN LID, and then TAKE DIAMOND." } }
+      h3 { when { value = ["in:diamond/machine"] } text { value = "TAKE DIAMOND." } }
+      h4 { when { value = ["in:coal/machine", "open:machine"] } text { value = "CLOSE LID." } }
+      h5 { when { value = ["in:coal/machine"] } text { value = "A screwdriver fits that switch. TURN SWITCH WITH SCREWDRIVER." } }
+      h6 { when { value = ["has:coal", "!open:machine"] } text { value = "OPEN LID." } }
+      h7 { when { value = ["has:coal"] } text { value = "PUT COAL IN MACHINE." } }
+      h8 { text { value = "The machine presses things, very hard. It wants coal. NORTH is the shaft." } }
     }
   }
   mine-1 {
@@ -1542,6 +2043,11 @@ rooms {
       east { to { value = "rooms.mine-1" } }
       ne { to { value = "rooms.mine-2" } }
     }
+    hints {
+      h1 { when { value = ["has:coal"] } text { value = "NORTH." } }
+      h2 { when { value = ["in:diamond/raised-basket"] } text { value = "NORTH." } }
+      h3 { text { value = "NORTHEAST, to the ladder. NORTH is the way back." } }
+    }
   }
   mine-2 {
     isa = "kinds.room"
@@ -1554,6 +2060,11 @@ rooms {
       north { to { value = "rooms.mine-2" } }
       south { to { value = "rooms.mine-1" } }
       se { to { value = "rooms.mine-3" } }
+    }
+    hints {
+      h1 { when { value = ["has:coal"] } text { value = "SOUTH." } }
+      h2 { when { value = ["in:diamond/raised-basket"] } text { value = "SOUTH." } }
+      h3 { text { value = "SOUTHEAST, to the ladder. SOUTH is the way back." } }
     }
   }
   mine-3 {
@@ -1568,6 +2079,11 @@ rooms {
       sw { to { value = "rooms.mine-4" } }
       east { to { value = "rooms.mine-2" } }
     }
+    hints {
+      h1 { when { value = ["has:coal"] } text { value = "EAST." } }
+      h2 { when { value = ["in:diamond/raised-basket"] } text { value = "EAST." } }
+      h3 { text { value = "SOUTHWEST, to the ladder. EAST is the way back." } }
+    }
   }
   mine-4 {
     isa = "kinds.room"
@@ -1580,6 +2096,11 @@ rooms {
       north { to { value = "rooms.mine-3" } }
       west { to { value = "rooms.mine-4" } }
       down { to { value = "rooms.ladder-top" } }
+    }
+    hints {
+      h1 { when { value = ["has:coal"] } text { value = "NORTH." } }
+      h2 { when { value = ["in:diamond/raised-basket"] } text { value = "NORTH." } }
+      h3 { text { value = "DOWN, to the ladder. NORTH is the way back." } }
     }
   }
   slide-room {
@@ -1594,6 +2115,28 @@ rooms {
       east { to { value = "rooms.cold-passage" } }
       north { to { value = "rooms.mine-entrance" } }
       down { to { value = "rooms.cellar" } }
+    }
+    hints {
+      h1 { when { value = ["has:diamond"] } text { value = "DOWN the slide, and you are in the cellar." } }
+      h2 { when { value = ["!moved:diamond"] } text { value = "NORTH is the coal mine. DOWN is a slide to the cellar, and there is no way back up it." } }
+      h3 { text { value = "DOWN the slide is the quickest way home." } }
+    }
+  }
+}
+
+# Hints for everywhere: without light, and as a spirit after death.
+anywhere {
+  dark {
+    isa = "kinds.hinted"
+    hints {
+      h1 { when { value = ["has:lamp"] } text { value = "It is dark, and dark places have grues. TURN ON LAMP." } }
+      h2 { text { value = "You need a light here. Go back the way you came, before something finds you. The lantern is in the living room." } }
+    }
+  }
+  dead {
+    isa = "kinds.hinted"
+    hints {
+      h1 { text { value = "You are only a spirit now. Find your way to the altar in the temple, and PRAY." } }
     }
   }
 }

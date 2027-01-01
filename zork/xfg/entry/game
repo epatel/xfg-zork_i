@@ -5,5 +5,8 @@
 %include:js/data%
 %include:js/runtime%
 %include:js/routines%
-module.exports = { AT, WORDS, Stop, machine, glob, start: z => r_go(z, 0), resume: z => r_main_loop(z, 0) };
+%include:js/hints%
+module.exports = { AT, WORDS, ROOMS, HINTS, hint,
+  visit(z, room) { move_to(z, KNOWN.things.adventurer, room); set_glob(z, AT.here, room); set_glob(z, AT.lit, 1); },   // for tests
+  Stop, machine, glob, start: z => r_go(z, 0), resume: z => r_main_loop(z, 0) };
 %endfile%

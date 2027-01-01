@@ -237,7 +237,17 @@ function step(s, input) {
   return { text: out, want: "" };
 }
 
+// The first hint of the room that applies.
+function hint(s) {
+  if (s.over) return MSG.over;
+  if (!lit(s)) return MSG.hint_dark;
+  const h = roomOf(s.room).hints.find(h => holds(s, h.needs, h.unless) &&
+    h.has.every(i => s.at[i] === CARRIED) && !h.lacks.some(i => s.at[i] === CARRIED));
+  return h ? h.text : MSG.nothing;
+}
+
 function freeVerb(s, verb) {
+  if (verb === "verbs.hint") return { text: hint(s) + "\n", want: "" };
   if (verb === "verbs.score") return { text: scoreLine(s, s.moves), want: "" };
   if (verb === "verbs.help") return { text: MSG.help + "\n", want: "" };
   if (verb === "verbs.undo") {

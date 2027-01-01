@@ -41,6 +41,12 @@ kinds {
     unless { value = [] form-kind = "kinds.flag" }
     text { form-required = "yes" }
   }
+  # What HINT says. Of a room, the first hint that applies.
+  hint {
+    isa = "kinds.variant"
+    has { value = [] form-kind = "kinds.item" form-help = "Applies only while you carry these." }
+    lacks { value = [] form-kind = "kinds.item" form-help = "Applies only while you carry none of these." }
+  }
   painting {
     needs { value = [] form-kind = "kinds.flag" }
     name { form-required = "yes" }
@@ -54,6 +60,7 @@ kinds {
     extras { form-each = "kinds.variant" }
     # Other paintings on the web page, art/rooms/NAME.jpg. The first that applies replaces the one with the name of the room.
     paintings { form-each = "kinds.painting" }
+    hints { form-each = "kinds.hint" }
     # Where it is in the cutaway picture on the web page: x to the east, y downwards.
     x { form-type = "int" form-min = 0 form-max = 5 form-required = "yes" }
     y { form-type = "int" form-min = 0 form-max = 4 form-required = "yes" }
@@ -136,7 +143,8 @@ verbs {
   inventory { isa = "kinds.verb" built_in { value = true } words { value = ["inventory", "i", "inv"] } }
   wait { isa = "kinds.verb" built_in { value = true } words { value = ["wait", "z"] } }
   score { isa = "kinds.verb" built_in { value = true } free { value = true } words { value = ["score"] } }
-  help { isa = "kinds.verb" built_in { value = true } free { value = true } words { value = ["help", "hint", "about"] } }
+  help { isa = "kinds.verb" built_in { value = true } free { value = true } words { value = ["help", "about"] } }
+  hint { isa = "kinds.verb" built_in { value = true } free { value = true } words { value = ["hint", "hints", "clue"] } }
   undo { isa = "kinds.verb" built_in { value = true } free { value = true } words { value = ["undo"] } }
   save { isa = "kinds.verb" built_in { value = true } free { value = true } words { value = ["save"] } }
   restore { isa = "kinds.verb" built_in { value = true } free { value = true } words { value = ["restore", "load"] } }
@@ -168,12 +176,26 @@ rooms {
     text { value = "Grey stones, graded by the sea from eggs to loaves. A bank of very white sand lies above the tide line. Rock pools glitter to the west, and a path climbs east towards the lighthouse." }
     exits { west { to { value = "rooms.pools" } } east { to { value = "rooms.yard" } } }
     extras { dug { needs { value = ["flags.sand_dug"] } text { value = "There is a neat hole in the sand bank." } } }
+    hints {
+      h1 { unless { value = ["flags.anemone_shut"] } lacks { value = ["items.driftwood"] } text { value = "TAKE DRIFTWOOD. It is longer than a finger, and that will matter soon." } }
+      h2 { unless { value = ["flags.fuel_in"] } lacks { value = ["items.driftwood"] } text { value = "TAKE DRIFTWOOD. Something further on will want dry kindling." } }
+      h3 { unless { value = ["flags.door_open"] } text { value = "The tower is locked. West, in the rock pools, somebody is holding the key." } }
+      h4 { unless { value = ["flags.sand_dug"] } has { value = ["items.spade"] } text { value = "The spade is for this. DIG SAND, from low down where it is clean." } }
+      h5 { unless { value = ["flags.sand_dug"] } text { value = "This sand is very white, and somebody used to want it. The shed north of the yard has a spade." } }
+      h6 { text { value = "The beach has nothing more for you. Go EAST." } }
+    }
   }
   pools {
     isa = "kinds.room" x { value = 0 } y { value = 2 }
     title { value = "Rock Pools" }
     text { value = "The tide has left a dozen small, complete worlds here. In the deepest sits an anemone as wide as a dinner plate, the red of sealing wax. The landing is back to the east." }
     exits { east { to { value = "rooms.shingle" } } }
+    hints {
+      h1 { unless { value = ["flags.anemone_shut"] } lacks { value = ["items.driftwood"] } text { value = "EXAMINE ANEMONE. It stings, so bring something longer than a finger. There is driftwood on the landing." } }
+      h2 { unless { value = ["flags.anemone_shut"] } text { value = "The red lady is ticklish. TOUCH ANEMONE WITH DRIFTWOOD." } }
+      h3 { unless { value = ["flags.door_open"] } lacks { value = ["items.key"] } text { value = "The anemone has let go of the key. TAKE KEY." } }
+      h4 { text { value = "The pools have nothing more for you. Go EAST." } }
+    }
   }
   yard {
     isa = "kinds.room" x { value = 2 } y { value = 2 }
@@ -185,12 +207,24 @@ rooms {
       east { to { value = "rooms.hall" } needs { value = ["flags.door_open"] } blocked { value = "The oak door is locked, and was built with storms in mind." } }
     }
     extras { open { needs { value = ["flags.door_open"] } text { value = "The door stands open." } } }
+    hints {
+      h1 { unless { value = ["flags.door_open"] } lacks { value = ["items.key"] } text { value = "The door wants its key. Somebody in the rock pools, west of the landing, is holding it." } }
+      h2 { unless { value = ["flags.door_open"] } text { value = "UNLOCK DOOR WITH KEY." } }
+      h3 { unless { value = ["flags.lamp_full"] } lacks { value = ["items.oilcan"] } text { value = "Look in the shed first, to the NORTH. Everything in the tower is dry." } }
+      h4 { unless { value = ["flags.sand_dug"] } lacks { value = ["items.spade"] } text { value = "There is a spade in the shed, to the NORTH. You will want it on the beach." } }
+      h5 { text { value = "The tower is open. Go EAST." } }
+    }
   }
   shed {
     isa = "kinds.room" x { value = 2 } y { value = 2 } behind { value = true }
     title { value = "Tarred Shed" }
     text { value = "Coils of rope, a workbench, and the outline of every tool painted on the wall behind it. Most of the outlines are empty. The yard is south." }
     exits { south { to { value = "rooms.yard" } } }
+    hints {
+      h1 { unless { value = ["flags.lamp_full"] } lacks { value = ["items.oilcan"] } text { value = "TAKE OIL CAN. Three things in the tower are thirsty." } }
+      h2 { unless { value = ["flags.sand_dug"] } lacks { value = ["items.spade"] } text { value = "TAKE SPADE. The white grains on it are from the beach." } }
+      h3 { text { value = "The shed has nothing more for you. Go SOUTH." } }
+    }
   }
   hall {
     isa = "kinds.room" x { value = 3 } y { value = 2 }
@@ -204,12 +238,34 @@ rooms {
     }
     extras { open { needs { value = ["flags.hatch_open"] } text { value = "The hatch is open, and cold air leans out of it." } } }
     paintings { open { needs { value = ["flags.hatch_open"] } name { value = "hall-open" } } }
+    hints {
+      h1 { unless { value = ["flags.lens_cast"] } lacks { value = ["items.lantern"] } text { value = "TAKE LANTERN. There is no daylight under the hatch." } }
+      h2 { unless { value = ["flags.lamp_full"] } lacks { value = ["items.oilcan"] } text { value = "The lantern is empty and the hatch is rusty. There is oil in the shed, north of the yard." } }
+      h3 { unless { value = ["flags.lantern_full"] } text { value = "FILL LANTERN WITH OIL." } }
+      h4 { lacks { value = ["items.matches"] } text { value = "You need matches. Try the kitchen, to the EAST." } }
+      h5 { unless { value = ["flags.crab_fed"] } lacks { value = ["items.kipper"] } text { value = "There is a kipper in the kitchen, to the EAST. Somebody below is hungry." } }
+      h6 { unless { value = ["flags.wheel_on"] } lacks { value = ["items.wheel"] } text { value = "Before you go down, look UP on the landing. There is a red wheel that belongs below." } }
+      h7 { unless { value = ["flags.hatch_oiled"] } text { value = "The hinges are one piece of rust. OIL HATCH." } }
+      h8 { unless { value = ["flags.hatch_open"] } text { value = "OPEN HATCH." } }
+      h9 { unless { value = ["flags.sand_dug"] } text { value = "One more thing from outside: white sand from the beach. Dig for it with the spade." } }
+      h10 { unless { value = ["flags.lantern_lit", "flags.lens_cast"] } text { value = "LIGHT LANTERN WITH MATCHES, before you go down." } }
+      h11 { unless { value = ["flags.lens_cast"] } text { value = "Your work is below now. Go DOWN." } }
+      h12 { unless { value = ["flags.lens_set"] } lacks { value = ["items.lens"] } text { value = "Your new lens is still below. Go DOWN, with a light." } }
+      h13 { unless { value = ["flags.clock_wound"] } lacks { value = ["items.crank"] } text { value = "The clockwork still wants its crank. It is below, in the office beside the glassworks." } }
+      h14 { text { value = "You have what the light needs. Go UP." } }
+    }
   }
   kitchen {
     isa = "kinds.room" x { value = 4 } y { value = 2 }
     title { value = "Kitchen" }
     text { value = "One chair, one cup, one plate, all washed. Whoever lived here did not leave in a hurry. The tower is back to the west." }
     exits { west { to { value = "rooms.hall" } } }
+    hints {
+      h1 { unless { value = ["flags.lens_cast"] } lacks { value = ["items.matches"] } text { value = "READ LOGBOOK, and then TAKE MATCHES. The keeper knew how to make a lens." } }
+      h2 { lacks { value = ["items.matches"] } text { value = "TAKE MATCHES." } }
+      h3 { unless { value = ["flags.crab_fed"] } lacks { value = ["items.kipper"] } text { value = "TAKE KIPPER. Not for you: somebody below is hungry." } }
+      h4 { text { value = "The recipe for a lens is in the logbook. Otherwise you are done here. Go WEST." } }
+    }
   }
   landing {
     isa = "kinds.room" x { value = 3 } y { value = 1 }
@@ -217,6 +273,13 @@ rooms {
     text { value = "Halfway up, the stair makes room for a machine: a drum, a chain and a train of brass gears taller than you are. It turns the light, when there is a light. The steps go on up, and back down." }
     exits { up { to { value = "rooms.lamproom" } } down { to { value = "rooms.hall" } } }
     extras { wound { needs { value = ["flags.clock_wound"] } text { value = "The gears tick round, unhurried." } } }
+    hints {
+      h1 { unless { value = ["flags.wheel_on"] } lacks { value = ["items.wheel"] } text { value = "TAKE WHEEL. It does nothing here, but far below a pump is missing it." } }
+      h2 { unless { value = ["flags.clock_wound"] } has { value = ["items.crank"] } text { value = "The crank fits the square hole. TURN CLOCKWORK WITH CRANK." } }
+      h3 { unless { value = ["flags.clock_wound"] } text { value = "The clockwork wants its crank. Look for it far below, in an office." } }
+      h4 { unless { value = ["flags.lens_set"] } lacks { value = ["items.lens"] } text { value = "The gears are turning. What the lamp still needs is a lens, and that is made far below." } }
+      h5 { text { value = "The gears are turning. Go UP." } }
+    }
   }
   lamproom {
     isa = "kinds.room" x { value = 3 } y { value = 0 }
@@ -228,18 +291,38 @@ rooms {
       set { needs { value = ["flags.lens_set"] } text { value = "The new lens sits in its ring and bends the whole horizon upside down." } }
     }
     paintings { lit { needs { value = ["flags.lamp_lit"] } name { value = "lamproom-lit" } } }
+    hints {
+      h1 { unless { value = ["flags.lens_cast"] } text { value = "Nobody sells a lens like that. The logbook in the kitchen says how to make one." } }
+      h2 { unless { value = ["flags.lens_set"] } lacks { value = ["items.lens"] } text { value = "You have made a lens. Go and fetch it." } }
+      h3 { unless { value = ["flags.lens_set"] } text { value = "PUT LENS IN LAMP." } }
+      h4 { unless { value = ["flags.lamp_full"] } lacks { value = ["items.oilcan"] } text { value = "The tank is dry. Fetch the oil can." } }
+      h5 { unless { value = ["flags.lamp_full"] } text { value = "The tank is dry. FILL LAMP WITH OIL." } }
+      h6 { unless { value = ["flags.clock_wound"] } text { value = "A light that stands still is some other lighthouse. Wind the clockwork on the landing below, with its crank." } }
+      h7 { lacks { value = ["items.matches"] } text { value = "All that it needs now is a match. Fetch the matches." } }
+      h8 { text { value = "Everything is ready. LIGHT LAMP WITH MATCHES." } }
+    }
   }
   gallery {
     isa = "kinds.room" x { value = 4 } y { value = 0 }
     title { value = "Gallery" }
     text { value = "A narrow iron walk, a rail, and a great deal of air. From here you can see what a ship would see of you, which is nothing. The lamp room is west." }
     exits { west { to { value = "rooms.lamproom" } } }
+    hints {
+      h1 { lacks { value = ["items.feather"] } text { value = "TAKE FEATHER. It doesn't help with the light, but it is worth having." } }
+      h2 { text { value = "Nothing here but the view. Go WEST." } }
+    }
   }
   stair {
     isa = "kinds.deep_room" x { value = 3 } y { value = 3 }
     title { value = "Under the Hatch" }
     text { value = "Steps cut into the rock, worn hollow in the middle. Here and there one is missing altogether. They lead up to the hatch, and a passage runs east towards a smell of old grease." }
     exits { up { to { value = "rooms.hall" } } east { to { value = "rooms.pumps" } } }
+    hints {
+      h1 { unless { value = ["flags.wheel_on"] } lacks { value = ["items.wheel"] } text { value = "EAST is a pump without its wheel. There was a red one on the landing in the tower." } }
+      h2 { unless { value = ["flags.lens_cast"] } text { value = "Mind the missing steps, and keep your light burning. Go EAST." } }
+      h3 { unless { value = ["flags.lens_set"] } lacks { value = ["items.lens"] } text { value = "Your new lens is still in the glassworks. Go EAST." } }
+      h4 { text { value = "Go UP. The lamp is waiting." } }
+    }
   }
   pumps {
     isa = "kinds.deep_room" x { value = 4 } y { value = 3 }
@@ -255,6 +338,14 @@ rooms {
       wet { unless { value = ["flags.drained"] } text { value = "The ramp is flooded almost to the top." } }
       dry { needs { value = ["flags.drained"] } text { value = "The pump nods slowly, and the ramp is wet but clear." } }
     }
+    hints {
+      h1 { unless { value = ["flags.wheel_on"] } lacks { value = ["items.wheel"] } text { value = "The spindle is square and bare. The red wheel that fits it is on the landing in the tower." } }
+      h2 { unless { value = ["flags.wheel_on"] } text { value = "PUT WHEEL ON SPINDLE." } }
+      h3 { unless { value = ["flags.drained"] } text { value = "TURN WHEEL." } }
+      h4 { unless { value = ["flags.lens_cast"] } text { value = "The ramp is clear. Go DOWN." } }
+      h5 { unless { value = ["flags.lens_set"] } lacks { value = ["items.lens"] } text { value = "Your new lens is still in the glassworks. Go DOWN." } }
+      h6 { text { value = "You have what you came for. Go WEST, and up." } }
+    }
   }
   works {
     isa = "kinds.deep_room" x { value = 4 } y { value = 4 }
@@ -262,12 +353,32 @@ rooms {
     text { value = "So this is where the lenses came from. A brick furnace squats against the rock with a crucible in its crown, and an iron lever beside it tips the crucible into a round mould. The ramp leads up, a tiled door is east, and a low tunnel goes west." }
     exits { up { to { value = "rooms.pumps" } } east { to { value = "rooms.office" } } west { to { value = "rooms.gullet" } } }
     extras { fire { needs { value = ["flags.furnace_lit"] } text { value = "The furnace roars, and the walls sweat." } } }
+    hints {
+      h1 { unless { value = ["flags.fuel_in"] } lacks { value = ["items.driftwood"] } text { value = "The coal is damp, and wants dry wood under it. There was driftwood on the landing where you came ashore." } }
+      h2 { unless { value = ["flags.fuel_in"] } text { value = "PUT DRIFTWOOD IN FURNACE." } }
+      h3 { unless { value = ["flags.furnace_lit"] } lacks { value = ["items.matches"] } text { value = "The fire is laid, and wants a match." } }
+      h4 { unless { value = ["flags.furnace_lit"] } text { value = "LIGHT FURNACE WITH MATCHES." } }
+      h5 { unless { value = ["flags.sand_in"] } has { value = ["items.sand"] } text { value = "PUT SAND IN CRUCIBLE." } }
+      h6 { unless { value = ["flags.salt_in"] } has { value = ["items.crystal"] } text { value = "PUT CRYSTAL IN CRUCIBLE." } }
+      h7 { unless { value = ["flags.salt_in"] } text { value = "The recipe wants vault salt. Go WEST, and be polite to whoever lives there." } }
+      h8 { unless { value = ["flags.sand_dug"] } text { value = "The recipe wants white sand. There is a bank of it on the beach, and a spade in the shed." } }
+      h9 { unless { value = ["flags.sand_in"] } text { value = "The recipe wants your white sand. Fetch it." } }
+      h10 { unless { value = ["flags.lens_cast"] } text { value = "Sand, salt and a fierce heat. PULL LEVER." } }
+      h11 { unless { value = ["flags.lens_set"] } lacks { value = ["items.lens"] } text { value = "TAKE LENS. It has cooled enough." } }
+      h12 { unless { value = ["flags.clock_wound"] } lacks { value = ["items.crank"] } text { value = "One more thing before you leave: look in the office, to the EAST." } }
+      h13 { text { value = "You have what you came for. Go UP." } }
+    }
   }
   office {
     isa = "kinds.deep_room" x { value = 5 } y { value = 4 }
     title { value = "Foreman's Office" }
     text { value = "White tiles, a sloping desk and a row of pegs with nobody's coats. The water stood to the ceiling here, and it has left a skin of salt on everything. The glassworks is west." }
     exits { west { to { value = "rooms.works" } } }
+    hints {
+      h1 { unless { value = ["flags.clock_wound"] } lacks { value = ["items.crank"] } text { value = "TAKE CRANK. It says where it wants to go." } }
+      h2 { lacks { value = ["items.heron"] } text { value = "TAKE HERON. It doesn't help with the light, but it is worth having." } }
+      h3 { text { value = "Nobody has worked here for a long time. Go WEST." } }
+    }
   }
   gullet {
     isa = "kinds.deep_room" x { value = 3 } y { value = 4 }
@@ -277,18 +388,34 @@ rooms {
       east { to { value = "rooms.works" } }
       west { to { value = "rooms.vault" } needs { value = ["flags.crab_fed"] } blocked { value = "The crab raises one claw, slowly, the way a policeman would." } }
     }
+    hints {
+      h1 { unless { value = ["flags.crab_fed"] } has { value = ["items.kipper"] } text { value = "GIVE KIPPER TO CRAB." } }
+      h2 { unless { value = ["flags.crab_fed"] } text { value = "Don't fight the crab: feed it. There was a kipper in the keeper's kitchen." } }
+      h3 { unless { value = ["flags.salt_in"] } lacks { value = ["items.crystal"] } text { value = "The way is free. Go WEST." } }
+      h4 { text { value = "Salt is no use without a fire. Go EAST." } }
+    }
   }
   vault {
     isa = "kinds.deep_room" x { value = 2 } y { value = 4 }
     title { value = "Salt Vault" }
     text { value = "Your light goes into the walls and comes back from everywhere. The whole chamber is salt, clear as water, grown in cubes from the size of dice to the size of wardrobes. Openings lead east and west." }
     exits { east { to { value = "rooms.gullet" } } west { to { value = "rooms.cave" } } }
+    hints {
+      h1 { unless { value = ["flags.salt_in"] } lacks { value = ["items.crystal"] } text { value = "TAKE CRYSTAL. The keeper's recipe wants vault salt." } }
+      h2 { lacks { value = ["items.whistle"] } text { value = "Something silver lies in the cave to the WEST." } }
+      h3 { text { value = "You have your salt. Go EAST, back to the furnace." } }
+    }
   }
   cave {
     isa = "kinds.deep_room" x { value = 1 } y { value = 4 }
     title { value = "Sea Cave" }
     text { value = "The sea breathes in and out through a slot in the rock. A chimney of wedged boulders climbs up towards the landing. You could get up that way, but the last drop means nobody could come down it. The vault is east." }
     exits { east { to { value = "rooms.vault" } } up { to { value = "rooms.shingle" } } }
+    hints {
+      h1 { lacks { value = ["items.whistle"] } text { value = "TAKE WHISTLE. It doesn't help with the light, but it is worth having." } }
+      h2 { unless { value = ["flags.sand_dug"] } text { value = "UP is the beach, with the white sand. But you can't come back down this way." } }
+      h3 { text { value = "EAST is the vault. UP is the beach, but you can't come back down this way." } }
+    }
   }
 }
 
@@ -617,6 +744,7 @@ rules {
 messages {
   prompt { value = "> " }
   dark { value = "It is pitch dark. The steps behind you are the only ones you are sure of." }
+  hint_dark { value = "Light your lantern, if you have it with you, and oil and matches. Otherwise go back the way you came. In the dark the next step can be your last." }
   dark_title { value = "Darkness" }
   fell { value = "You feel for the next step with your foot, and there isn't one." }
   here { value = "There is {item} here." }
@@ -647,5 +775,5 @@ messages {
   restored { value = "Restored." }
   no_save { value = "There is no saved game that fits." }
   bye { value = "The sea goes on without you." }
-  help { value = "Type short commands, such as LOOK, EXAMINE DOOR, TAKE SPADE or LIGHT LANTERN WITH MATCHES. Move with NORTH, SOUTH, EAST, WEST, UP and DOWN, or N, S, E, W, U and D. INVENTORY (I) shows what you carry. SAVE, RESTORE, UNDO, RESTART, SCORE and QUIT do what they say. Look closely at things: most of them tell you what they want." form-type = "lines" }
+  help { value = "Type short commands, such as LOOK, EXAMINE DOOR, TAKE SPADE or LIGHT LANTERN WITH MATCHES. Move with NORTH, SOUTH, EAST, WEST, UP and DOWN, or N, S, E, W, U and D. INVENTORY (I) shows what you carry. SAVE, RESTORE, UNDO, RESTART, SCORE and QUIT do what they say. Look closely at things: most of them tell you what they want. When they don't, type HINT." form-type = "lines" }
 }

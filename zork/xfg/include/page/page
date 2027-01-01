@@ -55,7 +55,6 @@ function go(give) {
   } finally { flush(); }
 }
 // The painting of the room. In the dark, or when its file is missing, there is none.
-const ROOM_AT = new Map(Object.entries(ROOMS).map(([name, n]) => [n, name]));
 function look() {
   const name = glob(z, AT.lit) ? PAINTINGS[ROOM_AT.get(glob(z, AT.here))] : "";
   const view = $id("view"), file = name ? "rooms/" + name + ".jpg" : "";
@@ -99,14 +98,22 @@ function resume() {
   go();
   return true;
 }
+// A hint is from the page, not from the game: it takes no turn. The original does not know the word.
+function give_hint() {
+  if (over) return;
+  tell("said", "> hint");
+  tell("note", hint(z));
+  flush();
+}
 function play(line) {
   if (over) return;
+  if (/^hints?$/i.test(line)) return give_hint();
   tell("said", "> " + line);
   go(line);
 }
 
 const KEYS = [["N", "north"], ["S", "south"], ["E", "east"], ["W", "west"], ["NE", "ne"], ["NW", "nw"], ["SE", "se"], ["SW", "sw"],
-  ["Up", "up"], ["Down", "down"], ["In", "in"], ["Out", "out"], ["Look", "look"], ["Carrying", "inventory"], ["Save", "save"], ["Restore", "restore"]];
+  ["Up", "up"], ["Down", "down"], ["In", "in"], ["Out", "out"], ["Look", "look"], ["Carrying", "inventory"], ["Hint", "hint"], ["Save", "save"], ["Restore", "restore"]];
 function key(words, act) {
   const b = document.createElement("button");
   b.type = "button";

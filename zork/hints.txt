@@ -1,0 +1,319 @@
+# What the Hint button says in each room of Zork I. convert.py puts it in the model.
+#
+#   room: [conditions] text      The first line of the room whose conditions are all true is used. The last has none.
+#
+# A condition is the name of a flag in the source, or one of these, and ! turns it around:
+#   has:THING  moved:THING (somebody has touched it)  here:THING  open:THING  on:THING  seen:THING (not hidden)
+#   in:THING/PLACE  loot (you carry a treasure)
+# Commands are in CAPITALS. test/hints.js types them.
+
+dark: [has:lamp] It is dark, and dark places have grues. TURN ON LAMP.
+dark: You need a light here. Go back the way you came, before something finds you. The lantern is in the living room.
+dead: You are only a spirit now. Find your way to the altar in the temple, and PRAY.
+
+west-of-house: [won-flag] A path has opened that was not here before. SOUTHWEST.
+west-of-house: [!moved:advertisement] There may be something for you in the mailbox. OPEN MAILBOX, then READ LEAFLET.
+west-of-house: The front door never opens. Walk around the house: NORTH, and then on to the back.
+north-of-house: There is no way in on this side. EAST takes you behind the house. NORTH is the forest, with a tree worth climbing.
+south-of-house: There is no way in on this side. EAST takes you behind the house.
+east-of-house: [!open:kitchen-window] The small window is not quite shut. OPEN WINDOW.
+east-of-house: The window is open. WEST, into the kitchen.
+forest-1: [here:bauble !has:bauble] The bird has dropped something. TAKE BAUBLE.
+forest-1: [has:canary open:egg !sing-song] A songbird lives in these woods, and you have a clockwork one. WIND CANARY.
+forest-1: The forest goes round in circles. EAST is the path, with the big tree.
+forest-2: [here:bauble !has:bauble] The bird has dropped something. TAKE BAUBLE.
+forest-2: [has:canary open:egg !sing-song] A songbird lives in these woods, and you have a clockwork one. WIND CANARY.
+forest-2: The forest goes round in circles. WEST is the path, with the big tree.
+forest-3: [here:bauble !has:bauble] The bird has dropped something. TAKE BAUBLE.
+forest-3: [has:canary open:egg !sing-song] A songbird lives in these woods, and you have a clockwork one. WIND CANARY.
+forest-3: The forest goes round in circles. NORTHWEST is the house.
+mountains: Nobody gets over these mountains. WEST.
+path: [here:bauble !has:bauble] The bird has dropped something. TAKE BAUBLE.
+path: [has:canary open:egg !sing-song] A songbird lives in these woods, and you have a clockwork one. WIND CANARY.
+path: [!moved:egg] The big tree has low branches. UP.
+path: SOUTH is the house. NORTH is a clearing with a great many leaves.
+up-a-tree: [!moved:egg] The nest is not empty. TAKE EGG, and be careful with it: do not try to open it yourself.
+up-a-tree: The nest has given you its treasure. DOWN.
+grating-clearing: [!grate-revealed] So many leaves, in one pile. MOVE LEAVES.
+grating-clearing: [!grunlock] The grating is locked from below. Somebody in the maze under it has no more use for a key.
+grating-clearing: The grating is a back door to the maze. SOUTH leads to the house.
+clearing: WEST is the house. EAST is a fine view, and a way down to the river.
+canyon-view: [rainbow-flag moved:pot-of-gold] You have been down there already. NORTHWEST leads home.
+canyon-view: [has:sceptre] The end of the rainbow is down there. DOWN.
+canyon-view: You can climb down here, but at the bottom you will want something royal to wave. Look for it in a coffin, under the temple.
+cliff-middle: [rainbow-flag moved:pot-of-gold] UP, and home with the gold.
+cliff-middle: DOWN to the river, or UP to the forest.
+canyon-bottom: [rainbow-flag moved:pot-of-gold] UP, and home with the gold.
+canyon-bottom: The path follows the water to the end of the rainbow. NORTH.
+end-of-rainbow: [!rainbow-flag has:sceptre] A rainbow is no bridge until somebody royal asks. WAVE SCEPTRE.
+end-of-rainbow: [!rainbow-flag] Something royal, waved here, would make this rainbow solid. Look for it in a coffin, under the temple.
+end-of-rainbow: [!moved:pot-of-gold] You know what is at the end of a rainbow. TAKE POT.
+end-of-rainbow: SOUTHWEST, and up the cliff, leads home.
+
+kitchen: [!moved:garlic open:sandwich-bag] TAKE GARLIC. Somebody far below hates the smell.
+kitchen: [!moved:garlic] Look in the sack on the table. OPEN SACK, then TAKE GARLIC. Somebody far below hates the smell.
+kitchen: [!moved:lamp] Most of this story is dark. WEST, there is a lantern in the next room.
+kitchen: [!moved:rope] UP in the attic is a rope, and you will need it. Take a light.
+kitchen: [loot] You have treasure with you. WEST, to the trophy case.
+kitchen: WEST is the living room, and the way down.
+attic: [!moved:rope] TAKE ROPE. A place far below has a railing and a long drop.
+attic: [!moved:knife] TAKE KNIFE. It is better than the sword against a quick opponent.
+attic: There is nothing more up here. DOWN.
+living-room: [!moved:lamp] TAKE LAMP, and then TAKE SWORD. You will need both below.
+living-room: [won-flag] You have found everything. Look in the trophy case once more: READ MAP.
+living-room: [has:egg !open:egg] Keep the egg out of the case for now. You would only break it, but there is a thief with nimble fingers. Your other treasures go in the case.
+living-room: [loot !open:trophy-case] The trophy case is for your treasures. OPEN CASE.
+living-room: [has:sceptre !rainbow-flag] Before the sceptre goes in the case, wave it at the end of the rainbow, down by the river. Your other treasures can go in now.
+living-room: [has:torch !moved:diamond] Keep the torch until you are done in the coal mine. Your other treasures go in the case.
+living-room: [loot] Put your treasures in the trophy case, one at a time. They count twice: once found, once here.
+living-room: [!rug-moved] That is a big rug for a house with nothing to hide. MOVE RUG.
+living-room: [!open:trap-door] OPEN TRAP DOOR.
+living-room: [!on:lamp !has:torch] Light your lamp before you go down.
+living-room: [!troll-flag !has:sword] Take the sword with you. Something large lives below.
+living-room: [!moved:painting] Down, and then south from the cellar: a gallery, where the thieves forgot one painting.
+living-room: [!moved:bag-of-coins] Next is the maze: down, north past the troll's room, and west. There are coins in it.
+living-room: [!moved:chalice] Next is the thief. He lives above the cyclops, on the far side of the maze. Give him the egg before you fight him.
+living-room: [!low-tide !gates-open] Next is the dam, far to the northeast of the troll's room. With a wrench you can empty the lake behind it.
+living-room: [!moved:torch] Next is the temple. Take the rope, and go southeast from the round room.
+living-room: [!moved:skull] Next is Hades, below the temple. You need the bell, the candles, the black book and matches.
+living-room: [!moved:coffin] There is still a gold coffin under the temple. The only way out with it is to pray.
+living-room: [!moved:pot-of-gold] Something royal from the coffin works at the end of the rainbow, down by the river.
+living-room: [!moved:emerald] Next is the river. The plastic below the dam is a boat, if you find a pump on the north side of the lake.
+living-room: [!moved:bar] East of the round room is a loud room with a platinum bar.
+living-room: [!moved:trunk] The bottom of the empty lake is worth a look.
+living-room: [!moved:trident] North of the empty lake is a drowned room with a trident.
+living-room: [!moved:diamond] Last is the coal mine, behind the mirror. Take the torch, the lamp, the garlic and the screwdriver.
+living-room: If a treasure is missing from the case, the thief has probably walked off with it. Look where he lives.
+
+cellar: [loot open:trap-door] UP, and put your treasure in the case.
+cellar: [!moved:painting] SOUTH is an art gallery, and not everything in it is stolen.
+cellar: [!troll-flag has:sword] NORTH. There is a troll, so have your sword ready.
+cellar: [!troll-flag] NORTH is a troll. You want the sword from the living room first.
+cellar: NORTH is the way to everything else. The trap door stays open once you have opened it a second time.
+troll-room: [!troll-flag has:sword] He will not let you pass. ATTACK TROLL WITH SWORD, and don't stop.
+troll-room: [!troll-flag] You can't pass him without a weapon. The sword is in the living room.
+troll-room: [!magic-flag] WEST is the maze, with coins, a cyclops and a thief. EAST is everything else.
+troll-room: EAST to the round room, the dam and the temple. SOUTH is the cellar.
+east-of-chasm: [!moved:painting] EAST is an art gallery.
+east-of-chasm: [loot !open:trap-door] Somebody has shut the trap door. EAST, and through the gallery, is another way up.
+east-of-chasm: The chasm has no bottom. NORTH is the cellar.
+gallery: [!moved:painting] The vandals left one. TAKE PAINTING.
+gallery: [loot !open:trap-door] The trap door is shut, but there is a chimney in the next room. NORTH.
+gallery: WEST goes back to the cellar. NORTH is a studio with a chimney.
+studio: You can squeeze UP the chimney to the kitchen, with your lamp and one more thing, but never empty-handed.
+
+maze-1: Drop things to mark the rooms, or trust me. SOUTH.
+maze-2: EAST.
+maze-3: UP.
+maze-4: This is not the way. WEST.
+dead-end-1: SOUTH.
+maze-5: [!moved:bag-of-coins] TAKE COINS, and then TAKE KEY. Leave the bones and the rusty knife in peace.
+maze-5: [!moved:keys] TAKE KEY. It fits a grating.
+maze-5: The cyclops is SOUTHWEST from here, and then a few more turns.
+dead-end-2: WEST.
+maze-6: [!moved:bag-of-coins] DOWN is somebody who was less lucky than you, and what they carried.
+maze-6: EAST, towards the cyclops.
+maze-7: [!moved:bag-of-coins] WEST, if you want the coins.
+maze-7: SOUTH, towards the cyclops.
+maze-8: NORTHEAST.
+dead-end-3: NORTH.
+maze-9: NORTH.
+maze-10: EAST.
+maze-11: NORTHEAST is a room with a grating, and the way out to the forest. DOWN leads back into the maze.
+grating-room: [!grunlock has:keys] UNLOCK GRATE WITH KEY.
+grating-room: [!grunlock] The grating is locked. The key lies beside a skeleton in the maze.
+grating-room: [!open:grate] OPEN GRATE.
+grating-room: UP is the forest. SOUTHWEST is the maze.
+maze-12: UP.
+dead-end-4: SOUTH.
+maze-13: EAST.
+maze-14: [!moved:bag-of-coins] NORTHEAST.
+maze-14: WEST, and you are nearly at the cyclops.
+maze-15: [!moved:bag-of-coins] SOUTH for the coins. SOUTHEAST is a cyclops.
+maze-15: SOUTHEAST is the cyclops. He is less brave than he looks.
+cyclops-room: [!cyclops-flag !magic-flag] A Greek once blinded his father, and he still runs from the name. ULYSSES.
+cyclops-room: [!moved:chalice] UP is where the thief lives. Bring the egg for him, and the knife for afterwards.
+cyclops-room: [magic-flag] He left in a hurry, through the wall. EAST is a short way home.
+cyclops-room: UP is where the thief lives.
+strange-passage: This is the short way between the cyclops and the house. EAST is the living room.
+treasure-room: [here:thief has:egg !open:egg] He can open it without a scratch. GIVE EGG TO THIEF.
+treasure-room: [here:thief in:egg/thief !open:egg] He works best alone. Go away for a few turns, and come back with the knife.
+treasure-room: [here:thief has:knife] ATTACK THIEF WITH KNIFE. If it goes badly, leave and rest. He is weaker when you have more points.
+treasure-room: [here:thief] This is his home, and he will fight for it. The knife from the attic is the best weapon.
+treasure-room: [!moved:chalice] TAKE CHALICE, and everything else that he has stolen.
+treasure-room: Take everything that he has stolen, the egg too. Then DOWN.
+
+ew-passage: EAST is the round room, where all the ways meet. WEST is the troll's room.
+round-room: [has:rope !dome-flag] You have a rope. SOUTHEAST, there is a place for it.
+round-room: [!low-tide !gates-open] NORTH, and then northeast, is a dam with something to adjust.
+round-room: [!moved:bar] EAST is a very loud room, with a platinum bar.
+round-room: NORTH is the dam, EAST the loud room, SOUTHEAST the temple, SOUTH the mirror room, and WEST the way home.
+ns-passage: NORTHEAST leads to the dam. SOUTH is the round room.
+chasm-room: The chasm has no bottom. NORTHEAST is the lake.
+deep-canyon: [!low-tide !gates-open] EAST is the dam that holds back all this water.
+deep-canyon: NORTHWEST is the lake, EAST the dam, and DOWN the loud room.
+loud-room: [!moved:bar !loud-flag] The room repeats everything, so give it a word for that. ECHO.
+loud-room: [!moved:bar] TAKE BAR.
+loud-room: The room has nothing more to say. WEST.
+damp-cave: There is nothing here but mud. WEST. The crack to the east ends at the river.
+reservoir-south: [low-tide !moved:trunk] The lake is gone. NORTH, and look at the bottom.
+reservoir-south: [low-tide] The lake is gone, and you can walk across. NORTH is the pump, and a drowned room.
+reservoir-south: [gates-open] The water is falling. WAIT a few turns.
+reservoir-south: The water is too deep. EAST is the dam, and there you can do something about it.
+reservoir: [low-tide !moved:trunk] Somebody lost their luggage here. TAKE TRUNK.
+reservoir: [!moved:pump] NORTH is a pump.
+reservoir: [!moved:trident] NORTH, and on, is a drowned room.
+reservoir: SOUTH, before anybody closes the dam.
+reservoir-north: [!moved:pump] TAKE PUMP. A pile of plastic below the dam is waiting for it.
+reservoir-north: [!moved:trident] NORTH is a room that was under water for a long time.
+reservoir-north: SOUTH is the way back over the bottom of the lake.
+stream-view: There is nothing to find along the stream. EAST is the lake.
+in-stream: The stream is too narrow further up. EAST is the lake.
+mirror-room-1: NORTH, and then west, is the coal mine. The mirror goes back to its twin: rub it.
+mirror-room-2: [!mirror-mung !moved:jade] There are two of these mirrors. RUB MIRROR, and you are at the other one, near the coal mine.
+mirror-room-2: [!lld-flag] EAST, and down, is Hades. NORTH is the round room.
+mirror-room-2: NORTH is the round room.
+small-cave: NORTH is a mirror, and behind it the coal mine. DOWN is the drowned room.
+tiny-cave: [!lld-flag] DOWN is Hades. Take the bell, the black book, the candles and matches, or you will only be laughed at.
+tiny-cave: NORTH is the mirror room.
+cold-passage: WEST leads to the coal mine. SOUTH is a mirror.
+narrow-passage: NORTH is the round room. SOUTH is a mirror.
+winding-passage: NORTH is a mirror. EAST is a cave with a way down.
+twisting-passage: NORTH is a mirror. EAST is a cave with a way down.
+atlantis-room: [!moved:trident] Poseidon left something behind. TAKE TRIDENT.
+atlantis-room: UP is a cave, and further on the coal mine. SOUTH is the lake.
+
+entrance-to-hades: [lld-flag !moved:skull] The spirits are gone. SOUTH.
+entrance-to-hades: [lld-flag] You have been here. UP.
+entrance-to-hades: [xc] Now the words, and quickly. READ BOOK.
+entrance-to-hades: [xb has:candles] The bell has got their attention. Now light: LIGHT MATCH, and then LIGHT CANDLES WITH MATCH.
+entrance-to-hades: [xb] The bell has got their attention, and the candles are on the floor. TAKE CANDLES, LIGHT MATCH, then LIGHT CANDLES WITH MATCH.
+entrance-to-hades: [here:hot-bell] Too slow. The bell is still hot; wait until it has cooled, and start again.
+entrance-to-hades: [has:bell has:book has:candles] There is an order to these things: bell, candles, book. RING BELL.
+entrance-to-hades: The spirits want a proper ceremony: the bell from the temple, the book and the candles from the altar, and matches from the dam.
+land-of-living-dead: [!moved:skull] One of them had expensive taste. TAKE SKULL.
+land-of-living-dead: NORTH, back to the living.
+engravings-cave: EAST is a great dome. NORTHWEST is the round room.
+dome-room: [dome-flag] DOWN the rope. You will leave by another way.
+dome-room: [has:rope] TIE ROPE TO RAILING.
+dome-room: It is too far to jump. There is a rope in the attic of the house.
+torch-room: [!moved:torch] TAKE TORCH. It never goes out, so you can save your lamp.
+torch-room: You can't reach the rope again. SOUTH is the temple.
+north-temple: [!moved:bell] TAKE BELL.
+north-temple: [!moved:candles] SOUTH is the altar, with the rest of what a ceremony needs.
+north-temple: [has:coffin] You won't get that through any hole. SOUTH, and ask for help from above.
+north-temple: [!lld-flag] SOUTH, and down the hole, is the way to Hades. The coffin to the east can wait until after that.
+north-temple: [!moved:coffin] EAST is a tomb with a gold coffin.
+north-temple: SOUTH is the altar. A prayer there takes you out of here.
+south-temple: [!moved:candles] TAKE CANDLES, and then TAKE BOOK.
+south-temple: [has:coffin] The hole is too small for the coffin, but this is a temple. PRAY.
+south-temple: [!lld-flag] DOWN the hole is the way to Hades. It is also a way out.
+south-temple: [!moved:coffin] NORTH, and then east, is a tomb with a gold coffin.
+south-temple: PRAY, and you are back in the forest. DOWN is the other way out.
+egypt-room: [!moved:coffin] TAKE COFFIN. It is heavy, so put other things down first. And look inside it when you are outside.
+egypt-room: WEST is the temple.
+
+dam-room: [low-tide] The lake is empty. WEST is its shore, and EAST the foot of the dam.
+dam-room: [gates-open] The gates are open. It takes a few turns until the lake is empty.
+dam-room: [gate-flag has:wrench] The green bubble glows, so the bolt will move. TURN BOLT WITH WRENCH.
+dam-room: [gate-flag] The green bubble glows, so the bolt will move, but not by hand. There is a wrench in the maintenance room.
+dam-room: The bolt moves only while the green bubble glows. NORTH, and north again, are the buttons for that.
+dam-lobby: [!moved:match] TAKE MATCHES. They are free.
+dam-lobby: [!moved:wrench] NORTH is the maintenance room.
+dam-lobby: SOUTH is the dam.
+maintenance-room: [!moved:wrench] TAKE WRENCH, and then TAKE SCREWDRIVER.
+maintenance-room: [!moved:screwdriver] TAKE SCREWDRIVER. A machine in the coal mine wants it.
+maintenance-room: [!gate-flag !gates-open !low-tide] PUSH YELLOW BUTTON. Do not touch the blue one, unless you can swim.
+maintenance-room: SOUTH is the lobby, and then the dam.
+dam-base: [in:adventurer/inflated-boat] LAUNCH, and then just wait. The river does the rest.
+dam-base: [here:inflated-boat] Leave everything sharp behind, or the boat will not last. Then GET IN BOAT.
+dam-base: [here:inflatable-boat has:pump] INFLATE PLASTIC WITH PUMP.
+dam-base: [here:inflatable-boat] The plastic is a boat without air. The pump is on the north side of the lake, when the lake is empty.
+dam-base: UP is the dam.
+river-1: The river carries you. WAIT.
+river-2: The river carries you. WAIT.
+river-3: The river carries you. WAIT. The good beach is a little further down.
+river-4: [!moved:buoy] TAKE BUOY, and then go ashore to the east. Further down is a waterfall.
+river-4: EAST is a beach. Further down is a waterfall.
+river-5: EAST, now! You can hear why.
+white-cliffs-north: There is nothing here. Get back in the boat and go on, to the other side of the river.
+white-cliffs-south: There is nothing here. Get back in the boat and go on, to the other side of the river.
+shore: [!moved:scarab] NORTH is a beach with a cave.
+shore: SOUTH are the falls. NORTH is the sandy beach.
+sandy-beach: [in:adventurer/inflated-boat] GET OUT of the boat.
+sandy-beach: [has:buoy !open:buoy] The buoy rattles. OPEN BUOY.
+sandy-beach: [has:buoy !moved:emerald] TAKE EMERALD.
+sandy-beach: [!moved:shovel] TAKE SHOVEL.
+sandy-beach: [!moved:scarab] NORTHEAST is a cave full of sand.
+sandy-beach: SOUTH leads to the falls, and a rainbow to walk home on.
+sandy-cave: [!moved:scarab seen:scarab] TAKE SCARAB, and dig no more.
+sandy-cave: [!moved:scarab has:shovel] DIG SAND WITH SHOVEL, again and again, until something shows. Then stop.
+sandy-cave: [!moved:scarab] Something is buried here. There is a shovel on the beach.
+sandy-cave: SOUTHWEST is the beach.
+aragain-falls: [rainbow-flag] The rainbow carries you. WEST.
+aragain-falls: [has:sceptre] WAVE SCEPTRE.
+aragain-falls: NORTH is the beach. Somebody with a sceptre could walk over that rainbow.
+on-rainbow: WEST leads home. Don't stand here too long, and wave nothing.
+
+mine-entrance: WEST is the mine. SOUTH is the slide, a quick way home.
+squeeky-room: [has:garlic] NORTH. You smell right for it.
+squeeky-room: The squeaking is a bat, and it is not small. You want the garlic from the kitchen.
+bat-room: [!moved:jade] The garlic keeps it away. TAKE FIGURINE.
+bat-room: EAST is the shaft.
+shaft-room: [has:diamond] WEST, and home by the slide.
+shaft-room: [in:diamond/raised-basket !here:raised-basket] RAISE BASKET.
+shaft-room: [in:diamond/raised-basket] TAKE DIAMOND, and the rest of your things.
+shaft-room: [moved:diamond] WEST, and home by the slide.
+shaft-room: [has:torch here:raised-basket] No flames in a coal mine! Turn on the lamp, and PUT TORCH IN BASKET. The screwdriver goes there too.
+shaft-room: [has:coal here:raised-basket] PUT COAL IN BASKET, and then LOWER BASKET.
+shaft-room: [in:coal/raised-basket here:raised-basket] The torch, the screwdriver and the coal should be in it. Then LOWER BASKET.
+shaft-room: [in:coal/raised-basket] Now meet the basket at the bottom. NORTH, through the mine, and west from the ladder.
+shaft-room: The mine is NORTH. At its far end is a pile of coal: bring it here. A lump of coal can become something better.
+smelly-room: [has:torch] That smell is gas. Put the torch in the basket to the south first, and use the lamp.
+smelly-room: [has:coal] SOUTH is the basket.
+smelly-room: [in:diamond/raised-basket] SOUTH is the basket.
+smelly-room: That smell is gas: carry nothing that burns. DOWN.
+gas-room: [!moved:bracelet] TAKE BRACELET.
+gas-room: [has:coal] UP, and back to the basket.
+gas-room: [in:diamond/raised-basket] UP, and back to the basket.
+gas-room: EAST is the mine. Follow me: then northeast, southeast, southwest and down.
+mine-1: [has:coal] NORTH.
+mine-1: [in:diamond/raised-basket] NORTH.
+mine-1: NORTHEAST, to the ladder. NORTH is the way back.
+mine-2: [has:coal] SOUTH.
+mine-2: [in:diamond/raised-basket] SOUTH.
+mine-2: SOUTHEAST, to the ladder. SOUTH is the way back.
+mine-3: [has:coal] EAST.
+mine-3: [in:diamond/raised-basket] EAST.
+mine-3: SOUTHWEST, to the ladder. EAST is the way back.
+mine-4: [has:coal] NORTH.
+mine-4: [in:diamond/raised-basket] NORTH.
+mine-4: DOWN, to the ladder. NORTH is the way back.
+ladder-top: [has:coal] UP, and back to the basket.
+ladder-top: [in:diamond/raised-basket] UP, and back to the basket.
+ladder-top: The ladder will hold. DOWN.
+ladder-bottom: [has:coal] UP, and take the coal to the basket at the top of the shaft.
+ladder-bottom: [in:diamond/raised-basket] UP, and back to the top of the shaft.
+ladder-bottom: [!moved:coal] SOUTH is the coal.
+ladder-bottom: WEST is a narrow way to the bottom of the shaft.
+dead-end-5: [!moved:coal] TAKE COAL.
+dead-end-5: NORTH is the ladder.
+timber-room: [in:diamond/raised-basket] Pick up your things, and then EAST.
+timber-room: The gap is so narrow that you can carry nothing at all, not even a lamp. DROP ALL, and then WEST. The torch in the basket gives light there.
+lower-shaft: [has:diamond] The gap is too narrow for the diamond. PUT DIAMOND IN BASKET, the torch and the screwdriver too, and then EAST.
+lower-shaft: [in:diamond/raised-basket] EAST, empty-handed, and up through the mine again.
+lower-shaft: [in:coal/raised-basket here:raised-basket] Take everything out of the basket: TAKE COAL, TAKE TORCH, TAKE SCREWDRIVER. Then SOUTH.
+lower-shaft: [has:coal] SOUTH is the machine.
+lower-shaft: The basket should come down here with coal, a torch and a screwdriver. SOUTH is a machine for them. EAST is the way out.
+machine-room: [has:diamond] NORTH, and put it in the basket.
+machine-room: [in:diamond/machine !open:machine] OPEN LID, and then TAKE DIAMOND.
+machine-room: [in:diamond/machine] TAKE DIAMOND.
+machine-room: [in:coal/machine open:machine] CLOSE LID.
+machine-room: [in:coal/machine] A screwdriver fits that switch. TURN SWITCH WITH SCREWDRIVER.
+machine-room: [has:coal !open:machine] OPEN LID.
+machine-room: [has:coal] PUT COAL IN MACHINE.
+machine-room: The machine presses things, very hard. It wants coal. NORTH is the shaft.
+slide-room: [has:diamond] DOWN the slide, and you are in the cellar.
+slide-room: [!moved:diamond] NORTH is the coal mine. DOWN is a slide to the cellar, and there is no way back up it.
+slide-room: DOWN the slide is the quickest way home.
+stone-barrow: You have found it all. IN, and this story ends and another begins.

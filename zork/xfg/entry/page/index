@@ -28,6 +28,7 @@
 %include:js/data%
 %include:js/runtime%
 %include:js/routines%
+%include:js/hints%
 </script>
 <script>
 "use strict";

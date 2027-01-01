@@ -30,6 +30,7 @@
     <div id="carry">Carrying<ul id="bag"></ul></div>
     <div id="tools">
       <button type="button" data-say="look">Look</button>
+      <button type="button" data-say="hint">Hint</button>
       <button type="button" data-say="undo">Undo</button>
       <button type="button" data-say="save">Save</button>
       <button type="button" data-say="restore">Restore</button>

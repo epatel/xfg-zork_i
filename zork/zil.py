@@ -7,6 +7,7 @@ The program works on one block of memory with the layout that the source expects
 table and a dictionary. All numbers are 16 bits with a sign. A saved game is a copy of that memory. The texts of rooms
 and objects are not in the output: it refers to them in the xfg model that convert.py makes.
 """
+import json
 import re
 import sys
 from pathlib import Path
@@ -1009,17 +1010,43 @@ class JavaScript:
         yield "};"
         rooms = {o: n for o, n in c.object_ids.items() if c.objects.get(o, [""])[0] == "ROOM"}
         yield "const ROOMS = { " + ", ".join(f"{self.quote(o.lower())}: {n}" for o, n in rooms.items()) + " };"
+        yield "const KNOWN = " + json.dumps(known(c)) + ";"
         yield "const TEXTS = [\"\","
         for s in c.strings:
             yield "  " + self.string(s)
         yield "];"
 
 
+def known(c):
+    """The numbers of the flags, objects and treasures that the conditions in hints.txt are about."""
+    k = {"flags": {}, "things": {"adventurer": c.object_ids["ADVENTURER"]}, "treasures": [],
+         "bits": {word: c.bits[bit] for word, bit in
+                  (("moved", "TOUCHBIT"), ("open", "OPENBIT"), ("on", "ONBIT"), ("hidden", "INVISIBLE"))}}
+    for s in (Path(__file__).parent / "hints.txt").read_text().splitlines():
+        m = re.match(r"[\w-]+: \[([^\]]+)\]", s)
+        for t in m[1].split() if m else []:
+            word, _, things = t.lstrip("!").partition(":")
+            if not things and word != "loot":
+                if word.upper() not in c.global_ids:
+                    raise Problem(f"hints.txt: there is no flag {word}")
+                k["flags"][word] = c.global_ids[word.upper()]
+            if things and word not in ("has", "moved", "here", "open", "on", "seen", "in"):
+                raise Problem(f"hints.txt: unknown condition {t}")
+            for x in things.split("/") if things else []:
+                if x.upper() not in c.object_ids:
+                    raise Problem(f"hints.txt: there is no thing {x}")
+                k["things"][x] = c.object_ids[x.upper()]
+    for o, f in c.objects.items():
+        if any(p[0] == "TVALUE" and int(p[1]) for p in f[2:] if isinstance(p, list)):
+            k["treasures"].append(c.object_ids[o])
+    return k
+
+
 def places(c):
     g = c.global_ids
     return {"globals": c.at_globals, "defaults": c.at_defaults, "objects": c.at_objects, "names": c.at_names,
             "pseudo": c.object_ids["PSEUDO-OBJECT"], "here": g["HERE"], "score": g["SCORE"], "moves": g["MOVES"],
-            "lit": g["LIT"]}
+            "lit": g["LIT"], "dead": g["DEAD"]}
 
 
 Compiler.places = places

@@ -113,6 +113,26 @@ def properties(form):
     return [p for p in form[2:] if isinstance(p, list) and p]
 
 
+def read_hints(path):
+    """The lines of hints.txt: for each room, its conditions and texts in order."""
+    hints = {}
+    for n, s in enumerate(path.read_text().splitlines(), 1):
+        if not s.strip() or s.startswith("#"):
+            continue
+        m = re.fullmatch(r"([\w-]+): (?:\[([^\]]+)\] )?(.+)", s)
+        if not m:
+            raise SystemExit(f"{path.name}:{n}: cannot read this line")
+        hints.setdefault(m[1], []).append(((m[2] or "").split(), m[3]))
+    return hints
+
+
+def hint_lines(hints, tab):
+    out = [f"{tab}hints {{"]
+    for n, (when, text) in enumerate(hints, 1):
+        out.append(f"{tab}  h{n} {{ " + (line("when", when) + " " if when else "") + line("text", text) + " }")
+    return out + [tab + "}"]
+
+
 def painting(room):
     """The painting of a room. The maze, its dead ends, the coal mine and the two mirror rooms have one each."""
     return re.sub(r"^(maze|mine|mirror-room|dead-end)-[0-9]+$", r"\1", room) if room != "dead-end-5" else room
@@ -134,6 +154,8 @@ def main(source, target):
             return "objects." + slug(atom)
         raise SystemExit(f"nothing is called {atom}")
 
+    hints = read_hints(Path(__file__).parent / "hints.txt")
+    count["hints"] = sum(len(h) for h in hints.values())
     out.append("rooms {")
     for atom, form in rooms.items():
         body, exits = [], []
@@ -168,7 +190,18 @@ def main(source, target):
         out.append(f"  {slug(atom)} {{\n    isa = \"kinds.room\"")
         out += ["    " + b for b in body]
         out += ["    exits {"] + exits + ["    }"] if exits else []
+        mine = hints.pop(slug(atom), None)
+        if not mine or mine[-1][0]:
+            raise SystemExit(f"hints.txt: {slug(atom)} needs a last hint without conditions")
+        out += hint_lines(mine, "    ")
         out.append("  }")
+    out.append("}\n")
+
+    if set(hints) != {"dark", "dead"}:
+        raise SystemExit(f"hints.txt: these are not rooms: {sorted(set(hints) - {'dark', 'dead'})}")
+    out.append("# Hints for everywhere: without light, and as a spirit after death.\nanywhere {")
+    for name, h in hints.items():
+        out += [f"  {name} {{", '    isa = "kinds.hinted"'] + hint_lines(h, "    ") + ["  }"]
     out.append("}\n")
 
     out.append("objects {")

@@ -1,0 +1,174 @@
+take driftwood
+hint
+x sand
+hint
+dig sand
+hint
+e
+hint
+open door
+hint
+n
+hint
+take all
+hint
+i
+hint
+s
+hint
+w
+hint
+w
+hint
+x anemone
+hint
+poke anemone
+hint
+poke anemone with the driftwood
+hint
+take key
+hint
+e
+hint
+dig sand with spade
+hint
+dig sand
+hint
+e
+hint
+unlock door with key
+hint
+e
+hint
+take lantern
+hint
+light lantern
+hint
+open hatch
+hint
+e
+hint
+read logbook
+hint
+take matches
+hint
+take kipper
+hint
+w
+hint
+light lantern with matches
+hint
+fill lantern with oil
+hint
+light lantern
+hint
+oil hatch
+hint
+open hatch
+hint
+u
+hint
+take wheel
+hint
+turn clockwork
+hint
+u
+hint
+light lamp
+hint
+e
+hint
+take feather
+hint
+w
+hint
+d
+hint
+d
+hint
+d
+hint
+e
+hint
+d
+hint
+turn pump
+hint
+put wheel on spindle
+hint
+turn wheel
+hint
+d
+hint
+pull lever
+hint
+light furnace
+hint
+put driftwood in furnace
+hint
+light furnace
+hint
+e
+hint
+take all
+hint
+w
+hint
+w
+hint
+w
+hint
+give kipper to crab
+hint
+w
+hint
+take crystal
+hint
+w
+hint
+take whistle
+hint
+blow whistle
+hint
+e
+hint
+e
+hint
+e
+hint
+put sand in crucible
+hint
+x crucible
+hint
+put crystal in crucible
+hint
+pull lever
+hint
+take lens
+hint
+u
+hint
+w
+hint
+u
+hint
+u
+hint
+use crank on clockwork
+hint
+u
+hint
+put lens in lamp
+hint
+light lamp
+hint
+use oil can on lamp
+hint
+save
+hint
+light lamp with matches
+hint
+score
+hint
+look
+hint

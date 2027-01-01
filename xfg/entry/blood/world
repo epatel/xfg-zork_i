@@ -5,7 +5,8 @@ namespace $(game.id).world
 
 pub struct Exit { dir: str, to: str, needs: Vec<str>, blocked: str }
 pub struct Variant { needs: Vec<str>, unless: Vec<str>, text: str }
-pub struct Room { id: str, title: str, text: str, dark: bool, exits: Vec<Exit>, extras: Vec<Variant> }
+pub struct Hint { needs: Vec<str>, unless: Vec<str>, has: Vec<str>, lacks: Vec<str>, text: str }
+pub struct Room { id: str, title: str, text: str, dark: bool, exits: Vec<Exit>, extras: Vec<Variant>, hints: Vec<Hint> }
 pub struct Item {
     id: str
     name: str
@@ -88,6 +89,11 @@ priv fn rooms() -> Vec<Room> {
         extras: [
 %block:this.extras%
 %include:blood/variant%
+%endblock%
+        ]
+        hints: [
+%block:this.hints%
+            Hint { needs: $(blood:needs), unless: $(blood:unless), has: $(blood:has), lacks: $(blood:lacks), text: $(blood:text) },
 %endblock%
         ]
     })

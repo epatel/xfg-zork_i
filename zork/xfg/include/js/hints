@@ -1,0 +1,40 @@
+%answers%
+%note% What the Hint button says. It only reads the memory of the game, so the game does not notice.
+const HINTS = {
+%block:rooms%
+  "$(this#name)": [
+%block:this.hints%
+    [$(json:when), $(json:text)],
+%endblock%
+  ],
+%endblock%
+%block:anywhere%
+  "$(this#name)": [
+%block:this.hints%
+    [$(json:when), $(json:text)],
+%endblock%
+  ],
+%endblock%
+};
+const ROOM_AT = new Map(Object.entries(ROOMS).map(([name, n]) => [n, name]));
+function within(z, o, place) {
+  for (let x = loc(z, o); x; x = loc(z, x)) if (x === place) return true;
+  return false;
+}
+function is_true(z, t) {
+  if (t[0] === "!") return !is_true(z, t.slice(1));
+  const me = KNOWN.things.adventurer;
+  if (t === "loot") return KNOWN.treasures.some(o => within(z, o, me));
+  const [word, things] = t.split(":");
+  if (!things) return glob(z, KNOWN.flags[word]) !== 0;
+  const [o, place] = things.split("/").map(x => KNOWN.things[x]);
+  if (word === "has") return within(z, o, me);
+  if (word === "here") return within(z, o, glob(z, AT.here));
+  if (word === "in") return within(z, o, place);
+  if (word === "seen") return !is_set(z, o, KNOWN.bits.hidden);
+  return is_set(z, o, KNOWN.bits[word]);
+}
+function hint(z) {
+  const where = glob(z, AT.dead) ? "dead" : glob(z, AT.lit) ? ROOM_AT.get(glob(z, AT.here)) : "dark";
+  return HINTS[where].find(([when]) => when.every(t => is_true(z, t)))[1];
+}

@@ -10,6 +10,12 @@ kinds {
     blocked { form-help = "Said when you cannot go." }
     per { form-help = "The routine of the source that decides." }
   }
+  # What the Hint button says. Of a room, the first hint whose conditions are all true. See hints.txt for the conditions.
+  hint {
+    when { value = [] }
+    text { form-required = "yes" }
+  }
+  hinted { hints { form-each = "kinds.hint" } }
   room {
     title { form-required = "yes" }
     text { form-help = "Without it, `action` describes the room." }
@@ -21,6 +27,7 @@ kinds {
     pseudo { }
     painting { form-help = "The file art/zork/NAME.jpg. Rooms that look alike share one." }
     exits { form-each = "kinds.exit" }
+    hints { form-each = "kinds.hint" }
   }
   object {
     name { }

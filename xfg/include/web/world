@@ -18,6 +18,11 @@ const WORLD = {
 %include:web/variant%
 %endblock%
       ],
+      hints: [
+%block:this.hints%
+        { needs: $(json:needs), unless: $(json:unless), has: $(json:has), lacks: $(json:lacks), text: $(json:text) },
+%endblock%
+      ],
       paintings: [
 %block:this.paintings%
         { needs: $(json:needs), name: $(json:name) },

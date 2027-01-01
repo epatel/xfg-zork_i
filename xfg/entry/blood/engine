@@ -402,8 +402,22 @@ pub fn step(w: $(W).World, mut s: State, input: str) -> Reply {
     Reply { text: out, want: "" }
 }
 
+/// The first hint of the room that applies.
+priv fn hint(w: $(W).World, s: State) -> str {
+    if s.over.len() > 0 { return $(W).MSG_over.clone() }
+    if !lit(w, s) { return $(W).MSG_hint_dark.clone() }
+    for h in w.rooms[room_index(w, s.room)].hints {
+        let fits = holds(s, h.needs, h.unless)
+        for i in h.has { if place(s, i) != CARRIED { fits = false } }
+        for i in h.lacks { if place(s, i) == CARRIED { fits = false } }
+        if fits { return h.text.clone() }
+    }
+    $(W).MSG_nothing.clone()
+}
+
 priv fn free_verb(w: $(W).World, mut s: State, verb: str) -> Reply {
     if verb == "verbs.score" { return Reply { text: score_line(w, s, s.moves), want: "" } }
+    if verb == "verbs.hint" { return say(hint(w, s)) }
     if verb == "verbs.help" { return say($(W).MSG_help) }
     if verb == "verbs.undo" {
         let back = s.undo.clone()
