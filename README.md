@@ -1,5 +1,7 @@
 # Saltglass
 
+![A lone traveller with a light crosses a stone causeway over a black underground lake.](art/causeway.jpg)
+
 An original text adventure about a dead lighthouse and the drowned works beneath it. One
 [xfg](https://github.com/epatel/blood-xfg) model holds the world, the puzzles and every sentence. Templates turn it into
 two games that answer alike:
@@ -33,3 +35,19 @@ Edit `xfg/model.xfg`, not `out/`.
 
 The engine is written twice, in `xfg/entry/blood/engine` and `xfg/include/web/engine`. Change both; `test.sh` finds
 differences. `test/win.txt` is a full solution, so don't read it if you want to play.
+
+## Zork I
+
+`zork/` converts the published source of Zork I to an xfg model. So far it has the rooms, exits and objects, and a map to
+check them. It is not playable yet.
+
+```sh
+git clone https://github.com/historicalsource/zork1 zork1
+sh zork/generate.sh         # writes zork/xfg/model.xfg and zork/out/map.html
+```
+
+## License
+
+MIT, see [LICENSE](LICENSE). The model in `zork/` is converted from the source of Zork I, which is Copyright (c) 2025
+Microsoft and also under the MIT license: see [zork/LICENSE](zork/LICENSE). Keep that file with anything made from it.
+The license covers the code and text, and gives no right to the name Zork.

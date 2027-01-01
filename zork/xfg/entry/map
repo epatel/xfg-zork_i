@@ -1,0 +1,154 @@
+%note% A page to check the conversion: every room, its exits, and the objects in it. The page works out the positions.
+%file:map.html%
+<!DOCTYPE html>
+<!-- Made by xfg from zork/xfg. The text in it comes from the Zork I source, Copyright (c) 2025 Microsoft, MIT license. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Converted map</title>
+<style>
+:root { color-scheme: light; --bg: #f3f4f0; --ink: #22302b; --soft: #69766f; --day: #fff; --dark: #cfd8d3; --pick: #b4441f; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: grid; grid-template-rows: auto 1fr auto; background: var(--bg); color: var(--ink); font: 16px/1.4 system-ui, sans-serif; }
+header { padding: .6rem 1rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+h1 { font-size: 1.1rem; margin: 0; } header span { color: var(--soft); }
+button { font: inherit; padding: .3rem .8rem; border: 1px solid var(--soft); border-radius: 4px; background: #fff; color: inherit; }
+#plan { overflow: auto; border-block: 1px solid var(--dark); }
+svg { display: block; } line { stroke: var(--soft); stroke-width: 2; } line.odd { stroke-dasharray: 5 5; } line.near { stroke: var(--pick); stroke-width: 4; }
+rect { fill: var(--dark); stroke: var(--ink); } .day rect { fill: var(--day); } .now rect { stroke: var(--pick); stroke-width: 4; }
+g { cursor: pointer; } text { font-size: 13px; text-anchor: middle; fill: var(--ink); } .count { font-size: 11px; fill: var(--pick); }
+#about { padding: .6rem 1rem; height: 12.5rem; overflow: auto; } #about h2 { margin: 0; font-size: 1.05rem; } #about p { margin: .2rem 0; }
+</style>
+</head>
+<body>
+<header><h1>Converted map</h1><span id="sum"></span><button id="fit" type="button">Whole map</button><span>White: daylight. Grey: dark. Dashed: a condition or a routine.</span></header>
+<div id="plan"></div>
+<section id="about"></section>
+<script>
+"use strict";
+const ROOMS = [
+%block:rooms%
+  { id: "$(this#path)", title: $(json:title), dark: $(dark),
+%ifdef:this.action#value%
+    action: $(json:this.action),
+%endif%
+%ifdef:this.text#value%
+    told: true,
+%endif%
+    exits: [
+%block:this.exits%
+      { dir: "$(this#name)",
+%ifdef:this.to#value%
+        to: $(json:this.to),
+%endif%
+%ifdef:this.needs#value%
+        needs: $(json:this.needs),
+%endif%
+%ifdef:this.door#value%
+        door: $(json:this.door),
+%endif%
+%ifdef:this.per#value%
+        per: $(json:this.per),
+%endif%
+      },
+%endblock%
+    ] },
+%endblock%
+];
+const THINGS = [
+%block:objects%
+%ifdef:this.at#value%
+  { id: "$(this#path)", at: $(json:this.at),
+%ifdef:this.name#value%
+    name: $(json:this.name),
+%endif%
+%ifisa:this=kinds.treasure%
+    treasure: true,
+%endif%
+  },
+%endif%
+%endblock%
+];
+const START = "rooms.west-of-house", W = 150, H = 74, BW = 128, BH = 42;
+const STEP = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0], ne: [1, -1], nw: [-1, -1], se: [1, 1], sw: [-1, 1], up: [1, -2], down: [-1, 2], in: [1, 0], out: [-1, 0], land: [1, 0] };
+const byId = new Map(ROOMS.map(r => [r.id, r])), spot = new Map(), taken = new Set();
+
+// Each room goes next to the one that leads to it, or to the nearest free place.
+function place(id, x, y) {
+  let best = null;
+  for (let dx = -9; dx <= 9; dx++) for (let dy = -9; dy <= 9; dy++) {
+    const d = dx * dx + dy * dy;
+    if (!taken.has((x + dx) + "," + (y + dy)) && (!best || d < best.d)) best = { d, x: x + dx, y: y + dy };
+  }
+  taken.add(best.x + "," + best.y);
+  spot.set(id, best);
+}
+function spread(first, x, y) {
+  place(first, x, y);
+  for (const queue = [first]; queue.length;) {
+    const id = queue.shift(), p = spot.get(id);
+    for (const e of byId.get(id).exits) if (e.to && !spot.has(e.to)) {
+      place(e.to, p.x + STEP[e.dir][0], p.y + STEP[e.dir][1]);
+      queue.push(e.to);
+    }
+  }
+}
+spread(START, 0, 0);
+const reached = spot.size;
+for (const r of ROOMS) if (!spot.has(r.id)) spread(r.id, 0, Math.max(...[...spot.values()].map(p => p.y)) + 2);
+
+const all = [...spot.values()], x0 = Math.min(...all.map(p => p.x)), y0 = Math.min(...all.map(p => p.y));
+const wide = (Math.max(...all.map(p => p.x)) - x0 + 1) * W, high = (Math.max(...all.map(p => p.y)) - y0 + 1) * H;
+const mid = id => [(spot.get(id).x - x0 + .5) * W, (spot.get(id).y - y0 + .5) * H];
+function el(tag, attrs, parent, words) {
+  const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (words) e.textContent = words;
+  parent.append(e);
+  return e;
+}
+const plan = document.getElementById("plan"), svg = el("svg", { viewBox: "0 0 " + wide + " " + high, width: wide, height: high }, plan);
+const lines = [], boxes = new Map();
+for (const r of ROOMS) for (const e of r.exits) if (e.to) {
+  const [x1, y1] = mid(r.id), [x2, y2] = mid(e.to);
+  lines.push([r.id, el("line", { x1, y1, x2, y2, class: e.needs || e.door ? "odd" : "" }, svg)]);
+}
+const inside = id => THINGS.filter(t => t.at === id).flatMap(t => [t, ...inside(t.id)]);
+for (const r of ROOMS) {
+  const [x, y] = mid(r.id), g = el("g", { class: r.dark ? "" : "day" }, svg), n = inside(r.id).length;
+  el("rect", { x: x - BW / 2, y: y - BH / 2, width: BW, height: BH, rx: 4 }, g);
+  el("text", { x, y: n ? y - 1 : y + 5 }, g, r.title.length > 18 ? r.title.slice(0, 17) + "…" : r.title);
+  if (n) el("text", { x, y: y + 14, class: "count" }, g, n + (n > 1 ? " objects" : " object"));
+  g.addEventListener("click", () => pick(r.id));
+  boxes.set(r.id, g);
+}
+function pick(id) {
+  const r = byId.get(id), about = document.getElementById("about");
+  boxes.forEach((g, k) => g.classList.toggle("now", k === id));
+  lines.forEach(([k, l]) => l.classList.toggle("near", k === id));
+  const say = (tag, words) => { const e = document.createElement(tag); e.textContent = words; about.append(e); };
+  about.replaceChildren();
+  say("h2", r.title);
+  const short = x => x.replace(/^[a-z]+\./, "");
+  say("p", "Exits: " + (r.exits.map(e => e.dir + (e.to ? " to " + byId.get(e.to).title : e.per ? " (routine " + e.per + ")" : " (blocked)") +
+    (e.door ? " if " + short(e.door) + " is open" : e.needs ? " if " + short(e.needs) : "")).join(", ") || "none"));
+  say("p", "Objects: " + (inside(id).map(t => (t.name || short(t.id)) + (t.treasure ? " (treasure)" : "")).join(", ") || "none"));
+  say("p", "Still to convert: " + ([r.action && "routine " + r.action, !r.told && "its description is written by that routine"].filter(Boolean).join("; ") || "nothing"));
+}
+document.getElementById("sum").textContent = ROOMS.length + " rooms, " + THINGS.length + " placed objects, " + reached + " rooms reached from the start";
+let whole = false;
+function zoom() {
+  svg.setAttribute("width", whole ? plan.clientWidth : wide);
+  svg.setAttribute("height", whole ? plan.clientHeight : high);
+  document.getElementById("fit").textContent = whole ? "Full size" : "Whole map";
+  if (!whole) { const [x, y] = mid(START); plan.scrollTo(x - plan.clientWidth / 2, y - plan.clientHeight / 2); }
+}
+document.getElementById("fit").addEventListener("click", () => { whole = !whole; zoom(); });
+pick(START);
+zoom();
+</script>
+</body>
+</html>
+%endfile%

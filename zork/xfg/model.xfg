@@ -1,0 +1,2867 @@
+# Zork I as an xfg model. convert.py makes this file from the ZIL source in ../zork1 and the kinds in kinds.xfg.
+# The source is Copyright (c) 2025 Microsoft, under the MIT license in LICENSE. Do not edit model.xfg: change convert.py.
+
+kinds {
+  flag { }
+  exit {
+    to { form-kind = "kinds.room" }
+    door { form-kind = "kinds.object" form-help = "Must be open." }
+    needs { form-kind = "kinds.flag" }
+    blocked { form-help = "Said when you cannot go." }
+    per { form-help = "The routine of the source that decides." }
+  }
+  room {
+    title { form-required = "yes" }
+    text { form-help = "Without it, `action` describes the room." }
+    dark { value = true }
+    bits { value = [] }
+    shared { value = [] form-kind = "kinds.object" form-help = "Things that are in several rooms." }
+    action { form-help = "The routine of the source for this room." }
+    points { value = 0 form-type = "int" form-help = "For coming here the first time." }
+    pseudo { }
+    exits { form-each = "kinds.exit" }
+  }
+  object {
+    name { }
+    at { form-type = "node" form-help = "A room or an object." }
+    nouns { value = [] }
+    adjectives { value = [] }
+    bits { value = [] }
+    first { form-help = "Its sentence until somebody moves it." }
+    later { }
+    text { form-help = "What you read on it." }
+    action { form-help = "The routine of the source for this object." }
+    described_by { }
+    size { value = 5 form-type = "int" }
+    capacity { value = 0 form-type = "int" }
+    strength { value = 0 form-type = "int" }
+    points { value = 0 form-type = "int" form-help = "For taking it the first time." }
+    case_points { value = 0 form-type = "int" form-help = "For having it in the trophy case." }
+  }
+  scenery { isa = "kinds.object" }
+  door { isa = "kinds.object" }
+  thing { isa = "kinds.object" }
+  treasure { isa = "kinds.thing" }
+  creature { isa = "kinds.object" }
+}
+
+rooms {
+  west-of-house {
+    isa = "kinds.room"
+    title { value = "West of House" }
+    action { value = "west-house" }
+    dark { value = false }
+    bits { value = ["rlandbit", "onbit", "sacredbit"] }
+    shared { value = ["objects.white-house", "objects.board", "objects.forest"] }
+    exits {
+      north { to { value = "rooms.north-of-house" } }
+      south { to { value = "rooms.south-of-house" } }
+      ne { to { value = "rooms.north-of-house" } }
+      se { to { value = "rooms.south-of-house" } }
+      west { to { value = "rooms.forest-1" } }
+      east { blocked { value = "The door is boarded and you can't remove the boards." } }
+      sw { to { value = "rooms.stone-barrow" } needs { value = "flags.won-flag" } }
+      in { to { value = "rooms.stone-barrow" } needs { value = "flags.won-flag" } }
+    }
+  }
+  stone-barrow {
+    isa = "kinds.room"
+    text { value = "You are standing in front of a massive barrow of stone. In the east face is a huge stone door which is open. You cannot see into the dark of the tomb." }
+    title { value = "Stone Barrow" }
+    action { value = "stone-barrow-fcn" }
+    dark { value = false }
+    bits { value = ["rlandbit", "onbit", "sacredbit"] }
+    exits {
+      ne { to { value = "rooms.west-of-house" } }
+    }
+  }
+  north-of-house {
+    isa = "kinds.room"
+    text { value = "You are facing the north side of a white house. There is no door here, and all the windows are boarded up. To the north a narrow path winds through the trees." }
+    title { value = "North of House" }
+    dark { value = false }
+    bits { value = ["rlandbit", "onbit", "sacredbit"] }
+    shared { value = ["objects.boarded-window", "objects.board", "objects.white-house", "objects.forest"] }
+    exits {
+      sw { to { value = "rooms.west-of-house" } }
+      se { to { value = "rooms.east-of-house" } }
+      west { to { value = "rooms.west-of-house" } }
+      east { to { value = "rooms.east-of-house" } }
+      north { to { value = "rooms.path" } }
+      south { blocked { value = "The windows are all boarded." } }
+    }
+  }
+  south-of-house {
+    isa = "kinds.room"
+    text { value = "You are facing the south side of a white house. There is no door here, and all the windows are boarded." }
+    title { value = "South of House" }
+    dark { value = false }
+    bits { value = ["rlandbit", "onbit", "sacredbit"] }
+    shared { value = ["objects.boarded-window", "objects.board", "objects.white-house", "objects.forest"] }
+    exits {
+      west { to { value = "rooms.west-of-house" } }
+      east { to { value = "rooms.east-of-house" } }
+      ne { to { value = "rooms.east-of-house" } }
+      nw { to { value = "rooms.west-of-house" } }
+      south { to { value = "rooms.forest-3" } }
+      north { blocked { value = "The windows are all boarded." } }
+    }
+  }
+  east-of-house {
+    isa = "kinds.room"
+    title { value = "Behind House" }
+    action { value = "east-house" }
+    dark { value = false }
+    bits { value = ["rlandbit", "onbit", "sacredbit"] }
+    shared { value = ["objects.white-house", "objects.kitchen-window", "objects.forest"] }
+    exits {
+      north { to { value = "rooms.north-of-house" } }
+      south { to { value = "rooms.south-of-house" } }
+      sw { to { value = "rooms.south-of-house" } }
+      nw { to { value = "rooms.north-of-house" } }
+      east { to { value = "rooms.clearing" } }
+      west { to { value = "rooms.kitchen" } door { value = "objects.kitchen-window" } }
+      in { to { value = "rooms.kitchen" } door { value = "objects.kitchen-window" } }
+    }
+  }
+  forest-1 {
+    isa = "kinds.room"
+    text { value = "This is a forest, with trees in all directions. To the east, there appears to be sunlight." }
+    title { value = "Forest" }
+    action { value = "forest-room" }
+    dark { value = false }
+    bits { value = ["rlandbit", "onbit", "sacredbit"] }
+    shared { value = ["objects.tree", "objects.songbird", "objects.white-house", "objects.forest"] }
+    exits {
+      up { blocked { value = "There is no tree here suitable for climbing." } }
+      north { to { value = "rooms.grating-clearing" } }
+      east { to { value = "rooms.path" } }
+      south { to { value = "rooms.forest-3" } }
+      west { blocked { value = "You would need a machete to go further west." } }
+    }
+  }
+  forest-2 {
+    isa = "kinds.room"
+    text { value = "This is a dimly lit forest, with large trees all around." }
+    title { value = "Forest" }
+    action { value = "forest-room" }
+    dark { value = false }
+    bits { value = ["rlandbit", "onbit", "sacredbit"] }
+    shared { value = ["objects.tree", "objects.songbird", "objects.white-house", "objects.forest"] }
+    exits {
+      up { blocked { value = "There is no tree here suitable for climbing." } }
+      north { blocked { value = "The forest becomes impenetrable to the north." } }
+      east { to { value = "rooms.mountains" } }
+      south { to { value = "rooms.clearing" } }
+      west { to { value = "rooms.path" } }
+    }
+  }
+  mountains {
+    isa = "kinds.room"
+    text { value = "The forest thins out, revealing impassable mountains." }
+    title { value = "Forest" }
+    dark { value = false }
+    bits { value = ["rlandbit", "onbit", "sacredbit"] }
+    shared { value = ["objects.tree", "objects.white-house"] }
+    exits {
+      up { blocked { value = "The mountains are impassable." } }
+      north { to { value = "rooms.forest-2" } }
+      east { blocked { value = "The mountains are impassable." } }
+      south { to { value = "rooms.forest-2" } }
+      west { to { value = "rooms.forest-2" } }
+    }
+  }
+  forest-3 {
+    isa = "kinds.room"
+    text { value = "This is a dimly lit forest, with large trees all around." }
+    title { value = "Forest" }
+    action { value = "forest-room" }
+    dark { value = false }
+    bits { value = ["rlandbit", "onbit", "sacredbit"] }
+    shared { value = ["objects.tree", "objects.songbird", "objects.white-house", "objects.forest"] }
+    exits {
+      up { blocked { value = "There is no tree here suitable for climbing." } }
+      north { to { value = "rooms.clearing" } }
+      east { blocked { value = "The rank undergrowth prevents eastward movement." } }
+      south { blocked { value = "Storm-tossed trees block your way." } }
+      west { to { value = "rooms.forest-1" } }
+      nw { to { value = "rooms.south-of-house" } }
+    }
+  }
+  path {
+    isa = "kinds.room"
+    text { value = "This is a path winding through a dimly lit forest. The path heads north-south here. One particularly large tree with some low branches stands at the edge of the path." }
+    title { value = "Forest Path" }
+    action { value = "forest-room" }
+    dark { value = false }
+    bits { value = ["rlandbit", "onbit", "sacredbit"] }
+    shared { value = ["objects.tree", "objects.songbird", "objects.white-house", "objects.forest"] }
+    exits {
+      up { to { value = "rooms.up-a-tree" } }
+      north { to { value = "rooms.grating-clearing" } }
+      east { to { value = "rooms.forest-2" } }
+      south { to { value = "rooms.north-of-house" } }
+      west { to { value = "rooms.forest-1" } }
+    }
+  }
+  up-a-tree {
+    isa = "kinds.room"
+    title { value = "Up a Tree" }
+    action { value = "tree-room" }
+    dark { value = false }
+    bits { value = ["rlandbit", "onbit", "sacredbit"] }
+    shared { value = ["objects.tree", "objects.forest", "objects.songbird", "objects.white-house"] }
+    exits {
+      down { to { value = "rooms.path" } }
+      up { blocked { value = "You cannot climb any higher." } }
+    }
+  }
+  grating-clearing {
+    isa = "kinds.room"
+    title { value = "Clearing" }
+    action { value = "clearing-fcn" }
+    dark { value = false }
+    bits { value = ["rlandbit", "onbit", "sacredbit"] }
+    shared { value = ["objects.white-house", "objects.grate"] }
+    exits {
+      north { blocked { value = "The forest becomes impenetrable to the north." } }
+      east { to { value = "rooms.forest-2" } }
+      west { to { value = "rooms.forest-1" } }
+      south { to { value = "rooms.path" } }
+      down { per { value = "grating-exit" } }
+    }
+  }
+  clearing {
+    isa = "kinds.room"
+    text { value = "You are in a small clearing in a well marked forest path that extends to the east and west." }
+    title { value = "Clearing" }
+    action { value = "forest-room" }
+    dark { value = false }
+    bits { value = ["rlandbit", "onbit", "sacredbit"] }
+    shared { value = ["objects.tree", "objects.songbird", "objects.white-house", "objects.forest"] }
+    exits {
+      up { blocked { value = "There is no tree here suitable for climbing." } }
+      east { to { value = "rooms.canyon-view" } }
+      north { to { value = "rooms.forest-2" } }
+      south { to { value = "rooms.forest-3" } }
+      west { to { value = "rooms.east-of-house" } }
+    }
+  }
+  kitchen {
+    isa = "kinds.room"
+    title { value = "Kitchen" }
+    action { value = "kitchen-fcn" }
+    dark { value = false }
+    bits { value = ["rlandbit", "onbit", "sacredbit"] }
+    points { value = 10 }
+    shared { value = ["objects.kitchen-window", "objects.chimney", "objects.stairs"] }
+    exits {
+      east { to { value = "rooms.east-of-house" } door { value = "objects.kitchen-window" } }
+      west { to { value = "rooms.living-room" } }
+      out { to { value = "rooms.east-of-house" } door { value = "objects.kitchen-window" } }
+      up { to { value = "rooms.attic" } }
+      down { to { value = "rooms.studio" } needs { value = "flags.false-flag" } blocked { value = "Only Santa Claus climbs down chimneys." } }
+    }
+  }
+  attic {
+    isa = "kinds.room"
+    text { value = "This is the attic. The only exit is a stairway leading down." }
+    title { value = "Attic" }
+    dark { value = true }
+    bits { value = ["rlandbit", "sacredbit"] }
+    shared { value = ["objects.stairs"] }
+    exits {
+      down { to { value = "rooms.kitchen" } }
+    }
+  }
+  living-room {
+    isa = "kinds.room"
+    title { value = "Living Room" }
+    action { value = "living-room-fcn" }
+    dark { value = false }
+    bits { value = ["rlandbit", "onbit", "sacredbit"] }
+    shared { value = ["objects.stairs"] }
+    pseudo { nails { value = "nails-pseudo" } nail { value = "nails-pseudo" } }
+    exits {
+      east { to { value = "rooms.kitchen" } }
+      west { to { value = "rooms.strange-passage" } needs { value = "flags.magic-flag" } blocked { value = "The door is nailed shut." } }
+      down { per { value = "trap-door-exit" } }
+    }
+  }
+  cellar {
+    isa = "kinds.room"
+    title { value = "Cellar" }
+    action { value = "cellar-fcn" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    points { value = 25 }
+    shared { value = ["objects.trap-door", "objects.slide", "objects.stairs"] }
+    exits {
+      north { to { value = "rooms.troll-room" } }
+      south { to { value = "rooms.east-of-chasm" } }
+      up { to { value = "rooms.living-room" } door { value = "objects.trap-door" } }
+      west { blocked { value = "You try to ascend the ramp, but it is impossible, and you slide back down." } }
+    }
+  }
+  troll-room {
+    isa = "kinds.room"
+    text { value = "This is a small room with passages to the east and south and a forbidding hole leading west. Bloodstains and deep scratches (perhaps made by an axe) mar the walls." }
+    title { value = "The Troll Room" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    action { value = "troll-room-f" }
+    exits {
+      south { to { value = "rooms.cellar" } }
+      east { to { value = "rooms.ew-passage" } needs { value = "flags.troll-flag" } blocked { value = "The troll fends you off with a menacing gesture." } }
+      west { to { value = "rooms.maze-1" } needs { value = "flags.troll-flag" } blocked { value = "The troll fends you off with a menacing gesture." } }
+    }
+  }
+  east-of-chasm {
+    isa = "kinds.room"
+    text { value = "You are on the east edge of a chasm, the bottom of which cannot be seen. A narrow passage goes north, and the path you are on continues to the east." }
+    title { value = "East of Chasm" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    pseudo { chasm { value = "chasm-pseudo" } }
+    exits {
+      north { to { value = "rooms.cellar" } }
+      east { to { value = "rooms.gallery" } }
+      down { blocked { value = "The chasm probably leads straight to the infernal regions." } }
+    }
+  }
+  gallery {
+    isa = "kinds.room"
+    text { value = "This is an art gallery. Most of the paintings have been stolen by vandals with exceptional taste. The vandals left through either the north or west exits." }
+    title { value = "Gallery" }
+    dark { value = false }
+    bits { value = ["rlandbit", "onbit"] }
+    exits {
+      west { to { value = "rooms.east-of-chasm" } }
+      north { to { value = "rooms.studio" } }
+    }
+  }
+  studio {
+    isa = "kinds.room"
+    text { value = "This appears to have been an artist's studio. The walls and floors are splattered with paints of 69 different colors. Strangely enough, nothing of value is hanging here. At the south end of the room is an open door (also covered with paint). A dark and narrow chimney leads up from a fireplace; although you might be able to get up it, it seems unlikely you could get back down." }
+    title { value = "Studio" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    shared { value = ["objects.chimney"] }
+    pseudo { door { value = "door-pseudo" } paint { value = "paint-pseudo" } }
+    exits {
+      south { to { value = "rooms.gallery" } }
+      up { per { value = "up-chimney-function" } }
+    }
+  }
+  maze-1 {
+    isa = "kinds.room"
+    text { value = "This is part of a maze of twisty little passages, all alike." }
+    title { value = "Maze" }
+    dark { value = true }
+    bits { value = ["rlandbit", "mazebit"] }
+    exits {
+      east { to { value = "rooms.troll-room" } }
+      north { to { value = "rooms.maze-1" } }
+      south { to { value = "rooms.maze-2" } }
+      west { to { value = "rooms.maze-4" } }
+    }
+  }
+  maze-2 {
+    isa = "kinds.room"
+    text { value = "This is part of a maze of twisty little passages, all alike." }
+    title { value = "Maze" }
+    dark { value = true }
+    bits { value = ["rlandbit", "mazebit"] }
+    exits {
+      south { to { value = "rooms.maze-1" } }
+      down { per { value = "maze-diodes" } }
+      east { to { value = "rooms.maze-3" } }
+    }
+  }
+  maze-3 {
+    isa = "kinds.room"
+    text { value = "This is part of a maze of twisty little passages, all alike." }
+    title { value = "Maze" }
+    dark { value = true }
+    bits { value = ["rlandbit", "mazebit"] }
+    exits {
+      west { to { value = "rooms.maze-2" } }
+      north { to { value = "rooms.maze-4" } }
+      up { to { value = "rooms.maze-5" } }
+    }
+  }
+  maze-4 {
+    isa = "kinds.room"
+    text { value = "This is part of a maze of twisty little passages, all alike." }
+    title { value = "Maze" }
+    dark { value = true }
+    bits { value = ["rlandbit", "mazebit"] }
+    exits {
+      west { to { value = "rooms.maze-3" } }
+      north { to { value = "rooms.maze-1" } }
+      east { to { value = "rooms.dead-end-1" } }
+    }
+  }
+  dead-end-1 {
+    isa = "kinds.room"
+    title { value = "Dead End" }
+    text { value = "You have come to a dead end in the maze." }
+    dark { value = true }
+    bits { value = ["rlandbit", "mazebit"] }
+    exits {
+      south { to { value = "rooms.maze-4" } }
+    }
+  }
+  maze-5 {
+    isa = "kinds.room"
+    text { value = "This is part of a maze of twisty little passages, all alike. A skeleton, probably the remains of a luckless adventurer, lies here." }
+    title { value = "Maze" }
+    dark { value = true }
+    bits { value = ["rlandbit", "mazebit"] }
+    exits {
+      east { to { value = "rooms.dead-end-2" } }
+      north { to { value = "rooms.maze-3" } }
+      sw { to { value = "rooms.maze-6" } }
+    }
+  }
+  dead-end-2 {
+    isa = "kinds.room"
+    title { value = "Dead End" }
+    text { value = "You have come to a dead end in the maze." }
+    dark { value = true }
+    bits { value = ["rlandbit", "mazebit"] }
+    exits {
+      west { to { value = "rooms.maze-5" } }
+    }
+  }
+  maze-6 {
+    isa = "kinds.room"
+    text { value = "This is part of a maze of twisty little passages, all alike." }
+    title { value = "Maze" }
+    dark { value = true }
+    bits { value = ["rlandbit", "mazebit"] }
+    exits {
+      down { to { value = "rooms.maze-5" } }
+      east { to { value = "rooms.maze-7" } }
+      west { to { value = "rooms.maze-6" } }
+      up { to { value = "rooms.maze-9" } }
+    }
+  }
+  maze-7 {
+    isa = "kinds.room"
+    text { value = "This is part of a maze of twisty little passages, all alike." }
+    title { value = "Maze" }
+    dark { value = true }
+    bits { value = ["rlandbit", "mazebit"] }
+    exits {
+      up { to { value = "rooms.maze-14" } }
+      west { to { value = "rooms.maze-6" } }
+      down { per { value = "maze-diodes" } }
+      east { to { value = "rooms.maze-8" } }
+      south { to { value = "rooms.maze-15" } }
+    }
+  }
+  maze-8 {
+    isa = "kinds.room"
+    text { value = "This is part of a maze of twisty little passages, all alike." }
+    title { value = "Maze" }
+    dark { value = true }
+    bits { value = ["rlandbit", "mazebit"] }
+    exits {
+      ne { to { value = "rooms.maze-7" } }
+      west { to { value = "rooms.maze-8" } }
+      se { to { value = "rooms.dead-end-3" } }
+    }
+  }
+  dead-end-3 {
+    isa = "kinds.room"
+    title { value = "Dead End" }
+    text { value = "You have come to a dead end in the maze." }
+    dark { value = true }
+    bits { value = ["rlandbit", "mazebit"] }
+    exits {
+      north { to { value = "rooms.maze-8" } }
+    }
+  }
+  maze-9 {
+    isa = "kinds.room"
+    text { value = "This is part of a maze of twisty little passages, all alike." }
+    title { value = "Maze" }
+    dark { value = true }
+    bits { value = ["rlandbit", "mazebit"] }
+    exits {
+      north { to { value = "rooms.maze-6" } }
+      down { per { value = "maze-diodes" } }
+      east { to { value = "rooms.maze-10" } }
+      south { to { value = "rooms.maze-13" } }
+      west { to { value = "rooms.maze-12" } }
+      nw { to { value = "rooms.maze-9" } }
+    }
+  }
+  maze-10 {
+    isa = "kinds.room"
+    text { value = "This is part of a maze of twisty little passages, all alike." }
+    title { value = "Maze" }
+    dark { value = true }
+    bits { value = ["rlandbit", "mazebit"] }
+    exits {
+      east { to { value = "rooms.maze-9" } }
+      west { to { value = "rooms.maze-13" } }
+      up { to { value = "rooms.maze-11" } }
+    }
+  }
+  maze-11 {
+    isa = "kinds.room"
+    text { value = "This is part of a maze of twisty little passages, all alike." }
+    title { value = "Maze" }
+    dark { value = true }
+    bits { value = ["rlandbit", "mazebit"] }
+    exits {
+      ne { to { value = "rooms.grating-room" } }
+      down { to { value = "rooms.maze-10" } }
+      nw { to { value = "rooms.maze-13" } }
+      sw { to { value = "rooms.maze-12" } }
+    }
+  }
+  grating-room {
+    isa = "kinds.room"
+    title { value = "Grating Room" }
+    action { value = "maze-11-fcn" }
+    shared { value = ["objects.grate"] }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    exits {
+      sw { to { value = "rooms.maze-11" } }
+      up { to { value = "rooms.grating-clearing" } door { value = "objects.grate" } blocked { value = "The grating is closed." } }
+    }
+  }
+  maze-12 {
+    isa = "kinds.room"
+    text { value = "This is part of a maze of twisty little passages, all alike." }
+    title { value = "Maze" }
+    dark { value = true }
+    bits { value = ["rlandbit", "mazebit"] }
+    exits {
+      down { per { value = "maze-diodes" } }
+      sw { to { value = "rooms.maze-11" } }
+      east { to { value = "rooms.maze-13" } }
+      up { to { value = "rooms.maze-9" } }
+      north { to { value = "rooms.dead-end-4" } }
+    }
+  }
+  dead-end-4 {
+    isa = "kinds.room"
+    title { value = "Dead End" }
+    text { value = "You have come to a dead end in the maze." }
+    dark { value = true }
+    bits { value = ["rlandbit", "mazebit"] }
+    exits {
+      south { to { value = "rooms.maze-12" } }
+    }
+  }
+  maze-13 {
+    isa = "kinds.room"
+    text { value = "This is part of a maze of twisty little passages, all alike." }
+    title { value = "Maze" }
+    dark { value = true }
+    bits { value = ["rlandbit", "mazebit"] }
+    exits {
+      east { to { value = "rooms.maze-9" } }
+      down { to { value = "rooms.maze-12" } }
+      south { to { value = "rooms.maze-10" } }
+      west { to { value = "rooms.maze-11" } }
+    }
+  }
+  maze-14 {
+    isa = "kinds.room"
+    text { value = "This is part of a maze of twisty little passages, all alike." }
+    title { value = "Maze" }
+    dark { value = true }
+    bits { value = ["rlandbit", "mazebit"] }
+    exits {
+      west { to { value = "rooms.maze-15" } }
+      nw { to { value = "rooms.maze-14" } }
+      ne { to { value = "rooms.maze-7" } }
+      south { to { value = "rooms.maze-7" } }
+    }
+  }
+  maze-15 {
+    isa = "kinds.room"
+    text { value = "This is part of a maze of twisty little passages, all alike." }
+    title { value = "Maze" }
+    dark { value = true }
+    bits { value = ["rlandbit", "mazebit"] }
+    exits {
+      west { to { value = "rooms.maze-14" } }
+      south { to { value = "rooms.maze-7" } }
+      se { to { value = "rooms.cyclops-room" } }
+    }
+  }
+  cyclops-room {
+    isa = "kinds.room"
+    title { value = "Cyclops Room" }
+    action { value = "cyclops-room-fcn" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    shared { value = ["objects.stairs"] }
+    exits {
+      nw { to { value = "rooms.maze-15" } }
+      east { to { value = "rooms.strange-passage" } needs { value = "flags.magic-flag" } blocked { value = "The east wall is solid rock." } }
+      up { to { value = "rooms.treasure-room" } needs { value = "flags.cyclops-flag" } blocked { value = "The cyclops doesn't look like he'll let you past." } }
+    }
+  }
+  strange-passage {
+    isa = "kinds.room"
+    text { value = "This is a long passage. To the west is one entrance. On the east there is an old wooden door, with a large opening in it (about cyclops sized)." }
+    title { value = "Strange Passage" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    exits {
+      west { to { value = "rooms.cyclops-room" } }
+      in { to { value = "rooms.cyclops-room" } }
+      east { to { value = "rooms.living-room" } }
+    }
+  }
+  treasure-room {
+    isa = "kinds.room"
+    text { value = "This is a large room, whose east wall is solid granite. A number of discarded bags, which crumble at your touch, are scattered about on the floor. There is an exit down a staircase." }
+    title { value = "Treasure Room" }
+    action { value = "treasure-room-fcn" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    points { value = 25 }
+    shared { value = ["objects.stairs"] }
+    exits {
+      down { to { value = "rooms.cyclops-room" } }
+    }
+  }
+  reservoir-south {
+    isa = "kinds.room"
+    title { value = "Reservoir South" }
+    action { value = "reservoir-south-fcn" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    shared { value = ["objects.global-water"] }
+    pseudo { lake { value = "lake-pseudo" } chasm { value = "chasm-pseudo" } }
+    exits {
+      se { to { value = "rooms.deep-canyon" } }
+      sw { to { value = "rooms.chasm-room" } }
+      east { to { value = "rooms.dam-room" } }
+      west { to { value = "rooms.stream-view" } }
+      north { to { value = "rooms.reservoir" } needs { value = "flags.low-tide" } blocked { value = "You would drown." } }
+    }
+  }
+  reservoir {
+    isa = "kinds.room"
+    title { value = "Reservoir" }
+    action { value = "reservoir-fcn" }
+    dark { value = true }
+    bits { value = ["nonlandbit"] }
+    pseudo { stream { value = "stream-pseudo" } }
+    shared { value = ["objects.global-water"] }
+    exits {
+      north { to { value = "rooms.reservoir-north" } }
+      south { to { value = "rooms.reservoir-south" } }
+      up { to { value = "rooms.in-stream" } }
+      west { to { value = "rooms.in-stream" } }
+      down { blocked { value = "The dam blocks your way." } }
+    }
+  }
+  reservoir-north {
+    isa = "kinds.room"
+    title { value = "Reservoir North" }
+    action { value = "reservoir-north-fcn" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    shared { value = ["objects.global-water", "objects.stairs"] }
+    pseudo { lake { value = "lake-pseudo" } }
+    exits {
+      north { to { value = "rooms.atlantis-room" } }
+      south { to { value = "rooms.reservoir" } needs { value = "flags.low-tide" } blocked { value = "You would drown." } }
+    }
+  }
+  stream-view {
+    isa = "kinds.room"
+    text { value = "You are standing on a path beside a gently flowing stream. The path follows the stream, which flows from west to east." }
+    title { value = "Stream View" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    shared { value = ["objects.global-water"] }
+    pseudo { stream { value = "stream-pseudo" } }
+    exits {
+      east { to { value = "rooms.reservoir-south" } }
+      west { blocked { value = "The stream emerges from a spot too small for you to enter." } }
+    }
+  }
+  in-stream {
+    isa = "kinds.room"
+    text { value = "You are on the gently flowing stream. The upstream route is too narrow to navigate, and the downstream route is invisible due to twisting walls. There is a narrow beach to land on." }
+    title { value = "Stream" }
+    dark { value = true }
+    bits { value = ["nonlandbit"] }
+    shared { value = ["objects.global-water"] }
+    pseudo { stream { value = "stream-pseudo" } }
+    exits {
+      up { blocked { value = "The channel is too narrow." } }
+      west { blocked { value = "The channel is too narrow." } }
+      land { to { value = "rooms.stream-view" } }
+      down { to { value = "rooms.reservoir" } }
+      east { to { value = "rooms.reservoir" } }
+    }
+  }
+  mirror-room-1 {
+    isa = "kinds.room"
+    title { value = "Mirror Room" }
+    action { value = "mirror-room" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    exits {
+      north { to { value = "rooms.cold-passage" } }
+      west { to { value = "rooms.twisting-passage" } }
+      east { to { value = "rooms.small-cave" } }
+    }
+  }
+  mirror-room-2 {
+    isa = "kinds.room"
+    title { value = "Mirror Room" }
+    action { value = "mirror-room" }
+    dark { value = false }
+    bits { value = ["rlandbit", "onbit"] }
+    exits {
+      west { to { value = "rooms.winding-passage" } }
+      north { to { value = "rooms.narrow-passage" } }
+      east { to { value = "rooms.tiny-cave" } }
+    }
+  }
+  small-cave {
+    isa = "kinds.room"
+    text { value = "This is a tiny cave with entrances west and north, and a staircase leading down." }
+    title { value = "Cave" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    shared { value = ["objects.stairs"] }
+    exits {
+      north { to { value = "rooms.mirror-room-1" } }
+      down { to { value = "rooms.atlantis-room" } }
+      south { to { value = "rooms.atlantis-room" } }
+      west { to { value = "rooms.twisting-passage" } }
+    }
+  }
+  tiny-cave {
+    isa = "kinds.room"
+    text { value = "This is a tiny cave with entrances west and north, and a dark, forbidding staircase leading down." }
+    title { value = "Cave" }
+    action { value = "cave2-room" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    shared { value = ["objects.stairs"] }
+    exits {
+      north { to { value = "rooms.mirror-room-2" } }
+      west { to { value = "rooms.winding-passage" } }
+      down { to { value = "rooms.entrance-to-hades" } }
+    }
+  }
+  cold-passage {
+    isa = "kinds.room"
+    text { value = "This is a cold and damp corridor where a long east-west passageway turns into a southward path." }
+    title { value = "Cold Passage" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    exits {
+      south { to { value = "rooms.mirror-room-1" } }
+      west { to { value = "rooms.slide-room" } }
+    }
+  }
+  narrow-passage {
+    isa = "kinds.room"
+    text { value = "This is a long and narrow corridor where a long north-south passageway briefly narrows even further." }
+    title { value = "Narrow Passage" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    exits {
+      north { to { value = "rooms.round-room" } }
+      south { to { value = "rooms.mirror-room-2" } }
+    }
+  }
+  winding-passage {
+    isa = "kinds.room"
+    text { value = "This is a winding passage. It seems that there are only exits on the east and north." }
+    title { value = "Winding Passage" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    exits {
+      north { to { value = "rooms.mirror-room-2" } }
+      east { to { value = "rooms.tiny-cave" } }
+    }
+  }
+  twisting-passage {
+    isa = "kinds.room"
+    text { value = "This is a winding passage. It seems that there are only exits on the east and north." }
+    title { value = "Twisting Passage" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    exits {
+      north { to { value = "rooms.mirror-room-1" } }
+      east { to { value = "rooms.small-cave" } }
+    }
+  }
+  atlantis-room {
+    isa = "kinds.room"
+    text { value = "This is an ancient room, long under water. There is an exit to the south and a staircase leading up." }
+    title { value = "Atlantis Room" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    shared { value = ["objects.stairs"] }
+    exits {
+      up { to { value = "rooms.small-cave" } }
+      south { to { value = "rooms.reservoir-north" } }
+    }
+  }
+  ew-passage {
+    isa = "kinds.room"
+    text { value = "This is a narrow east-west passageway. There is a narrow stairway leading down at the north end of the room." }
+    title { value = "East-West Passage" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    points { value = 5 }
+    shared { value = ["objects.stairs"] }
+    exits {
+      east { to { value = "rooms.round-room" } }
+      west { to { value = "rooms.troll-room" } }
+      down { to { value = "rooms.chasm-room" } }
+      north { to { value = "rooms.chasm-room" } }
+    }
+  }
+  round-room {
+    isa = "kinds.room"
+    text { value = "This is a circular stone room with passages in all directions. Several of them have unfortunately been blocked by cave-ins." }
+    title { value = "Round Room" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    exits {
+      east { to { value = "rooms.loud-room" } }
+      west { to { value = "rooms.ew-passage" } }
+      north { to { value = "rooms.ns-passage" } }
+      south { to { value = "rooms.narrow-passage" } }
+      se { to { value = "rooms.engravings-cave" } }
+    }
+  }
+  deep-canyon {
+    isa = "kinds.room"
+    title { value = "Deep Canyon" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    action { value = "deep-canyon-f" }
+    shared { value = ["objects.stairs"] }
+    exits {
+      nw { to { value = "rooms.reservoir-south" } }
+      east { to { value = "rooms.dam-room" } }
+      sw { to { value = "rooms.ns-passage" } }
+      down { to { value = "rooms.loud-room" } }
+    }
+  }
+  damp-cave {
+    isa = "kinds.room"
+    text { value = "This cave has exits to the west and east, and narrows to a crack toward the south. The earth is particularly damp here." }
+    title { value = "Damp Cave" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    shared { value = ["objects.crack"] }
+    exits {
+      west { to { value = "rooms.loud-room" } }
+      east { to { value = "rooms.white-cliffs-north" } }
+      south { blocked { value = "It is too narrow for most insects." } }
+    }
+  }
+  loud-room {
+    isa = "kinds.room"
+    title { value = "Loud Room" }
+    action { value = "loud-room-fcn" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    shared { value = ["objects.stairs"] }
+    exits {
+      east { to { value = "rooms.damp-cave" } }
+      west { to { value = "rooms.round-room" } }
+      up { to { value = "rooms.deep-canyon" } }
+    }
+  }
+  ns-passage {
+    isa = "kinds.room"
+    text { value = "This is a high north-south passage, which forks to the northeast." }
+    title { value = "North-South Passage" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    exits {
+      north { to { value = "rooms.chasm-room" } }
+      ne { to { value = "rooms.deep-canyon" } }
+      south { to { value = "rooms.round-room" } }
+    }
+  }
+  chasm-room {
+    isa = "kinds.room"
+    text { value = "A chasm runs southwest to northeast and the path follows it. You are on the south side of the chasm, where a crack opens into a passage." }
+    title { value = "Chasm" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    shared { value = ["objects.crack", "objects.stairs"] }
+    pseudo { chasm { value = "chasm-pseudo" } }
+    exits {
+      ne { to { value = "rooms.reservoir-south" } }
+      sw { to { value = "rooms.ew-passage" } }
+      up { to { value = "rooms.ew-passage" } }
+      south { to { value = "rooms.ns-passage" } }
+      down { blocked { value = "Are you out of your mind?" } }
+    }
+  }
+  entrance-to-hades {
+    isa = "kinds.room"
+    title { value = "Entrance to Hades" }
+    action { value = "lld-room" }
+    dark { value = false }
+    bits { value = ["rlandbit", "onbit"] }
+    shared { value = ["objects.bodies"] }
+    pseudo { gate { value = "gate-pseudo" } gates { value = "gate-pseudo" } }
+    exits {
+      up { to { value = "rooms.tiny-cave" } }
+      in { to { value = "rooms.land-of-living-dead" } needs { value = "flags.lld-flag" } blocked { value = "Some invisible force prevents you from passing through the gate." } }
+      south { to { value = "rooms.land-of-living-dead" } needs { value = "flags.lld-flag" } blocked { value = "Some invisible force prevents you from passing through the gate." } }
+    }
+  }
+  land-of-living-dead {
+    isa = "kinds.room"
+    text { value = "You have entered the Land of the Living Dead. Thousands of lost souls can be heard weeping and moaning. In the corner are stacked the remains of dozens of previous adventurers less fortunate than yourself. A passage exits to the north." }
+    title { value = "Land of the Dead" }
+    dark { value = false }
+    bits { value = ["rlandbit", "onbit"] }
+    shared { value = ["objects.bodies"] }
+    exits {
+      out { to { value = "rooms.entrance-to-hades" } }
+      north { to { value = "rooms.entrance-to-hades" } }
+    }
+  }
+  engravings-cave {
+    isa = "kinds.room"
+    text { value = "You have entered a low cave with passages leading northwest and east." }
+    title { value = "Engravings Cave" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    exits {
+      nw { to { value = "rooms.round-room" } }
+      east { to { value = "rooms.dome-room" } }
+    }
+  }
+  egypt-room {
+    isa = "kinds.room"
+    text { value = "This is a room which looks like an Egyptian tomb. There is an ascending staircase to the west." }
+    title { value = "Egyptian Room" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    shared { value = ["objects.stairs"] }
+    exits {
+      west { to { value = "rooms.north-temple" } }
+      up { to { value = "rooms.north-temple" } }
+    }
+  }
+  dome-room {
+    isa = "kinds.room"
+    title { value = "Dome Room" }
+    action { value = "dome-room-fcn" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    pseudo { dome { value = "dome-pseudo" } }
+    exits {
+      west { to { value = "rooms.engravings-cave" } }
+      down { to { value = "rooms.torch-room" } needs { value = "flags.dome-flag" } blocked { value = "You cannot go down without fracturing many bones." } }
+    }
+  }
+  torch-room {
+    isa = "kinds.room"
+    title { value = "Torch Room" }
+    action { value = "torch-room-fcn" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    shared { value = ["objects.stairs"] }
+    pseudo { dome { value = "dome-pseudo" } }
+    exits {
+      up { blocked { value = "You cannot reach the rope." } }
+      south { to { value = "rooms.north-temple" } }
+      down { to { value = "rooms.north-temple" } }
+    }
+  }
+  north-temple {
+    isa = "kinds.room"
+    text { value = "This is the north end of a large temple. On the east wall is an ancient inscription, probably a prayer in a long-forgotten language. Below the prayer is a staircase leading down. The west wall is solid granite. The exit to the north end of the room is through huge marble pillars." }
+    title { value = "Temple" }
+    dark { value = false }
+    bits { value = ["rlandbit", "onbit", "sacredbit"] }
+    shared { value = ["objects.stairs"] }
+    exits {
+      down { to { value = "rooms.egypt-room" } }
+      east { to { value = "rooms.egypt-room" } }
+      north { to { value = "rooms.torch-room" } }
+      out { to { value = "rooms.torch-room" } }
+      up { to { value = "rooms.torch-room" } }
+      south { to { value = "rooms.south-temple" } }
+    }
+  }
+  south-temple {
+    isa = "kinds.room"
+    text { value = "This is the south end of a large temple. In front of you is what appears to be an altar. In one corner is a small hole in the floor which leads into darkness. You probably could not get back up it." }
+    title { value = "Altar" }
+    dark { value = false }
+    bits { value = ["rlandbit", "onbit", "sacredbit"] }
+    action { value = "south-temple-fcn" }
+    exits {
+      north { to { value = "rooms.north-temple" } }
+      down { to { value = "rooms.tiny-cave" } needs { value = "flags.coffin-cure" } blocked { value = "You haven't a prayer of getting the coffin down there." } }
+    }
+  }
+  dam-room {
+    isa = "kinds.room"
+    title { value = "Dam" }
+    action { value = "dam-room-fcn" }
+    dark { value = false }
+    bits { value = ["rlandbit", "onbit"] }
+    shared { value = ["objects.global-water"] }
+    exits {
+      south { to { value = "rooms.deep-canyon" } }
+      down { to { value = "rooms.dam-base" } }
+      east { to { value = "rooms.dam-base" } }
+      north { to { value = "rooms.dam-lobby" } }
+      west { to { value = "rooms.reservoir-south" } }
+    }
+  }
+  dam-lobby {
+    isa = "kinds.room"
+    text { value = "This room appears to have been the waiting room for groups touring the dam. There are open doorways here to the north and east marked \"Private\", and there is a path leading south over the top of the dam." }
+    title { value = "Dam Lobby" }
+    dark { value = false }
+    bits { value = ["rlandbit", "onbit"] }
+    exits {
+      south { to { value = "rooms.dam-room" } }
+      north { to { value = "rooms.maintenance-room" } }
+      east { to { value = "rooms.maintenance-room" } }
+    }
+  }
+  maintenance-room {
+    isa = "kinds.room"
+    text { value = "This is what appears to have been the maintenance room for Flood Control Dam #3. Apparently, this room has been ransacked recently, for most of the valuable equipment is gone. On the wall in front of you is a group of buttons colored blue, yellow, brown, and red. There are doorways to the west and south." }
+    title { value = "Maintenance Room" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    exits {
+      south { to { value = "rooms.dam-lobby" } }
+      west { to { value = "rooms.dam-lobby" } }
+    }
+  }
+  dam-base {
+    isa = "kinds.room"
+    text { value = "You are at the base of Flood Control Dam #3, which looms above you and to the north. The river Frigid is flowing by here. Along the river are the White Cliffs which seem to form giant walls stretching from north to south along the shores of the river as it winds its way downstream." }
+    title { value = "Dam Base" }
+    dark { value = false }
+    bits { value = ["rlandbit", "onbit", "sacredbit"] }
+    shared { value = ["objects.global-water", "objects.river"] }
+    exits {
+      north { to { value = "rooms.dam-room" } }
+      up { to { value = "rooms.dam-room" } }
+    }
+  }
+  river-1 {
+    isa = "kinds.room"
+    text { value = "You are on the Frigid River in the vicinity of the Dam. The river flows quietly here. There is a landing on the west shore." }
+    title { value = "Frigid River" }
+    dark { value = false }
+    bits { value = ["nonlandbit", "sacredbit", "onbit"] }
+    shared { value = ["objects.global-water", "objects.river"] }
+    exits {
+      up { blocked { value = "You cannot go upstream due to strong currents." } }
+      west { to { value = "rooms.dam-base" } }
+      land { to { value = "rooms.dam-base" } }
+      down { to { value = "rooms.river-2" } }
+      east { blocked { value = "The White Cliffs prevent your landing here." } }
+    }
+  }
+  river-2 {
+    isa = "kinds.room"
+    text { value = "The river turns a corner here making it impossible to see the Dam. The White Cliffs loom on the east bank and large rocks prevent landing on the west." }
+    title { value = "Frigid River" }
+    dark { value = true }
+    bits { value = ["nonlandbit", "sacredbit"] }
+    shared { value = ["objects.global-water", "objects.river"] }
+    exits {
+      up { blocked { value = "You cannot go upstream due to strong currents." } }
+      down { to { value = "rooms.river-3" } }
+      land { blocked { value = "There is no safe landing spot here." } }
+      east { blocked { value = "The White Cliffs prevent your landing here." } }
+      west { blocked { value = "Just in time you steer away from the rocks." } }
+    }
+  }
+  river-3 {
+    isa = "kinds.room"
+    text { value = "The river descends here into a valley. There is a narrow beach on the west shore below the cliffs. In the distance a faint rumbling can be heard." }
+    title { value = "Frigid River" }
+    dark { value = true }
+    bits { value = ["nonlandbit", "sacredbit"] }
+    shared { value = ["objects.global-water", "objects.river"] }
+    exits {
+      up { blocked { value = "You cannot go upstream due to strong currents." } }
+      down { to { value = "rooms.river-4" } }
+      land { to { value = "rooms.white-cliffs-north" } }
+      west { to { value = "rooms.white-cliffs-north" } }
+    }
+  }
+  white-cliffs-north {
+    isa = "kinds.room"
+    text { value = "You are on a narrow strip of beach which runs along the base of the White Cliffs. There is a narrow path heading south along the Cliffs and a tight passage leading west into the cliffs themselves." }
+    title { value = "White Cliffs Beach" }
+    action { value = "white-cliffs-function" }
+    dark { value = true }
+    bits { value = ["rlandbit", "sacredbit"] }
+    shared { value = ["objects.global-water", "objects.white-cliff", "objects.river"] }
+    exits {
+      south { to { value = "rooms.white-cliffs-south" } needs { value = "flags.deflate" } blocked { value = "The path is too narrow." } }
+      west { to { value = "rooms.damp-cave" } needs { value = "flags.deflate" } blocked { value = "The path is too narrow." } }
+    }
+  }
+  white-cliffs-south {
+    isa = "kinds.room"
+    text { value = "You are on a rocky, narrow strip of beach beside the Cliffs. A narrow path leads north along the shore." }
+    title { value = "White Cliffs Beach" }
+    action { value = "white-cliffs-function" }
+    dark { value = true }
+    bits { value = ["rlandbit", "sacredbit"] }
+    shared { value = ["objects.global-water", "objects.white-cliff", "objects.river"] }
+    exits {
+      north { to { value = "rooms.white-cliffs-north" } needs { value = "flags.deflate" } blocked { value = "The path is too narrow." } }
+    }
+  }
+  river-4 {
+    isa = "kinds.room"
+    text { value = "The river is running faster here and the sound ahead appears to be that of rushing water. On the east shore is a sandy beach. A small area of beach can also be seen below the cliffs on the west shore." }
+    title { value = "Frigid River" }
+    action { value = "rivr4-room" }
+    dark { value = true }
+    bits { value = ["nonlandbit", "sacredbit"] }
+    shared { value = ["objects.global-water", "objects.river"] }
+    exits {
+      up { blocked { value = "You cannot go upstream due to strong currents." } }
+      down { to { value = "rooms.river-5" } }
+      land { blocked { value = "You can land either to the east or the west." } }
+      west { to { value = "rooms.white-cliffs-south" } }
+      east { to { value = "rooms.sandy-beach" } }
+    }
+  }
+  river-5 {
+    isa = "kinds.room"
+    text { value = "The sound of rushing water is nearly unbearable here. On the east shore is a large landing area." }
+    title { value = "Frigid River" }
+    dark { value = false }
+    bits { value = ["nonlandbit", "sacredbit", "onbit"] }
+    shared { value = ["objects.global-water", "objects.river"] }
+    exits {
+      up { blocked { value = "You cannot go upstream due to strong currents." } }
+      east { to { value = "rooms.shore" } }
+      land { to { value = "rooms.shore" } }
+    }
+  }
+  shore {
+    isa = "kinds.room"
+    text { value = "You are on the east shore of the river. The water here seems somewhat treacherous. A path travels from north to south here, the south end quickly turning around a sharp corner." }
+    title { value = "Shore" }
+    dark { value = false }
+    bits { value = ["rlandbit", "sacredbit", "onbit"] }
+    shared { value = ["objects.global-water", "objects.river"] }
+    exits {
+      north { to { value = "rooms.sandy-beach" } }
+      south { to { value = "rooms.aragain-falls" } }
+    }
+  }
+  sandy-beach {
+    isa = "kinds.room"
+    text { value = "You are on a large sandy beach on the east shore of the river, which is flowing quickly by. A path runs beside the river to the south here, and a passage is partially buried in sand to the northeast." }
+    title { value = "Sandy Beach" }
+    dark { value = true }
+    bits { value = ["rlandbit", "sacredbit"] }
+    shared { value = ["objects.global-water", "objects.river"] }
+    exits {
+      ne { to { value = "rooms.sandy-cave" } }
+      south { to { value = "rooms.shore" } }
+    }
+  }
+  sandy-cave {
+    isa = "kinds.room"
+    text { value = "This is a sand-filled cave whose exit is to the southwest." }
+    title { value = "Sandy Cave" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    exits {
+      sw { to { value = "rooms.sandy-beach" } }
+    }
+  }
+  aragain-falls {
+    isa = "kinds.room"
+    title { value = "Aragain Falls" }
+    action { value = "falls-room" }
+    dark { value = false }
+    bits { value = ["rlandbit", "sacredbit", "onbit"] }
+    shared { value = ["objects.global-water", "objects.river", "objects.rainbow"] }
+    exits {
+      west { to { value = "rooms.on-rainbow" } needs { value = "flags.rainbow-flag" } }
+      down { blocked { value = "It's a long way..." } }
+      north { to { value = "rooms.shore" } }
+      up { to { value = "rooms.on-rainbow" } needs { value = "flags.rainbow-flag" } }
+    }
+  }
+  on-rainbow {
+    isa = "kinds.room"
+    text { value = "You are on top of a rainbow (I bet you never thought you would walk on a rainbow), with a magnificent view of the Falls. The rainbow travels east-west here." }
+    title { value = "On the Rainbow" }
+    dark { value = false }
+    bits { value = ["rlandbit", "onbit", "sacredbit"] }
+    shared { value = ["objects.rainbow"] }
+    exits {
+      west { to { value = "rooms.end-of-rainbow" } }
+      east { to { value = "rooms.aragain-falls" } }
+    }
+  }
+  end-of-rainbow {
+    isa = "kinds.room"
+    text { value = "You are on a small, rocky beach on the continuation of the Frigid River past the Falls. The beach is narrow due to the presence of the White Cliffs. The river canyon opens here and sunlight shines in from above. A rainbow crosses over the falls to the east and a narrow path continues to the southwest." }
+    title { value = "End of Rainbow" }
+    dark { value = false }
+    bits { value = ["rlandbit", "onbit"] }
+    shared { value = ["objects.global-water", "objects.rainbow", "objects.river"] }
+    exits {
+      up { to { value = "rooms.on-rainbow" } needs { value = "flags.rainbow-flag" } }
+      ne { to { value = "rooms.on-rainbow" } needs { value = "flags.rainbow-flag" } }
+      east { to { value = "rooms.on-rainbow" } needs { value = "flags.rainbow-flag" } }
+      sw { to { value = "rooms.canyon-bottom" } }
+    }
+  }
+  canyon-bottom {
+    isa = "kinds.room"
+    text { value = "You are beneath the walls of the river canyon which may be climbable here. The lesser part of the runoff of Aragain Falls flows by below. To the north is a narrow path." }
+    title { value = "Canyon Bottom" }
+    dark { value = false }
+    bits { value = ["rlandbit", "onbit", "sacredbit"] }
+    shared { value = ["objects.global-water", "objects.climbable-cliff", "objects.river"] }
+    exits {
+      up { to { value = "rooms.cliff-middle" } }
+      north { to { value = "rooms.end-of-rainbow" } }
+    }
+  }
+  cliff-middle {
+    isa = "kinds.room"
+    text { value = "You are on a ledge about halfway up the wall of the river canyon. You can see from here that the main flow from Aragain Falls twists along a passage which it is impossible for you to enter. Below you is the canyon bottom. Above you is more cliff, which appears climbable." }
+    title { value = "Rocky Ledge" }
+    dark { value = false }
+    bits { value = ["rlandbit", "onbit", "sacredbit"] }
+    shared { value = ["objects.climbable-cliff", "objects.river"] }
+    exits {
+      up { to { value = "rooms.canyon-view" } }
+      down { to { value = "rooms.canyon-bottom" } }
+    }
+  }
+  canyon-view {
+    isa = "kinds.room"
+    text { value = "You are at the top of the Great Canyon on its west wall. From here there is a marvelous view of the canyon and parts of the Frigid River upstream. Across the canyon, the walls of the White Cliffs join the mighty ramparts of the Flathead Mountains to the east. Following the Canyon upstream to the north, Aragain Falls may be seen, complete with rainbow. The mighty Frigid River flows out from a great dark cavern. To the west and south can be seen an immense forest, stretching for miles around. A path leads northwest. It is possible to climb down into the canyon from here." }
+    title { value = "Canyon View" }
+    dark { value = false }
+    bits { value = ["rlandbit", "onbit", "sacredbit"] }
+    shared { value = ["objects.climbable-cliff", "objects.river", "objects.rainbow"] }
+    action { value = "canyon-view-f" }
+    exits {
+      east { to { value = "rooms.cliff-middle" } }
+      down { to { value = "rooms.cliff-middle" } }
+      nw { to { value = "rooms.clearing" } }
+      west { to { value = "rooms.forest-3" } }
+      south { blocked { value = "Storm-tossed trees block your way." } }
+    }
+  }
+  mine-entrance {
+    isa = "kinds.room"
+    text { value = "You are standing at the entrance of what might have been a coal mine. The shaft enters the west wall, and there is another exit on the south end of the room." }
+    title { value = "Mine Entrance" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    exits {
+      south { to { value = "rooms.slide-room" } }
+      in { to { value = "rooms.squeeky-room" } }
+      west { to { value = "rooms.squeeky-room" } }
+    }
+  }
+  squeeky-room {
+    isa = "kinds.room"
+    text { value = "You are in a small room. Strange squeaky sounds may be heard coming from the passage at the north end. You may also escape to the east." }
+    title { value = "Squeaky Room" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    exits {
+      north { to { value = "rooms.bat-room" } }
+      east { to { value = "rooms.mine-entrance" } }
+    }
+  }
+  bat-room {
+    isa = "kinds.room"
+    title { value = "Bat Room" }
+    action { value = "bats-room" }
+    dark { value = true }
+    bits { value = ["rlandbit", "sacredbit"] }
+    exits {
+      south { to { value = "rooms.squeeky-room" } }
+      east { to { value = "rooms.shaft-room" } }
+    }
+  }
+  shaft-room {
+    isa = "kinds.room"
+    text { value = "This is a large room, in the middle of which is a small shaft descending through the floor into darkness below. To the west and the north are exits from this room. Constructed over the top of the shaft is a metal framework to which a heavy iron chain is attached." }
+    title { value = "Shaft Room" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    pseudo { chain { value = "chain-pseudo" } }
+    exits {
+      down { blocked { value = "You wouldn't fit and would die if you could." } }
+      west { to { value = "rooms.bat-room" } }
+      north { to { value = "rooms.smelly-room" } }
+    }
+  }
+  smelly-room {
+    isa = "kinds.room"
+    text { value = "This is a small nondescript room. However, from the direction of a small descending staircase a foul odor can be detected. To the south is a narrow tunnel." }
+    title { value = "Smelly Room" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    shared { value = ["objects.stairs"] }
+    pseudo { odor { value = "gas-pseudo" } gas { value = "gas-pseudo" } }
+    exits {
+      down { to { value = "rooms.gas-room" } }
+      south { to { value = "rooms.shaft-room" } }
+    }
+  }
+  gas-room {
+    isa = "kinds.room"
+    text { value = "This is a small room which smells strongly of coal gas. There is a short climb up some stairs and a narrow tunnel leading east." }
+    title { value = "Gas Room" }
+    action { value = "boom-room" }
+    dark { value = true }
+    bits { value = ["rlandbit", "sacredbit"] }
+    shared { value = ["objects.stairs"] }
+    pseudo { gas { value = "gas-pseudo" } odor { value = "gas-pseudo" } }
+    exits {
+      up { to { value = "rooms.smelly-room" } }
+      east { to { value = "rooms.mine-1" } }
+    }
+  }
+  ladder-top {
+    isa = "kinds.room"
+    text { value = "This is a very small room. In the corner is a rickety wooden ladder, leading downward. It might be safe to descend. There is also a staircase leading upward." }
+    title { value = "Ladder Top" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    shared { value = ["objects.ladder", "objects.stairs"] }
+    exits {
+      down { to { value = "rooms.ladder-bottom" } }
+      up { to { value = "rooms.mine-4" } }
+    }
+  }
+  ladder-bottom {
+    isa = "kinds.room"
+    text { value = "This is a rather wide room. On one side is the bottom of a narrow wooden ladder. To the west and the south are passages leaving the room." }
+    title { value = "Ladder Bottom" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    shared { value = ["objects.ladder"] }
+    exits {
+      south { to { value = "rooms.dead-end-5" } }
+      west { to { value = "rooms.timber-room" } }
+      up { to { value = "rooms.ladder-top" } }
+    }
+  }
+  dead-end-5 {
+    isa = "kinds.room"
+    title { value = "Dead End" }
+    text { value = "You have come to a dead end in the mine." }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    exits {
+      north { to { value = "rooms.ladder-bottom" } }
+    }
+  }
+  timber-room {
+    isa = "kinds.room"
+    text { value = "This is a long and narrow passage, which is cluttered with broken timbers. A wide passage comes from the east and turns at the west end of the room into a very narrow passageway. From the west comes a strong draft." }
+    title { value = "Timber Room" }
+    action { value = "no-objs" }
+    dark { value = true }
+    bits { value = ["rlandbit", "sacredbit"] }
+    exits {
+      east { to { value = "rooms.ladder-bottom" } }
+      west { to { value = "rooms.lower-shaft" } needs { value = "flags.empty-handed" } blocked { value = "You cannot fit through this passage with that load." } }
+    }
+  }
+  lower-shaft {
+    isa = "kinds.room"
+    text { value = "This is a small drafty room in which is the bottom of a long shaft. To the south is a passageway and to the east a very narrow passage. In the shaft can be seen a heavy iron chain." }
+    title { value = "Drafty Room" }
+    action { value = "no-objs" }
+    dark { value = true }
+    bits { value = ["rlandbit", "sacredbit"] }
+    pseudo { chain { value = "chain-pseudo" } }
+    exits {
+      south { to { value = "rooms.machine-room" } }
+      out { to { value = "rooms.timber-room" } needs { value = "flags.empty-handed" } blocked { value = "You cannot fit through this passage with that load." } }
+      east { to { value = "rooms.timber-room" } needs { value = "flags.empty-handed" } blocked { value = "You cannot fit through this passage with that load." } }
+    }
+  }
+  machine-room {
+    isa = "kinds.room"
+    title { value = "Machine Room" }
+    action { value = "machine-room-fcn" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    exits {
+      north { to { value = "rooms.lower-shaft" } }
+    }
+  }
+  mine-1 {
+    isa = "kinds.room"
+    text { value = "This is a nondescript part of a coal mine." }
+    title { value = "Coal Mine" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    exits {
+      north { to { value = "rooms.gas-room" } }
+      east { to { value = "rooms.mine-1" } }
+      ne { to { value = "rooms.mine-2" } }
+    }
+  }
+  mine-2 {
+    isa = "kinds.room"
+    text { value = "This is a nondescript part of a coal mine." }
+    title { value = "Coal Mine" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    exits {
+      north { to { value = "rooms.mine-2" } }
+      south { to { value = "rooms.mine-1" } }
+      se { to { value = "rooms.mine-3" } }
+    }
+  }
+  mine-3 {
+    isa = "kinds.room"
+    text { value = "This is a nondescript part of a coal mine." }
+    title { value = "Coal Mine" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    exits {
+      south { to { value = "rooms.mine-3" } }
+      sw { to { value = "rooms.mine-4" } }
+      east { to { value = "rooms.mine-2" } }
+    }
+  }
+  mine-4 {
+    isa = "kinds.room"
+    text { value = "This is a nondescript part of a coal mine." }
+    title { value = "Coal Mine" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    exits {
+      north { to { value = "rooms.mine-3" } }
+      west { to { value = "rooms.mine-4" } }
+      down { to { value = "rooms.ladder-top" } }
+    }
+  }
+  slide-room {
+    isa = "kinds.room"
+    text { value = "This is a small chamber, which appears to have been part of a coal mine. On the south wall of the chamber the letters \"Granite Wall\" are etched in the rock. To the east is a long passage, and there is a steep metal slide twisting downward. To the north is a small opening." }
+    title { value = "Slide Room" }
+    dark { value = true }
+    bits { value = ["rlandbit"] }
+    shared { value = ["objects.slide"] }
+    exits {
+      east { to { value = "rooms.cold-passage" } }
+      north { to { value = "rooms.mine-entrance" } }
+      down { to { value = "rooms.cellar" } }
+    }
+  }
+}
+
+objects {
+  board {
+    isa = "kinds.scenery"
+    at { value = "objects.local-globals" }
+    nouns { value = ["boards", "board"] }
+    name { value = "board" }
+    bits { value = ["ndescbit"] }
+    action { value = "board-f" }
+  }
+  teeth {
+    isa = "kinds.scenery"
+    at { value = "objects.global-objects" }
+    nouns { value = ["overboard", "teeth"] }
+    name { value = "set of teeth" }
+    bits { value = ["ndescbit"] }
+    action { value = "teeth-f" }
+  }
+  wall {
+    isa = "kinds.scenery"
+    at { value = "objects.global-objects" }
+    nouns { value = ["wall", "walls"] }
+    adjectives { value = ["surrounding"] }
+    name { value = "surrounding wall" }
+  }
+  granite-wall {
+    isa = "kinds.scenery"
+    at { value = "objects.global-objects" }
+    nouns { value = ["wall"] }
+    adjectives { value = ["granite"] }
+    name { value = "granite wall" }
+    action { value = "granite-wall-f" }
+  }
+  songbird {
+    isa = "kinds.scenery"
+    at { value = "objects.local-globals" }
+    nouns { value = ["bird", "songbird"] }
+    adjectives { value = ["song"] }
+    name { value = "songbird" }
+    bits { value = ["ndescbit"] }
+    action { value = "songbird-f" }
+  }
+  white-house {
+    isa = "kinds.scenery"
+    at { value = "objects.local-globals" }
+    nouns { value = ["house"] }
+    adjectives { value = ["white", "beauti", "coloni"] }
+    name { value = "white house" }
+    bits { value = ["ndescbit"] }
+    action { value = "white-house-f" }
+  }
+  forest {
+    isa = "kinds.scenery"
+    at { value = "objects.local-globals" }
+    nouns { value = ["forest", "trees", "pines", "hemlocks"] }
+    name { value = "forest" }
+    bits { value = ["ndescbit"] }
+    action { value = "forest-f" }
+  }
+  tree {
+    isa = "kinds.scenery"
+    at { value = "objects.local-globals" }
+    nouns { value = ["tree", "branch"] }
+    adjectives { value = ["large", "storm"] }
+    name { value = "tree" }
+    bits { value = ["ndescbit", "climbbit"] }
+  }
+  mountain-range {
+    isa = "kinds.scenery"
+    at { value = "rooms.mountains" }
+    name { value = "mountain range" }
+    nouns { value = ["mountain", "range"] }
+    adjectives { value = ["impassable", "flathead"] }
+    bits { value = ["ndescbit", "climbbit"] }
+    action { value = "mountain-range-f" }
+  }
+  global-water {
+    isa = "kinds.scenery"
+    at { value = "objects.local-globals" }
+    nouns { value = ["water", "quantity"] }
+    name { value = "water" }
+    bits { value = ["drinkbit"] }
+    action { value = "water-f" }
+  }
+  water {
+    isa = "kinds.thing"
+    at { value = "objects.bottle" }
+    nouns { value = ["water", "quantity", "liquid", "h2o"] }
+    name { value = "quantity of water" }
+    bits { value = ["trytakebit", "takebit", "drinkbit"] }
+    action { value = "water-f" }
+    size { value = 4 }
+  }
+  kitchen-window {
+    isa = "kinds.door"
+    at { value = "objects.local-globals" }
+    nouns { value = ["window"] }
+    adjectives { value = ["kitchen", "small"] }
+    name { value = "kitchen window" }
+    bits { value = ["doorbit", "ndescbit"] }
+    action { value = "kitchen-window-f" }
+  }
+  chimney {
+    isa = "kinds.scenery"
+    at { value = "objects.local-globals" }
+    nouns { value = ["chimney"] }
+    adjectives { value = ["dark", "narrow"] }
+    name { value = "chimney" }
+    action { value = "chimney-f" }
+    bits { value = ["climbbit", "ndescbit"] }
+  }
+  ghosts {
+    isa = "kinds.creature"
+    at { value = "rooms.entrance-to-hades" }
+    nouns { value = ["ghosts", "spirits", "fiends", "force"] }
+    adjectives { value = ["invisible", "evil"] }
+    name { value = "number of ghosts" }
+    bits { value = ["actorbit", "ndescbit"] }
+    action { value = "ghosts-f" }
+  }
+  skull {
+    isa = "kinds.treasure"
+    at { value = "rooms.land-of-living-dead" }
+    nouns { value = ["skull", "head", "treasure"] }
+    adjectives { value = ["crystal"] }
+    name { value = "crystal skull" }
+    first { value = "Lying in one corner of the room is a beautifully carved crystal skull. It appears to be grinning at you rather nastily." }
+    bits { value = ["takebit"] }
+    points { value = 10 }
+    case_points { value = 10 }
+  }
+  lowered-basket {
+    isa = "kinds.scenery"
+    at { value = "rooms.lower-shaft" }
+    nouns { value = ["cage", "dumbwaiter", "basket"] }
+    adjectives { value = ["lowered"] }
+    later { value = "From the chain is suspended a basket." }
+    name { value = "basket" }
+    bits { value = ["trytakebit"] }
+    action { value = "basket-f" }
+  }
+  raised-basket {
+    isa = "kinds.scenery"
+    at { value = "rooms.shaft-room" }
+    nouns { value = ["cage", "dumbwaiter", "basket"] }
+    name { value = "basket" }
+    bits { value = ["transbit", "trytakebit", "contbit", "openbit"] }
+    action { value = "basket-f" }
+    later { value = "At the end of the chain is a basket." }
+    capacity { value = 50 }
+  }
+  lunch {
+    isa = "kinds.thing"
+    at { value = "objects.sandwich-bag" }
+    nouns { value = ["food", "sandwich", "lunch", "dinner"] }
+    adjectives { value = ["hot", "pepper"] }
+    name { value = "lunch" }
+    bits { value = ["takebit", "foodbit"] }
+    later { value = "A hot pepper sandwich is here." }
+  }
+  bat {
+    isa = "kinds.creature"
+    at { value = "rooms.bat-room" }
+    nouns { value = ["bat", "vampire"] }
+    adjectives { value = ["vampire", "deranged"] }
+    name { value = "bat" }
+    bits { value = ["actorbit", "trytakebit"] }
+    described_by { value = "bat-d" }
+    action { value = "bat-f" }
+  }
+  bell {
+    isa = "kinds.thing"
+    at { value = "rooms.north-temple" }
+    nouns { value = ["bell"] }
+    adjectives { value = ["small", "brass"] }
+    name { value = "brass bell" }
+    bits { value = ["takebit"] }
+    action { value = "bell-f" }
+  }
+  hot-bell {
+    isa = "kinds.scenery"
+    nouns { value = ["bell"] }
+    adjectives { value = ["brass", "hot", "red", "small"] }
+    name { value = "red hot brass bell" }
+    bits { value = ["trytakebit"] }
+    action { value = "hot-bell-f" }
+    later { value = "On the ground is a red hot bell." }
+  }
+  axe {
+    isa = "kinds.thing"
+    at { value = "objects.troll" }
+    nouns { value = ["axe", "ax"] }
+    adjectives { value = ["bloody"] }
+    name { value = "bloody axe" }
+    bits { value = ["weaponbit", "trytakebit", "takebit", "ndescbit"] }
+    action { value = "axe-f" }
+    size { value = 25 }
+  }
+  bolt {
+    isa = "kinds.scenery"
+    at { value = "rooms.dam-room" }
+    nouns { value = ["bolt", "nut"] }
+    adjectives { value = ["metal", "large"] }
+    name { value = "bolt" }
+    bits { value = ["ndescbit", "turnbit", "trytakebit"] }
+    action { value = "bolt-f" }
+  }
+  bubble {
+    isa = "kinds.scenery"
+    at { value = "rooms.dam-room" }
+    nouns { value = ["bubble"] }
+    adjectives { value = ["small", "green", "plastic"] }
+    name { value = "green bubble" }
+    bits { value = ["ndescbit", "trytakebit"] }
+    action { value = "bubble-f" }
+  }
+  altar {
+    isa = "kinds.scenery"
+    at { value = "rooms.south-temple" }
+    nouns { value = ["altar"] }
+    name { value = "altar" }
+    bits { value = ["ndescbit", "surfacebit", "contbit", "openbit"] }
+    capacity { value = 50 }
+  }
+  book {
+    isa = "kinds.thing"
+    at { value = "objects.altar" }
+    nouns { value = ["book", "prayer", "page", "books"] }
+    adjectives { value = ["large", "black"] }
+    name { value = "black book" }
+    bits { value = ["readbit", "takebit", "contbit", "burnbit", "turnbit"] }
+    action { value = "black-book" }
+    first { value = "On the altar is a large black book, open to page 569." }
+    size { value = 10 }
+    text { value = "Commandment #12592
+
+Oh ye who go about saying unto each:  \"Hello sailor\":
+Dost thou know the magnitude of thy sin before the gods?
+Yea, verily, thou shalt be ground between two stones.
+Shall the angry gods cast thy body into the whirlpool?
+Surely, thy eye shall be put out with a sharp stick!
+Even unto the ends of the earth shalt thou wander and
+Unto the land of the dead shalt thou be sent at last.
+Surely thou shalt repent of thy cunning." }
+  }
+  broken-lamp {
+    isa = "kinds.thing"
+    nouns { value = ["lamp", "lantern"] }
+    adjectives { value = ["broken"] }
+    name { value = "broken lantern" }
+    bits { value = ["takebit"] }
+  }
+  sceptre {
+    isa = "kinds.treasure"
+    at { value = "objects.coffin" }
+    nouns { value = ["sceptre", "scepter", "treasure"] }
+    adjectives { value = ["sharp", "egyptian", "ancient", "enameled"] }
+    name { value = "sceptre" }
+    bits { value = ["takebit", "weaponbit"] }
+    action { value = "sceptre-function" }
+    later { value = "An ornamented sceptre, tapering to a sharp point, is here." }
+    first { value = "A sceptre, possibly that of ancient Egypt itself, is in the coffin. The sceptre is ornamented with colored enamel, and tapers to a sharp point." }
+    size { value = 3 }
+    points { value = 4 }
+    case_points { value = 6 }
+  }
+  timbers {
+    isa = "kinds.thing"
+    at { value = "rooms.timber-room" }
+    nouns { value = ["timbers", "pile"] }
+    adjectives { value = ["wooden", "broken"] }
+    name { value = "broken timber" }
+    bits { value = ["takebit"] }
+    size { value = 50 }
+  }
+  slide {
+    isa = "kinds.scenery"
+    at { value = "objects.local-globals" }
+    nouns { value = ["chute", "ramp", "slide"] }
+    adjectives { value = ["steep", "metal", "twisting"] }
+    name { value = "chute" }
+    bits { value = ["climbbit"] }
+    action { value = "slide-function" }
+  }
+  kitchen-table {
+    isa = "kinds.scenery"
+    at { value = "rooms.kitchen" }
+    nouns { value = ["table"] }
+    adjectives { value = ["kitchen"] }
+    name { value = "kitchen table" }
+    bits { value = ["ndescbit", "contbit", "openbit", "surfacebit"] }
+    capacity { value = 50 }
+  }
+  attic-table {
+    isa = "kinds.scenery"
+    at { value = "rooms.attic" }
+    nouns { value = ["table"] }
+    name { value = "table" }
+    bits { value = ["ndescbit", "contbit", "openbit", "surfacebit"] }
+    capacity { value = 40 }
+  }
+  sandwich-bag {
+    isa = "kinds.thing"
+    at { value = "objects.kitchen-table" }
+    nouns { value = ["bag", "sack"] }
+    adjectives { value = ["brown", "elongated", "smelly"] }
+    name { value = "brown sack" }
+    bits { value = ["takebit", "contbit", "burnbit"] }
+    first { value = "On the table is an elongated brown sack, smelling of hot peppers." }
+    capacity { value = 9 }
+    size { value = 9 }
+    action { value = "sandwich-bag-fcn" }
+  }
+  tool-chest {
+    isa = "kinds.scenery"
+    at { value = "rooms.maintenance-room" }
+    nouns { value = ["chest", "chests", "group", "toolchests"] }
+    adjectives { value = ["tool"] }
+    name { value = "group of tool chests" }
+    bits { value = ["contbit", "openbit", "trytakebit", "sacredbit"] }
+    action { value = "tool-chest-fcn" }
+  }
+  yellow-button {
+    isa = "kinds.scenery"
+    at { value = "rooms.maintenance-room" }
+    nouns { value = ["button", "switch"] }
+    adjectives { value = ["yellow"] }
+    name { value = "yellow button" }
+    bits { value = ["ndescbit"] }
+    action { value = "button-f" }
+  }
+  brown-button {
+    isa = "kinds.scenery"
+    at { value = "rooms.maintenance-room" }
+    nouns { value = ["button", "switch"] }
+    adjectives { value = ["brown"] }
+    name { value = "brown button" }
+    bits { value = ["ndescbit"] }
+    action { value = "button-f" }
+  }
+  red-button {
+    isa = "kinds.scenery"
+    at { value = "rooms.maintenance-room" }
+    nouns { value = ["button", "switch"] }
+    adjectives { value = ["red"] }
+    name { value = "red button" }
+    bits { value = ["ndescbit"] }
+    action { value = "button-f" }
+  }
+  blue-button {
+    isa = "kinds.scenery"
+    at { value = "rooms.maintenance-room" }
+    nouns { value = ["button", "switch"] }
+    adjectives { value = ["blue"] }
+    name { value = "blue button" }
+    bits { value = ["ndescbit"] }
+    action { value = "button-f" }
+  }
+  trophy-case {
+    isa = "kinds.scenery"
+    at { value = "rooms.living-room" }
+    nouns { value = ["case"] }
+    adjectives { value = ["trophy"] }
+    name { value = "trophy case" }
+    bits { value = ["transbit", "contbit", "ndescbit", "trytakebit", "searchbit"] }
+    action { value = "trophy-case-fcn" }
+    capacity { value = 10000 }
+  }
+  rug {
+    isa = "kinds.scenery"
+    at { value = "rooms.living-room" }
+    nouns { value = ["rug", "carpet"] }
+    adjectives { value = ["large", "oriental"] }
+    name { value = "carpet" }
+    bits { value = ["ndescbit", "trytakebit"] }
+    action { value = "rug-fcn" }
+  }
+  chalice {
+    isa = "kinds.treasure"
+    at { value = "rooms.treasure-room" }
+    nouns { value = ["chalice", "cup", "silver", "treasure"] }
+    adjectives { value = ["silver", "engravings"] }
+    name { value = "chalice" }
+    bits { value = ["takebit", "trytakebit", "contbit"] }
+    action { value = "chalice-fcn" }
+    later { value = "There is a silver chalice, intricately engraved, here." }
+    capacity { value = 5 }
+    size { value = 10 }
+    points { value = 10 }
+    case_points { value = 5 }
+  }
+  garlic {
+    isa = "kinds.thing"
+    at { value = "objects.sandwich-bag" }
+    nouns { value = ["garlic", "clove"] }
+    name { value = "clove of garlic" }
+    bits { value = ["takebit", "foodbit"] }
+    action { value = "garlic-f" }
+    size { value = 4 }
+  }
+  trident {
+    isa = "kinds.treasure"
+    at { value = "rooms.atlantis-room" }
+    nouns { value = ["trident", "fork", "treasure"] }
+    adjectives { value = ["poseidon", "own", "crystal"] }
+    name { value = "crystal trident" }
+    bits { value = ["takebit"] }
+    first { value = "On the shore lies Poseidon's own crystal trident." }
+    size { value = 20 }
+    points { value = 4 }
+    case_points { value = 11 }
+  }
+  cyclops {
+    isa = "kinds.creature"
+    at { value = "rooms.cyclops-room" }
+    nouns { value = ["cyclops", "monster", "eye"] }
+    adjectives { value = ["hungry", "giant"] }
+    name { value = "cyclops" }
+    bits { value = ["actorbit", "ndescbit", "trytakebit"] }
+    action { value = "cyclops-fcn" }
+    strength { value = 10000 }
+  }
+  dam {
+    isa = "kinds.scenery"
+    at { value = "rooms.dam-room" }
+    nouns { value = ["dam", "gate", "gates", "fcd3"] }
+    name { value = "dam" }
+    bits { value = ["ndescbit", "trytakebit"] }
+    action { value = "dam-function" }
+  }
+  trap-door {
+    isa = "kinds.door"
+    at { value = "rooms.living-room" }
+    nouns { value = ["door", "trapdoor", "trap-door", "cover"] }
+    adjectives { value = ["trap", "dusty"] }
+    name { value = "trap door" }
+    bits { value = ["doorbit", "ndescbit", "invisible"] }
+    action { value = "trap-door-fcn" }
+  }
+  boarded-window {
+    isa = "kinds.scenery"
+    at { value = "objects.local-globals" }
+    nouns { value = ["window"] }
+    adjectives { value = ["boarded"] }
+    name { value = "boarded window" }
+    bits { value = ["ndescbit"] }
+    action { value = "boarded-window-fcn" }
+  }
+  front-door {
+    isa = "kinds.door"
+    at { value = "rooms.west-of-house" }
+    nouns { value = ["door"] }
+    adjectives { value = ["front", "boarded"] }
+    name { value = "door" }
+    bits { value = ["doorbit", "ndescbit"] }
+    action { value = "front-door-fcn" }
+  }
+  barrow-door {
+    isa = "kinds.door"
+    at { value = "rooms.stone-barrow" }
+    nouns { value = ["door"] }
+    adjectives { value = ["huge", "stone"] }
+    name { value = "stone door" }
+    bits { value = ["doorbit", "ndescbit", "openbit"] }
+    action { value = "barrow-door-fcn" }
+  }
+  barrow {
+    isa = "kinds.scenery"
+    at { value = "rooms.stone-barrow" }
+    nouns { value = ["barrow", "tomb"] }
+    adjectives { value = ["massive", "stone"] }
+    name { value = "stone barrow" }
+    bits { value = ["ndescbit"] }
+    action { value = "barrow-fcn" }
+  }
+  bottle {
+    isa = "kinds.thing"
+    at { value = "objects.kitchen-table" }
+    nouns { value = ["bottle", "container"] }
+    adjectives { value = ["clear", "glass"] }
+    name { value = "glass bottle" }
+    bits { value = ["takebit", "transbit", "contbit"] }
+    action { value = "bottle-function" }
+    first { value = "A bottle is sitting on the table." }
+    capacity { value = 4 }
+  }
+  crack {
+    isa = "kinds.scenery"
+    at { value = "objects.local-globals" }
+    nouns { value = ["crack"] }
+    adjectives { value = ["narrow"] }
+    name { value = "crack" }
+    bits { value = ["ndescbit"] }
+    action { value = "crack-fcn" }
+  }
+  coffin {
+    isa = "kinds.treasure"
+    at { value = "rooms.egypt-room" }
+    nouns { value = ["coffin", "casket", "treasure"] }
+    adjectives { value = ["solid", "gold"] }
+    name { value = "gold coffin" }
+    bits { value = ["takebit", "contbit", "sacredbit", "searchbit"] }
+    later { value = "The solid-gold coffin used for the burial of Ramses II is here." }
+    capacity { value = 35 }
+    size { value = 55 }
+    points { value = 10 }
+    case_points { value = 15 }
+  }
+  grate {
+    isa = "kinds.door"
+    at { value = "objects.local-globals" }
+    nouns { value = ["grate", "grating"] }
+    name { value = "grating" }
+    bits { value = ["doorbit", "ndescbit", "invisible"] }
+    action { value = "grate-function" }
+  }
+  pump {
+    isa = "kinds.thing"
+    at { value = "rooms.reservoir-north" }
+    nouns { value = ["pump", "air-pump", "tool", "tools"] }
+    adjectives { value = ["small", "hand-held"] }
+    name { value = "hand-held air pump" }
+    bits { value = ["takebit", "toolbit"] }
+  }
+  diamond {
+    isa = "kinds.treasure"
+    nouns { value = ["diamond", "treasure"] }
+    adjectives { value = ["huge", "enormous"] }
+    name { value = "huge diamond" }
+    bits { value = ["takebit"] }
+    later { value = "There is an enormous diamond (perfectly cut) here." }
+    points { value = 10 }
+    case_points { value = 10 }
+  }
+  jade {
+    isa = "kinds.treasure"
+    at { value = "rooms.bat-room" }
+    nouns { value = ["figurine", "treasure"] }
+    adjectives { value = ["exquisite", "jade"] }
+    name { value = "jade figurine" }
+    bits { value = ["takebit"] }
+    later { value = "There is an exquisite jade figurine here." }
+    size { value = 10 }
+    points { value = 5 }
+    case_points { value = 5 }
+  }
+  knife {
+    isa = "kinds.thing"
+    at { value = "objects.attic-table" }
+    nouns { value = ["knives", "knife", "blade"] }
+    adjectives { value = ["nasty", "unrusty"] }
+    name { value = "nasty knife" }
+    bits { value = ["takebit", "weaponbit", "trytakebit"] }
+    first { value = "On a table is a nasty-looking knife." }
+    action { value = "knife-f" }
+  }
+  bones {
+    isa = "kinds.scenery"
+    at { value = "rooms.maze-5" }
+    nouns { value = ["bones", "skeleton", "body"] }
+    name { value = "skeleton" }
+    bits { value = ["trytakebit", "ndescbit"] }
+    action { value = "skeleton" }
+  }
+  burned-out-lantern {
+    isa = "kinds.thing"
+    at { value = "rooms.maze-5" }
+    nouns { value = ["lantern", "lamp"] }
+    adjectives { value = ["rusty", "burned", "dead", "useless"] }
+    name { value = "burned-out lantern" }
+    bits { value = ["takebit"] }
+    first { value = "The deceased adventurer's useless lantern is here." }
+    size { value = 20 }
+  }
+  bag-of-coins {
+    isa = "kinds.treasure"
+    at { value = "rooms.maze-5" }
+    nouns { value = ["bag", "coins", "treasure"] }
+    adjectives { value = ["old", "leather"] }
+    name { value = "leather bag of coins" }
+    bits { value = ["takebit"] }
+    later { value = "An old leather bag, bulging with coins, is here." }
+    action { value = "bag-of-coins-f" }
+    size { value = 15 }
+    points { value = 10 }
+    case_points { value = 5 }
+  }
+  lamp {
+    isa = "kinds.thing"
+    at { value = "rooms.living-room" }
+    nouns { value = ["lamp", "lantern", "light"] }
+    adjectives { value = ["brass"] }
+    name { value = "brass lantern" }
+    bits { value = ["takebit", "lightbit"] }
+    action { value = "lantern" }
+    first { value = "A battery-powered brass lantern is on the trophy case." }
+    later { value = "There is a brass lantern (battery-powered) here." }
+    size { value = 15 }
+  }
+  emerald {
+    isa = "kinds.treasure"
+    at { value = "objects.buoy" }
+    nouns { value = ["emerald", "treasure"] }
+    adjectives { value = ["large"] }
+    name { value = "large emerald" }
+    bits { value = ["takebit"] }
+    points { value = 5 }
+    case_points { value = 10 }
+  }
+  advertisement {
+    isa = "kinds.thing"
+    at { value = "objects.mailbox" }
+    nouns { value = ["advertisement", "leaflet", "booklet", "mail"] }
+    adjectives { value = ["small"] }
+    name { value = "leaflet" }
+    bits { value = ["readbit", "takebit", "burnbit"] }
+    later { value = "A small leaflet is on the ground." }
+    text { value = "\"WELCOME TO ZORK!
+
+ZORK is a game of adventure, danger, and low cunning. In it you will explore some of the most amazing territory ever seen by mortals. No computer should be without one!\"" }
+    size { value = 2 }
+  }
+  leak {
+    isa = "kinds.scenery"
+    at { value = "rooms.maintenance-room" }
+    nouns { value = ["leak", "drip", "pipe"] }
+    name { value = "leak" }
+    bits { value = ["ndescbit", "invisible"] }
+    action { value = "leak-function" }
+  }
+  machine {
+    isa = "kinds.scenery"
+    at { value = "rooms.machine-room" }
+    nouns { value = ["machine", "pdp10", "dryer", "lid"] }
+    name { value = "machine" }
+    bits { value = ["contbit", "ndescbit", "trytakebit"] }
+    action { value = "machine-f" }
+    capacity { value = 50 }
+  }
+  inflated-boat {
+    isa = "kinds.thing"
+    nouns { value = ["boat", "raft"] }
+    adjectives { value = ["inflat", "magic", "plastic", "seaworthy"] }
+    name { value = "magic boat" }
+    bits { value = ["takebit", "burnbit", "vehbit", "openbit", "searchbit"] }
+    action { value = "rboat-function" }
+    capacity { value = 100 }
+    size { value = 20 }
+  }
+  mailbox {
+    isa = "kinds.scenery"
+    at { value = "rooms.west-of-house" }
+    nouns { value = ["mailbox", "box"] }
+    adjectives { value = ["small"] }
+    name { value = "small mailbox" }
+    bits { value = ["contbit", "trytakebit"] }
+    capacity { value = 10 }
+    action { value = "mailbox-f" }
+  }
+  match {
+    isa = "kinds.thing"
+    at { value = "rooms.dam-lobby" }
+    nouns { value = ["match", "matches", "matchbook"] }
+    adjectives { value = ["match"] }
+    name { value = "matchbook" }
+    bits { value = ["readbit", "takebit"] }
+    action { value = "match-function" }
+    later { value = "There is a matchbook whose cover says \"Visit Beautiful FCD#3\" here." }
+    size { value = 2 }
+    text { value = "(Close cover before striking)
+
+YOU too can make BIG MONEY in the exciting field of PAPER SHUFFLING!
+
+Mr. Anderson of Muddle, Mass. says: \"Before I took this course I was a lowly bit twiddler. Now with what I learned at GUE Tech I feel really important and can obfuscate and confuse with the best.\"
+
+Dr. Blank had this to say: \"Ten short days ago all I could look forward to was a dead-end job as a doctor. Now I have a promising future and make really big Zorkmids.\"
+
+GUE Tech can't promise these fantastic results to everyone. But when you earn your degree from GUE Tech, your future will be brighter." }
+  }
+  mirror-2 {
+    isa = "kinds.scenery"
+    at { value = "rooms.mirror-room-2" }
+    nouns { value = ["reflection", "mirror", "enormous"] }
+    name { value = "mirror" }
+    bits { value = ["trytakebit", "ndescbit"] }
+    action { value = "mirror-mirror" }
+  }
+  mirror-1 {
+    isa = "kinds.scenery"
+    at { value = "rooms.mirror-room-1" }
+    nouns { value = ["reflection", "mirror", "enormous"] }
+    name { value = "mirror" }
+    bits { value = ["trytakebit", "ndescbit"] }
+    action { value = "mirror-mirror" }
+  }
+  painting {
+    isa = "kinds.treasure"
+    at { value = "rooms.gallery" }
+    nouns { value = ["painting", "art", "canvas", "treasure"] }
+    adjectives { value = ["beauti"] }
+    name { value = "painting" }
+    bits { value = ["takebit", "burnbit"] }
+    action { value = "painting-fcn" }
+    first { value = "Fortunately, there is still one chance for you to be a vandal, for on the far wall is a painting of unparalleled beauty." }
+    later { value = "A painting by a neglected genius is here." }
+    size { value = 15 }
+    points { value = 4 }
+    case_points { value = 6 }
+  }
+  candles {
+    isa = "kinds.thing"
+    at { value = "rooms.south-temple" }
+    nouns { value = ["candles", "pair"] }
+    adjectives { value = ["burning"] }
+    name { value = "pair of candles" }
+    bits { value = ["takebit", "flamebit", "onbit", "lightbit"] }
+    action { value = "candles-fcn" }
+    first { value = "On the two ends of the altar are burning candles." }
+    size { value = 10 }
+  }
+  gunk {
+    isa = "kinds.thing"
+    nouns { value = ["gunk", "piece", "slag"] }
+    adjectives { value = ["small", "vitreous"] }
+    name { value = "small piece of vitreous slag" }
+    bits { value = ["takebit", "trytakebit"] }
+    action { value = "gunk-function" }
+    size { value = 10 }
+  }
+  bodies {
+    isa = "kinds.scenery"
+    at { value = "objects.local-globals" }
+    nouns { value = ["bodies", "body", "remains", "pile"] }
+    adjectives { value = ["mangled"] }
+    name { value = "pile of bodies" }
+    bits { value = ["ndescbit", "trytakebit"] }
+    action { value = "body-function" }
+  }
+  leaves {
+    isa = "kinds.thing"
+    at { value = "rooms.grating-clearing" }
+    nouns { value = ["leaves", "leaf", "pile"] }
+    name { value = "pile of leaves" }
+    bits { value = ["takebit", "burnbit", "trytakebit"] }
+    action { value = "leaf-pile" }
+    later { value = "On the ground is a pile of leaves." }
+    size { value = 25 }
+  }
+  punctured-boat {
+    isa = "kinds.thing"
+    nouns { value = ["boat", "pile", "plastic"] }
+    adjectives { value = ["plastic", "puncture", "large"] }
+    name { value = "punctured boat" }
+    bits { value = ["takebit", "burnbit"] }
+    action { value = "dboat-function" }
+    size { value = 20 }
+  }
+  inflatable-boat {
+    isa = "kinds.thing"
+    at { value = "rooms.dam-base" }
+    nouns { value = ["boat", "pile", "plastic", "valve"] }
+    adjectives { value = ["plastic", "inflat"] }
+    name { value = "pile of plastic" }
+    bits { value = ["takebit", "burnbit"] }
+    action { value = "iboat-function" }
+    later { value = "There is a folded pile of plastic here which has a small valve attached." }
+    size { value = 20 }
+  }
+  bar {
+    isa = "kinds.treasure"
+    at { value = "rooms.loud-room" }
+    nouns { value = ["bar", "platinum", "treasure"] }
+    adjectives { value = ["platinum", "large"] }
+    name { value = "platinum bar" }
+    bits { value = ["takebit", "sacredbit"] }
+    later { value = "On the ground is a large platinum bar." }
+    size { value = 20 }
+    points { value = 10 }
+    case_points { value = 5 }
+  }
+  pot-of-gold {
+    isa = "kinds.treasure"
+    at { value = "rooms.end-of-rainbow" }
+    nouns { value = ["pot", "gold", "treasure"] }
+    adjectives { value = ["gold"] }
+    name { value = "pot of gold" }
+    bits { value = ["takebit", "invisible"] }
+    first { value = "At the end of the rainbow is a pot of gold." }
+    size { value = 15 }
+    points { value = 10 }
+    case_points { value = 10 }
+  }
+  prayer {
+    isa = "kinds.scenery"
+    at { value = "rooms.north-temple" }
+    nouns { value = ["prayer", "inscription"] }
+    adjectives { value = ["ancient", "old"] }
+    name { value = "prayer" }
+    bits { value = ["readbit", "sacredbit", "ndescbit"] }
+    text { value = "The prayer is inscribed in an ancient script, rarely used today. It seems to be a philippic against small insects, absent-mindedness, and the picking up and dropping of small objects. The final verse consigns trespassers to the land of the dead. All evidence indicates that the beliefs of the ancient Zorkers were obscure." }
+  }
+  railing {
+    isa = "kinds.scenery"
+    at { value = "rooms.dome-room" }
+    nouns { value = ["railing", "rail"] }
+    adjectives { value = ["wooden"] }
+    name { value = "wooden railing" }
+    bits { value = ["ndescbit"] }
+  }
+  rainbow {
+    isa = "kinds.scenery"
+    at { value = "objects.local-globals" }
+    nouns { value = ["rainbow"] }
+    name { value = "rainbow" }
+    bits { value = ["ndescbit", "climbbit"] }
+    action { value = "rainbow-fcn" }
+  }
+  river {
+    isa = "kinds.scenery"
+    at { value = "objects.local-globals" }
+    name { value = "river" }
+    nouns { value = ["river"] }
+    adjectives { value = ["frigid"] }
+    action { value = "river-function" }
+    bits { value = ["ndescbit"] }
+  }
+  buoy {
+    isa = "kinds.thing"
+    at { value = "rooms.river-4" }
+    nouns { value = ["buoy"] }
+    adjectives { value = ["red"] }
+    name { value = "red buoy" }
+    bits { value = ["takebit", "contbit"] }
+    first { value = "There is a red buoy here (probably a warning)." }
+    capacity { value = 20 }
+    size { value = 10 }
+    action { value = "treasure-inside" }
+  }
+  rope {
+    isa = "kinds.thing"
+    at { value = "rooms.attic" }
+    nouns { value = ["rope", "hemp", "coil"] }
+    adjectives { value = ["large"] }
+    name { value = "rope" }
+    bits { value = ["takebit", "sacredbit", "trytakebit"] }
+    action { value = "rope-function" }
+    first { value = "A large coil of rope is lying in the corner." }
+    size { value = 10 }
+  }
+  rusty-knife {
+    isa = "kinds.thing"
+    at { value = "rooms.maze-5" }
+    nouns { value = ["knives", "knife"] }
+    adjectives { value = ["rusty"] }
+    name { value = "rusty knife" }
+    bits { value = ["takebit", "trytakebit", "weaponbit", "toolbit"] }
+    action { value = "rusty-knife-fcn" }
+    first { value = "Beside the skeleton is a rusty knife." }
+    size { value = 20 }
+  }
+  sand {
+    isa = "kinds.scenery"
+    at { value = "rooms.sandy-cave" }
+    nouns { value = ["sand"] }
+    name { value = "sand" }
+    bits { value = ["ndescbit"] }
+    action { value = "sand-function" }
+  }
+  bracelet {
+    isa = "kinds.treasure"
+    at { value = "rooms.gas-room" }
+    nouns { value = ["bracelet", "jewel", "sapphire", "treasure"] }
+    adjectives { value = ["sapphire"] }
+    name { value = "sapphire-encrusted bracelet" }
+    bits { value = ["takebit"] }
+    size { value = 10 }
+    points { value = 5 }
+    case_points { value = 5 }
+  }
+  screwdriver {
+    isa = "kinds.thing"
+    at { value = "rooms.maintenance-room" }
+    nouns { value = ["screwdriver", "tool", "tools", "driver"] }
+    adjectives { value = ["screw"] }
+    name { value = "screwdriver" }
+    bits { value = ["takebit", "toolbit"] }
+  }
+  keys {
+    isa = "kinds.thing"
+    at { value = "rooms.maze-5" }
+    nouns { value = ["key"] }
+    adjectives { value = ["skeleton"] }
+    name { value = "skeleton key" }
+    bits { value = ["takebit", "toolbit"] }
+    size { value = 10 }
+  }
+  shovel {
+    isa = "kinds.thing"
+    at { value = "rooms.sandy-beach" }
+    nouns { value = ["shovel", "tool", "tools"] }
+    name { value = "shovel" }
+    bits { value = ["takebit", "toolbit"] }
+    size { value = 15 }
+  }
+  coal {
+    isa = "kinds.thing"
+    at { value = "rooms.dead-end-5" }
+    nouns { value = ["coal", "pile", "heap"] }
+    adjectives { value = ["small"] }
+    name { value = "small pile of coal" }
+    bits { value = ["takebit", "burnbit"] }
+    size { value = 20 }
+  }
+  ladder {
+    isa = "kinds.scenery"
+    at { value = "objects.local-globals" }
+    nouns { value = ["ladder"] }
+    adjectives { value = ["wooden", "rickety", "narrow"] }
+    name { value = "wooden ladder" }
+    bits { value = ["ndescbit", "climbbit"] }
+  }
+  scarab {
+    isa = "kinds.treasure"
+    at { value = "rooms.sandy-cave" }
+    nouns { value = ["scarab", "bug", "beetle", "treasure"] }
+    adjectives { value = ["beauti", "carved", "jeweled"] }
+    name { value = "beautiful jeweled scarab" }
+    bits { value = ["takebit", "invisible"] }
+    size { value = 8 }
+    points { value = 5 }
+    case_points { value = 5 }
+  }
+  large-bag {
+    isa = "kinds.scenery"
+    at { value = "objects.thief" }
+    nouns { value = ["bag"] }
+    adjectives { value = ["large", "thiefs"] }
+    name { value = "large bag" }
+    action { value = "large-bag-f" }
+    bits { value = ["trytakebit", "ndescbit"] }
+  }
+  stiletto {
+    isa = "kinds.thing"
+    at { value = "objects.thief" }
+    nouns { value = ["stiletto"] }
+    adjectives { value = ["vicious"] }
+    name { value = "stiletto" }
+    action { value = "stiletto-function" }
+    bits { value = ["weaponbit", "trytakebit", "takebit", "ndescbit"] }
+    size { value = 10 }
+  }
+  machine-switch {
+    isa = "kinds.scenery"
+    at { value = "rooms.machine-room" }
+    nouns { value = ["switch"] }
+    name { value = "switch" }
+    bits { value = ["ndescbit", "turnbit"] }
+    action { value = "mswitch-function" }
+  }
+  wooden-door {
+    isa = "kinds.door"
+    at { value = "rooms.living-room" }
+    nouns { value = ["door", "lettering", "writing"] }
+    adjectives { value = ["wooden", "gothic", "strange", "west"] }
+    name { value = "wooden door" }
+    bits { value = ["readbit", "doorbit", "ndescbit", "transbit"] }
+    action { value = "front-door-fcn" }
+    text { value = "The engravings translate to \"This space intentionally left blank.\"" }
+  }
+  sword {
+    isa = "kinds.thing"
+    at { value = "rooms.living-room" }
+    nouns { value = ["sword", "orcrist", "glamdring", "blade"] }
+    adjectives { value = ["elvish", "old", "antique"] }
+    name { value = "sword" }
+    bits { value = ["takebit", "weaponbit", "trytakebit"] }
+    action { value = "sword-fcn" }
+    first { value = "Above the trophy case hangs an elvish sword of great antiquity." }
+    size { value = 30 }
+    case_points { value = 0 }
+  }
+  map {
+    isa = "kinds.thing"
+    at { value = "objects.trophy-case" }
+    nouns { value = ["parchment", "map"] }
+    adjectives { value = ["antique", "old", "ancient"] }
+    name { value = "ancient map" }
+    bits { value = ["invisible", "readbit", "takebit"] }
+    first { value = "In the trophy case is an ancient parchment which appears to be a map." }
+    size { value = 2 }
+    text { value = "The map shows a forest with three clearings. The largest clearing contains a house. Three paths leave the large clearing. One of these paths, leading southwest, is marked \"To Stone Barrow\"." }
+  }
+  boat-label {
+    isa = "kinds.thing"
+    at { value = "objects.inflated-boat" }
+    nouns { value = ["label", "fineprint", "print"] }
+    adjectives { value = ["tan", "fine"] }
+    name { value = "tan label" }
+    bits { value = ["readbit", "takebit", "burnbit"] }
+    size { value = 2 }
+    text { value = "!!!!FROBOZZ MAGIC BOAT COMPANY!!!!
+
+Hello, Sailor!
+
+Instructions for use:
+
+To get into a body of water, say \"Launch\".
+To get to shore, say \"Land\" or the direction in which you want to maneuver the boat.
+
+Warranty:
+
+This boat is guaranteed against all defects for a period of 76 milliseconds from date of purchase or until first used, whichever comes first.
+
+Warning:
+This boat is made of thin plastic.
+Good Luck!" }
+  }
+  thief {
+    isa = "kinds.creature"
+    at { value = "rooms.round-room" }
+    nouns { value = ["thief", "robber", "man", "person"] }
+    adjectives { value = ["shady", "suspicious", "seedy"] }
+    name { value = "thief" }
+    bits { value = ["actorbit", "invisible", "contbit", "openbit", "trytakebit"] }
+    action { value = "robber-function" }
+    later { value = "There is a suspicious-looking individual, holding a large bag, leaning against one wall. He is armed with a deadly stiletto." }
+    strength { value = 5 }
+  }
+  pedestal {
+    isa = "kinds.scenery"
+    at { value = "rooms.torch-room" }
+    nouns { value = ["pedestal"] }
+    adjectives { value = ["white", "marble"] }
+    name { value = "pedestal" }
+    bits { value = ["ndescbit", "contbit", "openbit", "surfacebit"] }
+    action { value = "dumb-container" }
+    capacity { value = 30 }
+  }
+  torch {
+    isa = "kinds.treasure"
+    at { value = "objects.pedestal" }
+    nouns { value = ["torch", "ivory", "treasure"] }
+    adjectives { value = ["flaming", "ivory"] }
+    name { value = "torch" }
+    bits { value = ["takebit", "flamebit", "onbit", "lightbit"] }
+    action { value = "torch-object" }
+    first { value = "Sitting on the pedestal is a flaming torch, made of ivory." }
+    size { value = 20 }
+    points { value = 14 }
+    case_points { value = 6 }
+  }
+  guide {
+    isa = "kinds.thing"
+    at { value = "rooms.dam-lobby" }
+    nouns { value = ["guide", "book", "books", "guidebooks"] }
+    adjectives { value = ["tour", "guide"] }
+    name { value = "tour guidebook" }
+    bits { value = ["readbit", "takebit", "burnbit"] }
+    first { value = "Some guidebooks entitled \"Flood Control Dam #3\" are on the reception desk." }
+    text { value = "\"	Flood Control Dam #3
+
+FCD#3 was constructed in year 783 of the Great Underground Empire to harness the mighty Frigid River. This work was supported by a grant of 37 million zorkmids from your omnipotent local tyrant Lord Dimwit Flathead the Excessive. This impressive structure is composed of 370,000 cubic feet of concrete, is 256 feet tall at the center, and 193 feet wide at the top. The lake created behind the dam has a volume of 1.7 billion cubic feet, an area of 12 million square feet, and a shore line of 36 thousand feet.
+
+The construction of FCD#3 took 112 days from ground breaking to the dedication. It required a work force of 384 slaves, 34 slave drivers, 12 engineers, 2 turtle doves, and a partridge in a pear tree. The work was managed by a command team composed of 2345 bureaucrats, 2347 secretaries (at least two of whom could type), 12,256 paper shufflers, 52,469 rubber stampers, 245,193 red tape processors, and nearly one million dead trees.
+
+We will now point out some of the more interesting features of FCD#3 as we conduct you on a guided tour of the facilities:
+
+1) You start your tour here in the Dam Lobby. You will notice on your right that...." }
+  }
+  troll {
+    isa = "kinds.creature"
+    at { value = "rooms.troll-room" }
+    nouns { value = ["troll"] }
+    adjectives { value = ["nasty"] }
+    name { value = "troll" }
+    bits { value = ["actorbit", "openbit", "trytakebit"] }
+    action { value = "troll-fcn" }
+    later { value = "A nasty-looking troll, brandishing a bloody axe, blocks all passages out of the room." }
+    strength { value = 2 }
+  }
+  trunk {
+    isa = "kinds.treasure"
+    at { value = "rooms.reservoir" }
+    nouns { value = ["trunk", "chest", "jewels", "treasure"] }
+    adjectives { value = ["old"] }
+    name { value = "trunk of jewels" }
+    bits { value = ["takebit", "invisible"] }
+    first { value = "Lying half buried in the mud is an old trunk, bulging with jewels." }
+    later { value = "There is an old trunk here, bulging with assorted jewels." }
+    action { value = "trunk-f" }
+    size { value = 35 }
+    points { value = 15 }
+    case_points { value = 5 }
+  }
+  tube {
+    isa = "kinds.thing"
+    at { value = "rooms.maintenance-room" }
+    nouns { value = ["tube", "tooth", "paste"] }
+    name { value = "tube" }
+    bits { value = ["takebit", "contbit", "readbit"] }
+    action { value = "tube-function" }
+    later { value = "There is an object which looks like a tube of toothpaste here." }
+    capacity { value = 7 }
+    size { value = 5 }
+    text { value = "---> Frobozz Magic Gunk Company <---
+All-Purpose Gunk" }
+  }
+  putty {
+    isa = "kinds.thing"
+    at { value = "objects.tube" }
+    nouns { value = ["material", "gunk"] }
+    adjectives { value = ["viscous"] }
+    name { value = "viscous material" }
+    bits { value = ["takebit", "toolbit"] }
+    size { value = 6 }
+    action { value = "putty-fcn" }
+  }
+  engravings {
+    isa = "kinds.scenery"
+    at { value = "rooms.engravings-cave" }
+    nouns { value = ["wall", "engravings", "inscription"] }
+    adjectives { value = ["old", "ancient"] }
+    name { value = "wall with engravings" }
+    bits { value = ["readbit", "sacredbit"] }
+    later { value = "There are old engravings on the walls here." }
+    text { value = "The engravings were incised in the living rock of the cave wall by an unknown hand. They depict, in symbolic form, the beliefs of the ancient Zorkers. Skillfully interwoven with the bas reliefs are excerpts illustrating the major religious tenets of that time. Unfortunately, a later age seems to have considered them blasphemous and just as skillfully excised them." }
+  }
+  owners-manual {
+    isa = "kinds.thing"
+    at { value = "rooms.studio" }
+    nouns { value = ["manual", "piece", "paper"] }
+    adjectives { value = ["zork", "owners", "small"] }
+    name { value = "ZORK owner's manual" }
+    bits { value = ["readbit", "takebit"] }
+    first { value = "Loosely attached to a wall is a small piece of paper." }
+    text { value = "Congratulations!
+
+You are the privileged owner of ZORK I: The Great Underground Empire, a self-contained and self-maintaining universe. If used and maintained in accordance with normal operating practices for small universes, ZORK will provide many months of trouble-free operation." }
+  }
+  climbable-cliff {
+    isa = "kinds.scenery"
+    at { value = "objects.local-globals" }
+    nouns { value = ["wall", "cliff", "walls", "ledge"] }
+    adjectives { value = ["rocky", "sheer"] }
+    name { value = "cliff" }
+    action { value = "cliff-object" }
+    bits { value = ["ndescbit", "climbbit"] }
+  }
+  white-cliff {
+    isa = "kinds.scenery"
+    at { value = "objects.local-globals" }
+    nouns { value = ["cliff", "cliffs"] }
+    adjectives { value = ["white"] }
+    name { value = "white cliffs" }
+    bits { value = ["ndescbit", "climbbit"] }
+    action { value = "wclif-object" }
+  }
+  wrench {
+    isa = "kinds.thing"
+    at { value = "rooms.maintenance-room" }
+    nouns { value = ["wrench", "tool", "tools"] }
+    name { value = "wrench" }
+    bits { value = ["takebit", "toolbit"] }
+    size { value = 10 }
+  }
+  control-panel {
+    isa = "kinds.scenery"
+    at { value = "rooms.dam-room" }
+    nouns { value = ["panel"] }
+    adjectives { value = ["control"] }
+    name { value = "control panel" }
+    bits { value = ["ndescbit"] }
+  }
+  nest {
+    isa = "kinds.thing"
+    at { value = "rooms.up-a-tree" }
+    nouns { value = ["nest"] }
+    adjectives { value = ["birds"] }
+    name { value = "bird's nest" }
+    bits { value = ["takebit", "burnbit", "contbit", "openbit", "searchbit"] }
+    first { value = "Beside you on the branch is a small bird's nest." }
+    capacity { value = 20 }
+  }
+  egg {
+    isa = "kinds.treasure"
+    at { value = "objects.nest" }
+    nouns { value = ["egg", "treasure"] }
+    adjectives { value = ["birds", "encrusted", "jeweled"] }
+    name { value = "jewel-encrusted egg" }
+    bits { value = ["takebit", "contbit", "searchbit"] }
+    action { value = "egg-object" }
+    points { value = 5 }
+    case_points { value = 5 }
+    capacity { value = 6 }
+    first { value = "In the bird's nest is a large egg encrusted with precious jewels, apparently scavenged by a childless songbird. The egg is covered with fine gold inlay, and ornamented in lapis lazuli and mother-of-pearl. Unlike most eggs, this one is hinged and closed with a delicate looking clasp. The egg appears extremely fragile." }
+  }
+  broken-egg {
+    isa = "kinds.treasure"
+    nouns { value = ["egg", "treasure"] }
+    adjectives { value = ["broken", "birds", "encrusted", "jewel"] }
+    name { value = "broken jewel-encrusted egg" }
+    bits { value = ["takebit", "contbit", "openbit"] }
+    capacity { value = 6 }
+    case_points { value = 2 }
+    later { value = "There is a somewhat ruined egg here." }
+  }
+  bauble {
+    isa = "kinds.treasure"
+    nouns { value = ["bauble", "treasure"] }
+    adjectives { value = ["brass", "beauti"] }
+    name { value = "beautiful brass bauble" }
+    bits { value = ["takebit"] }
+    points { value = 1 }
+    case_points { value = 1 }
+  }
+  canary {
+    isa = "kinds.treasure"
+    at { value = "objects.egg" }
+    nouns { value = ["canary", "treasure"] }
+    adjectives { value = ["clockwork", "gold", "golden"] }
+    name { value = "golden clockwork canary" }
+    bits { value = ["takebit", "searchbit"] }
+    action { value = "canary-object" }
+    points { value = 6 }
+    case_points { value = 4 }
+    first { value = "There is a golden clockwork canary nestled in the egg. It has ruby eyes and a silver beak. Through a crystal window below its left wing you can see intricate machinery inside. It appears to have wound down." }
+  }
+  broken-canary {
+    isa = "kinds.treasure"
+    at { value = "objects.broken-egg" }
+    nouns { value = ["canary", "treasure"] }
+    adjectives { value = ["broken", "clockwork", "gold", "golden"] }
+    name { value = "broken clockwork canary" }
+    bits { value = ["takebit"] }
+    action { value = "canary-object" }
+    case_points { value = 1 }
+    first { value = "There is a golden clockwork canary nestled in the egg. It seems to have recently had a bad experience. The mountings for its jewel-like eyes are empty, and its silver beak is crumpled. Through a cracked crystal window below its left wing you can see the remains of intricate machinery. It is not clear what result winding it would have, as the mainspring seems sprung." }
+  }
+  global-objects {
+    isa = "kinds.scenery"
+    bits { value = ["rmungbit", "invisible", "touchbit", "surfacebit", "trytakebit", "openbit", "searchbit", "transbit", "onbit", "rlandbit", "fightbit", "staggered", "wearbit"] }
+  }
+  local-globals {
+    isa = "kinds.scenery"
+    at { value = "objects.global-objects" }
+    nouns { value = ["zzmgck"] }
+    described_by { value = "path-object" }
+    first { value = "F" }
+    later { value = "F" }
+    size { value = 0 }
+    capacity { value = 0 }
+  }
+  intnum {
+    isa = "kinds.scenery"
+    at { value = "objects.global-objects" }
+    nouns { value = ["intnum"] }
+    bits { value = ["toolbit"] }
+    name { value = "number" }
+  }
+  pseudo-object {
+    isa = "kinds.scenery"
+    at { value = "objects.local-globals" }
+    name { value = "pseudo" }
+    action { value = "cretin-fcn" }
+  }
+  it {
+    isa = "kinds.scenery"
+    at { value = "objects.global-objects" }
+    nouns { value = ["it", "them", "her", "him"] }
+    name { value = "random object" }
+    bits { value = ["ndescbit", "touchbit"] }
+  }
+  not-here-object {
+    isa = "kinds.scenery"
+    name { value = "such thing" }
+    action { value = "not-here-object-f" }
+  }
+  blessings {
+    isa = "kinds.scenery"
+    at { value = "objects.global-objects" }
+    nouns { value = ["blessings", "graces"] }
+    name { value = "blessings" }
+    bits { value = ["ndescbit"] }
+  }
+  stairs {
+    isa = "kinds.scenery"
+    at { value = "objects.local-globals" }
+    nouns { value = ["stairs", "steps", "staircase", "stairway"] }
+    adjectives { value = ["stone", "dark", "marble", "forbidding", "steep"] }
+    name { value = "stairs" }
+    bits { value = ["ndescbit", "climbbit"] }
+    action { value = "stairs-f" }
+  }
+  sailor {
+    isa = "kinds.scenery"
+    at { value = "objects.global-objects" }
+    nouns { value = ["sailor", "footpad", "aviator"] }
+    name { value = "sailor" }
+    bits { value = ["ndescbit"] }
+    action { value = "sailor-fcn" }
+  }
+  ground {
+    isa = "kinds.scenery"
+    at { value = "objects.global-objects" }
+    nouns { value = ["ground", "sand", "dirt", "floor"] }
+    name { value = "ground" }
+    action { value = "ground-function" }
+  }
+  grue {
+    isa = "kinds.scenery"
+    at { value = "objects.global-objects" }
+    nouns { value = ["grue"] }
+    adjectives { value = ["lurking", "sinister", "hungry", "silent"] }
+    name { value = "lurking grue" }
+    action { value = "grue-function" }
+  }
+  lungs {
+    isa = "kinds.scenery"
+    at { value = "objects.global-objects" }
+    nouns { value = ["lungs", "air", "mouth", "breath"] }
+    name { value = "blast of air" }
+    bits { value = ["ndescbit"] }
+  }
+  me {
+    isa = "kinds.creature"
+    at { value = "objects.global-objects" }
+    nouns { value = ["me", "myself", "self", "cretin"] }
+    name { value = "you" }
+    bits { value = ["actorbit"] }
+    action { value = "cretin-fcn" }
+  }
+  adventurer {
+    isa = "kinds.creature"
+    nouns { value = ["adventurer"] }
+    name { value = "cretin" }
+    bits { value = ["ndescbit", "invisible", "sacredbit", "actorbit"] }
+    strength { value = 0 }
+    action { value = "0" }
+  }
+  pathobj {
+    isa = "kinds.scenery"
+    at { value = "objects.global-objects" }
+    nouns { value = ["trail", "path"] }
+    adjectives { value = ["forest", "narrow", "long", "winding"] }
+    name { value = "passage" }
+    bits { value = ["ndescbit"] }
+    action { value = "path-object" }
+  }
+  zorkmid {
+    isa = "kinds.scenery"
+    at { value = "objects.global-objects" }
+    nouns { value = ["zorkmid"] }
+    name { value = "zorkmid" }
+    action { value = "zorkmid-function" }
+  }
+  hands {
+    isa = "kinds.scenery"
+    at { value = "objects.global-objects" }
+    nouns { value = ["pair", "hands", "hand"] }
+    adjectives { value = ["bare"] }
+    name { value = "pair of hands" }
+    bits { value = ["ndescbit", "toolbit"] }
+  }
+}
+
+flags {
+  coffin-cure { isa = "kinds.flag" }
+  cyclops-flag { isa = "kinds.flag" }
+  deflate { isa = "kinds.flag" }
+  dome-flag { isa = "kinds.flag" }
+  empty-handed { isa = "kinds.flag" }
+  false-flag { isa = "kinds.flag" }
+  lld-flag { isa = "kinds.flag" }
+  low-tide { isa = "kinds.flag" }
+  magic-flag { isa = "kinds.flag" }
+  rainbow-flag { isa = "kinds.flag" }
+  troll-flag { isa = "kinds.flag" }
+  won-flag { isa = "kinds.flag" }
+}

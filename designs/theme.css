@@ -1,0 +1,19 @@
+/* From xfg/include/web/style, so that designs look like the game. It has no color for text on the accent. */
+:root {
+  --bg: #edf1ef;
+  --surface: #fbfcfb;
+  --text: #1b3039;
+  --muted: #587079;
+  --accent: #a8352b;
+  --line: #c9d4d2;
+  --radius: 3px;
+  --font: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+:root[data-theme="dark"] {
+  --bg: #13232b;
+  --surface: #2c4650;
+  --text: #dfe9e7;
+  --muted: #8fa6ab;
+  --accent: #ef8a78;
+  --line: #20353e;
+}

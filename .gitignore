@@ -2,3 +2,4 @@ out/
 .tools/
 *.save
 .DS_Store
+/zork1/

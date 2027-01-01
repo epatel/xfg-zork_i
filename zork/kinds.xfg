@@ -1,0 +1,46 @@
+# Zork I as an xfg model. convert.py makes this file from the ZIL source in ../zork1 and the kinds in kinds.xfg.
+# The source is Copyright (c) 2025 Microsoft, under the MIT license in LICENSE. Do not edit model.xfg: change convert.py.
+
+kinds {
+  flag { }
+  exit {
+    to { form-kind = "kinds.room" }
+    door { form-kind = "kinds.object" form-help = "Must be open." }
+    needs { form-kind = "kinds.flag" }
+    blocked { form-help = "Said when you cannot go." }
+    per { form-help = "The routine of the source that decides." }
+  }
+  room {
+    title { form-required = "yes" }
+    text { form-help = "Without it, `action` describes the room." }
+    dark { value = true }
+    bits { value = [] }
+    shared { value = [] form-kind = "kinds.object" form-help = "Things that are in several rooms." }
+    action { form-help = "The routine of the source for this room." }
+    points { value = 0 form-type = "int" form-help = "For coming here the first time." }
+    pseudo { }
+    exits { form-each = "kinds.exit" }
+  }
+  object {
+    name { }
+    at { form-type = "node" form-help = "A room or an object." }
+    nouns { value = [] }
+    adjectives { value = [] }
+    bits { value = [] }
+    first { form-help = "Its sentence until somebody moves it." }
+    later { }
+    text { form-help = "What you read on it." }
+    action { form-help = "The routine of the source for this object." }
+    described_by { }
+    size { value = 5 form-type = "int" }
+    capacity { value = 0 form-type = "int" }
+    strength { value = 0 form-type = "int" }
+    points { value = 0 form-type = "int" form-help = "For taking it the first time." }
+    case_points { value = 0 form-type = "int" form-help = "For having it in the trophy case." }
+  }
+  scenery { isa = "kinds.object" }
+  door { isa = "kinds.object" }
+  thing { isa = "kinds.object" }
+  treasure { isa = "kinds.thing" }
+  creature { isa = "kinds.object" }
+}

@@ -1,0 +1,15 @@
+#!/bin/sh
+# Converts the ZIL source in zork1/ to zork/xfg/model.xfg, and writes zork/out/. Needs the clone:
+#   git clone https://github.com/historicalsource/zork1 zork1
+set -e
+here=$(cd "$(dirname "$0")" && pwd)
+python3 "$here/convert.py" "$here/../zork1" "$here/xfg/model.xfg"
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+XFG=${XFG:-$here/../.tools/xfg}
+export XFG_DB="$work/model.db"
+"$XFG" init
+"$XFG" import "$here/xfg"
+"$XFG" check
+"$XFG" gen "$here/out"
+cp "$here/LICENSE" "$here/out/LICENSE"
