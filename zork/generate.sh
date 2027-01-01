@@ -14,4 +14,7 @@ export XFG_DB="$work/model.db"
 "$XFG" check
 "$XFG" gen "$here/out"
 cp "$here/LICENSE" "$here/out/LICENSE"
+# The paintings, one JPG for each room or for several that look alike.
+mkdir -p "$here/out/rooms"
+cp "$here"/../art/zork/*.jpg "$here/out/rooms/"
 for kind in svg png; do cp "$here/../art/icons/zork.$kind" "$here/out/icon.$kind"; done

@@ -54,6 +54,19 @@ function go(give) {
     over = true;
   } finally { flush(); }
 }
+// The painting of the room. In the dark, or when its file is missing, there is none.
+const ROOM_AT = new Map(Object.entries(ROOMS).map(([name, n]) => [n, name]));
+function look() {
+  const name = glob(z, AT.lit) ? PAINTINGS[ROOM_AT.get(glob(z, AT.here))] : "";
+  const view = $id("view"), file = name ? "rooms/" + name + ".jpg" : "";
+  if (view.dataset.file === file) return;
+  view.dataset.file = file;
+  view.hidden = true;
+  if (!file) return view.removeAttribute("src");
+  view.alt = "Painting: " + $id("where").textContent;
+  view.src = file;
+}
+$id("view").addEventListener("load", () => { $id("view").hidden = false; bottom(); });
 function flush() {
   const text = z.out.replace(/\n?>\s*$/, "").trim();
   z.out = "";
@@ -63,6 +76,7 @@ function flush() {
   store.set(AUTO, over ? { log } : { ...pack(z.kept || z.m), log });
   $id("where").textContent = TEXTS[getw(z, AT.names + 2 * glob(z, AT.here))] || "";
   $id("tally").textContent = "Score " + glob(z, AT.score) + ", moves " + glob(z, AT.moves);
+  look();
   bottom();
 }
 function fresh() { return machine(crypto.getRandomValues(new Uint32Array(1))[0] >>> 1); }

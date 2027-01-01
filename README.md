@@ -38,14 +38,17 @@ differences. `test/win.txt` is a full solution, so don't read it if you want to 
 
 ## Zork I
 
-`zork/` turns the published source of Zork I into one static page, `zork/out/index.html`. It loads nothing else. It keeps
-the game in localStorage before each command, so you can close the page and go on later. SAVE keeps a second copy for RESTORE.
+`zork/` turns the published source of Zork I into one static page, `zork/out/index.html`. It loads only the paintings beside
+it, and keeps the game in localStorage before each command, so you can close the page and go on later. SAVE keeps a second copy for RESTORE.
 
 ```sh
 git clone https://github.com/historicalsource/zork1 zork1
 sh zork/generate.sh
 open zork/out/index.html
 ```
+
+The paintings are in `art/zork/`. `prompts.txt` says what is on each, and `paint.sh` paints them with `tai image`. The model
+names the painting of each room, and the page shows none in the dark.
 
 `convert.py` makes an xfg model of the rooms, exits and objects. `zil.py` compiles all the routines to JavaScript.
 Templates put the two together, so a text that you change in the model also changes in the game. `zork/out/map.html` shows

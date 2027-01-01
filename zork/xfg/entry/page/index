@@ -1,4 +1,4 @@
-%note% The game as one static page. It loads nothing else, and keeps the game in localStorage.
+%note% The game as one static page. It loads only the paintings beside it, and keeps the game in localStorage.
 %file:index.html%
 <!DOCTYPE html>
 <!-- Made by xfg from the Zork I source, Copyright (c) 2025 Microsoft, MIT license. Change the templates, not this file. -->
@@ -16,6 +16,7 @@
 </head>
 <body>
 <header><strong id="where"></strong><span id="tally"></span></header>
+<img id="view" alt="" hidden>
 <section id="log" aria-live="polite" aria-label="Story"></section>
 <form id="ask" autocomplete="off">
   <label for="say">&gt;</label>
@@ -30,6 +31,11 @@
 </script>
 <script>
 "use strict";
+const PAINTINGS = {
+%block:rooms%
+  "$(this#name)": $(json:painting),
+%endblock%
+};
 %include:page/page%
 </script>
 </body>

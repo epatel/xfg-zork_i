@@ -1,0 +1,94 @@
+# One line for each painting. Only what is always in the room: nothing that you can take, and nothing that changes.
+# The rooms of the maze share one painting, and so do the dead ends, the coal mine and the two mirror rooms.
+# Two were then changed with flux-3-image-klein: planks across the door of west-of-house, and the small window of east-of-house.
+STYLE: Oil painting on canvas, visible loose brushstrokes, muted forest greens, slate blue, ochre and chalk white, quiet mysterious mood, empty place without people or animals, no text, no frame.
+
+west-of-house: An open field of long grass, and in it a small one-storey white clapboard farmhouse with a grey shingle roof and one red brick chimney, seen from the front gable, its front door covered with planks nailed across it, a small mailbox on a post in front, dark forest behind, late afternoon light.
+north-of-house: The blank long side wall of a small one-storey white clapboard farmhouse with a grey shingle roof and one red brick chimney, two windows completely covered with nailed wooden planks, nothing else in the wall, tall grass, at the right a narrow path that winds away between dark trees.
+south-of-house: The blank long side wall of a small one-storey white clapboard farmhouse with a grey shingle roof and one red brick chimney, in late sunlight, two windows completely covered with nailed wooden planks, nothing else in the wall, tall grass along the wall, dark forest at the left.
+east-of-house: The back gable wall of a small one-storey white clapboard farmhouse with a grey shingle roof and one red brick chimney, a single small low window in the corner standing slightly ajar, nothing else in the wall, a trodden path leading away into the forest at the right.
+forest-1: Inside a forest with trees in all directions, and bright sunlight between the trunks far away.
+forest-2: A dim forest of very large old trees close together, moss and ferns, hardly any light.
+forest-3: A dim forest with huge trunks and twisted roots, green half-light, fallen leaves.
+mountains: The edge of a forest where the trees thin out, and steep impassable grey mountains rise behind them.
+path: A path winding through a dim forest, one particularly large tree with low strong branches standing at the edge of the path.
+up-a-tree: High in the crown of a great oak, sitting level with the topmost leaves, one thick mossy branch crossing the foreground, and beyond it the tops of countless other trees spread out below like a green sea, open sky above.
+grating-clearing: A round clearing covered with fallen leaves, closed in by forest on all sides, a path leaving at the far end.
+clearing: A small sunny clearing on a well trodden forest path that goes on to the left and to the right.
+canyon-view: The view from the top of a great canyon, a mighty river far below coming out of a huge dark cavern, white cliffs opposite, mountains behind, and far to the left a great waterfall with a faint rainbow.
+cliff-middle: A narrow bare rock ledge on the face of an enormous cliff, seen along the ledge, sheer rock wall rising on the left side, a dizzying drop on the right side, a thin river glittering very far below in the canyon.
+canyon-bottom: The bottom of a deep river canyon, steep climbable rock walls rising on both sides, a shallow stream running over stones, a narrow path beside it.
+end-of-rainbow: A small rocky beach below white cliffs beside a cold river, sunlight falling into the canyon from above, a great waterfall in the distance with a rainbow over it.
+kitchen: An old kitchen in an abandoned colonial house, a plain wooden table, a dark staircase going up, a dark brick chimney with a hearth, a small window with daylight.
+attic: A low dusty attic under a pitched wooden roof, bare floorboards, cobwebs, no windows, in the middle of the floor a square opening with a wooden railing and the top steps of a stairway leading down into darkness.
+living-room: An old living room in an abandoned colonial house, a large glass trophy case standing empty against the wall, a big oriental rug on the floor, and a heavy old wooden door nailed shut with gothic carving above it.
+cellar: A dark damp cellar with stone walls, a steep smooth metal ramp going up at one side, a low narrow passage leading away and a crawlway opposite it.
+troll-room: A small underground stone room, walls marred with deep axe scratches and old dark stains, one passage at the left, one at the right, and a forbidding black hole in the far wall.
+east-of-chasm: A narrow rock path along the edge of an enormous black chasm inside a cave, the ground falls away sheer on the left into bottomless darkness with pale mist, rough rock wall on the right.
+gallery: An underground art gallery with fine panelled walls, empty picture hooks and pale rectangles where paintings have been stolen, a broken gilded frame on the floor, dim light.
+studio: An abandoned underground artist's studio, walls and floor splattered with paint in dozens of colours, a fireplace with a dark narrow chimney, an open door also covered with paint.
+maze: A small rough cave chamber where four nearly identical low dark tunnels lead off in different directions, twisting away into blackness, bare rock walls and floor, soft dim light from behind the viewer.
+dead-end: A narrow cave tunnel completely blocked from floor to ceiling by a wall of huge grey boulders and rubble wedged tightly together, no gap and no opening anywhere, soft dim light from behind the viewer.
+grating-room: A small rock room with twisty passages leading off, and high in the ceiling an iron grating with thin green daylight falling through it.
+cyclops-room: A large bare underground hall with a high ceiling and old dark stains on the walls, a broad stone staircase going up at the back, a few big gnawed bones on the floor.
+strange-passage: A long stone passage, at its end a heavy old wooden door with a giant ragged hole smashed through the middle of its planks, splinters on the floor, and warm light from a furnished room seen through the hole.
+treasure-room: A large secret underground room with a wall of solid granite, many old crumbling empty cloth bags scattered on the floor, a staircase leading down.
+round-room: A large circular stone room with many passages opening in every direction, some of them blocked by heaps of fallen rock.
+ew-passage: A narrow underground stone passage, and at its end a square hole in the floor with narrow stone steps leading down into darkness, rock ceiling above.
+ns-passage: A very high narrow underground passage cut in rock, its stone ceiling lost in shadow, leading straight away and splitting into two dark tunnels at the far end.
+chasm-room: A wide deep black chasm cutting diagonally through the floor of a great cave, a narrow path following its near edge, and a tall crack in the rock wall at the right opening into a passage.
+deep-canyon: The edge of a deep underground canyon, a stone stairway leading down into mist, passages in the rock behind.
+loud-room: An immense stone hall underground whose ceiling is lost in darkness, a stone stairway leading up, a narrow passage at each side, ripples in the dust on the floor as from a roaring sound.
+damp-cave: A low cave of dark wet earth and dripping rock, narrowing to a thin crack at the far end, puddles on the ground.
+reservoir-south: The south shore of a wide still lake in a huge dark cavern, wet stones and a path along the shore, the other side hardly visible.
+reservoir: Seen from the middle of a wide still black lake inside a gigantic underground cavern, rock ceiling high above, dark water filling the whole foreground, faint rocky shores far away on both sides, a great concrete dam wall at the far end.
+reservoir-north: The north shore of a wide underground lake in a huge cavern, a passage with old stone steps in the rock behind the shore.
+stream-view: A path beside a gently flowing stream in a cave, smooth rock walls, faint reflections on the water.
+in-stream: On a gently flowing underground stream between twisting rock walls that close in ahead, a narrow strip of beach at one side.
+mirror-room: A large square stone room with a tall ceiling, one whole wall is a single enormous mirror that reflects the empty room, dark doorways in the other walls.
+small-cave: A tiny cave with two low openings, and a rough stone staircase leading down.
+tiny-cave: A tiny cave with two low openings, and a dark forbidding staircase going down into blackness.
+cold-passage: A cold damp stone corridor turning a corner, frost and moisture on the walls, breath-like mist.
+narrow-passage: A long straight stone corridor that becomes even narrower in the middle, hardly wide enough to pass.
+winding-passage: A winding underground stone passage curving away to the right out of sight, worn smooth floor, rough walls, soft dim light from behind the viewer.
+twisting-passage: A low twisting underground rock passage that bends sharply to the left, layered stone walls, soft dim light from behind the viewer.
+atlantis-room: An ancient room that was long under water, columns crusted with shells and dried seaweed, pools on the mosaic floor, a stone staircase leading up.
+entrance-to-hades: An enormous open iron gateway in a dark cavern, beyond it a desolate grey land with pale ghostly lights drifting in red mist.
+land-of-living-dead: A vast grey desolate cavern with cold mist, in one corner a heap of old bones, rusty helmets and shields, a passage leading out at the back.
+engravings-cave: A low cave whose walls are covered with very old carved figures and worn relief engravings, passages at both sides.
+egypt-room: A room like an Egyptian tomb, walls painted with faded figures and reeds, heavy sandstone columns, a staircase going up at one side.
+dome-room: The view from a round gallery with a wooden railing just under a great stone dome, looking over the railing into the deep room below.
+torch-room: A large round stone room seen from the floor, a great dome high above with a wooden railing around its edge, in the middle a white marble pedestal with nothing on it, a doorway with stairs going down.
+north-temple: The north end of a great underground temple, huge marble pillars, an ancient worn inscription of unreadable signs cut into the wall, a staircase going down below it.
+south-temple: The end of a great underground temple with huge marble pillars on both sides, a large plain block of white marble as an altar in the middle, bare on top, and a small round black hole in the stone floor in the corner.
+dam-room: The top of an enormous old concrete dam in a giant cavern, a walkway along the top, a control panel with a big metal bolt, dark water on one side and a deep drop on the other.
+dam-lobby: An abandoned waiting room for tourists inside a dam, rows of old benches, a dusty reception desk, open doorways in two walls.
+maintenance-room: A ransacked maintenance room inside a dam, empty tool racks and pipes, on the wall a row of four big round buttons, blue, yellow, brown and red.
+dam-base: The foot of an enormous concrete dam towering above, a cold river flowing past, tall white cliffs along the river into the distance.
+river-1: Seen from the middle of a quiet wide cold river, an enormous concrete dam close behind across the whole valley, a small bare stony landing place on the left shore, tall white cliffs on the right.
+river-2: On a cold river at a sharp bend, tall white cliffs rising on one side, large dark rocks along the other.
+river-3: On a cold river running down into a valley, a narrow beach below white cliffs at one side, haze in the distance.
+river-4: On a fast cold river with waves, a sandy beach on the left shore, white cliffs with a small strip of beach on the right.
+river-5: Seen from a boat-high viewpoint in the middle of a wide fast river, the water ahead ends in a straight line where it drops over a huge waterfall, a cloud of spray and mist rising beyond the edge, a broad flat sandy shore on the left.
+white-cliffs-north: A narrow strip of beach at the foot of towering white cliffs by a river, a tight dark opening in the cliff, a narrow path along the water.
+white-cliffs-south: A rocky narrow strip of beach below towering white cliffs by a river, a narrow path leading away along the shore.
+shore: The stony shore of a fast dangerous river, a path running along it and turning sharply around a rock.
+sandy-beach: A large flat sandy beach beside a fast river, a path along the water, and at the left a cliff with the arched entrance of a cave half filled with drifted sand.
+sandy-cave: A small cave filled with drifts of pale sand, daylight coming in through the entrance.
+aragain-falls: The top of an enormous waterfall, a wide river plunging over the edge into a deep canyon, clouds of spray, a beautiful rainbow over the falls.
+on-rainbow: A wide glowing band of rainbow colours like a solid curved bridge seen from on top of it, leading away from the viewer across a deep canyon, an enormous waterfall beside it, mist below.
+mine-entrance: The entrance of an old coal mine inside a rock room, a dark shaft opening framed with heavy timbers, old rails on the ground.
+squeeky-room: A small bare rock room in an old mine, a dark narrow passage at the far end, scratches on the walls.
+bat-room: A small dark mine room with a high ragged ceiling full of shadows, doorways in two walls, pale droppings on the floor.
+shaft-room: A large mine room with a small square shaft in the middle of the floor, above it a metal framework with a heavy iron chain going down into darkness.
+smelly-room: A small plain rock room in a mine, a small staircase going down into a yellowish haze, a narrow tunnel opposite.
+gas-room: A small rock room in a coal mine filled with faint yellowish haze, a few steps leading up, a narrow tunnel leading away.
+ladder-top: A very small rock room in a mine, in the corner the top of a rickety wooden ladder leading down through a hole, a staircase going up.
+ladder-bottom: A wide low mine room, a tall narrow rickety wooden ladder standing upright against the left wall and going up through a hole in the rock ceiling, two dark passages in the far wall.
+dead-end-5: A short coal mine tunnel that stops at a solid wall of black glittering coal filling the whole background, one old timber frame in front of it, coal dust and lumps on the floor.
+timber-room: A long narrow mine passage cluttered with broken timbers and fallen beams, at the end it turns into a very narrow crack.
+lower-shaft: A small drafty rock room at the bottom of a long shaft, a heavy iron chain hanging down from the darkness above, a very narrow passage at one side.
+machine-room: A large cold stone room with one big strange old machine in the corner, like a huge riveted metal clothes dryer with a round lid and a switch.
+mine: A plain coal mine tunnel with black coal walls and old timber supports, several dark openings leading off, coal dust on the floor, soft dim light from behind the viewer.
+slide-room: A small chamber in an old coal mine, in the far wall a round opening where a steep smooth metal chute plunges down into darkness, bare black rock walls.
+stone-barrow: A massive ancient barrow of stone in a forest at dusk, in its face a huge stone door standing open, impenetrable darkness inside.

@@ -113,6 +113,11 @@ def properties(form):
     return [p for p in form[2:] if isinstance(p, list) and p]
 
 
+def painting(room):
+    """The painting of a room. The maze, its dead ends, the coal mine and the two mirror rooms have one each."""
+    return re.sub(r"^(maze|mine|mirror-room|dead-end)-[0-9]+$", r"\1", room) if room != "dead-end-5" else room
+
+
 def main(source, target):
     forms = []
     for name in ("1dungeon.zil", "gglobals.zil"):
@@ -159,6 +164,7 @@ def main(source, target):
                 body.append("pseudo { " + " ".join(line(slug(w), slug(r)) for w, r in zip(p[1::2], p[2::2])) + " }")
             elif key != "IN":
                 raise SystemExit(f"{atom}: unknown property {key}")
+        body.append(line("painting", painting(slug(atom))))
         out.append(f"  {slug(atom)} {{\n    isa = \"kinds.room\"")
         out += ["    " + b for b in body]
         out += ["    exits {"] + exits + ["    }"] if exits else []

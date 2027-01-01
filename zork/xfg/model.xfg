@@ -19,6 +19,7 @@ kinds {
     action { form-help = "The routine of the source for this room." }
     points { value = 0 form-type = "int" form-help = "For coming here the first time." }
     pseudo { }
+    painting { form-help = "The file art/zork/NAME.jpg. Rooms that look alike share one." }
     exits { form-each = "kinds.exit" }
   }
   object {
@@ -53,6 +54,7 @@ rooms {
     dark { value = false }
     bits { value = ["rlandbit", "onbit", "sacredbit"] }
     shared { value = ["objects.white-house", "objects.board", "objects.forest"] }
+    painting { value = "west-of-house" }
     exits {
       north { to { value = "rooms.north-of-house" } }
       south { to { value = "rooms.south-of-house" } }
@@ -71,6 +73,7 @@ rooms {
     action { value = "stone-barrow-fcn" }
     dark { value = false }
     bits { value = ["rlandbit", "onbit", "sacredbit"] }
+    painting { value = "stone-barrow" }
     exits {
       ne { to { value = "rooms.west-of-house" } }
     }
@@ -82,6 +85,7 @@ rooms {
     dark { value = false }
     bits { value = ["rlandbit", "onbit", "sacredbit"] }
     shared { value = ["objects.boarded-window", "objects.board", "objects.white-house", "objects.forest"] }
+    painting { value = "north-of-house" }
     exits {
       sw { to { value = "rooms.west-of-house" } }
       se { to { value = "rooms.east-of-house" } }
@@ -98,6 +102,7 @@ rooms {
     dark { value = false }
     bits { value = ["rlandbit", "onbit", "sacredbit"] }
     shared { value = ["objects.boarded-window", "objects.board", "objects.white-house", "objects.forest"] }
+    painting { value = "south-of-house" }
     exits {
       west { to { value = "rooms.west-of-house" } }
       east { to { value = "rooms.east-of-house" } }
@@ -114,6 +119,7 @@ rooms {
     dark { value = false }
     bits { value = ["rlandbit", "onbit", "sacredbit"] }
     shared { value = ["objects.white-house", "objects.kitchen-window", "objects.forest"] }
+    painting { value = "east-of-house" }
     exits {
       north { to { value = "rooms.north-of-house" } }
       south { to { value = "rooms.south-of-house" } }
@@ -132,6 +138,7 @@ rooms {
     dark { value = false }
     bits { value = ["rlandbit", "onbit", "sacredbit"] }
     shared { value = ["objects.tree", "objects.songbird", "objects.white-house", "objects.forest"] }
+    painting { value = "forest-1" }
     exits {
       up { blocked { value = "There is no tree here suitable for climbing." } }
       north { to { value = "rooms.grating-clearing" } }
@@ -148,6 +155,7 @@ rooms {
     dark { value = false }
     bits { value = ["rlandbit", "onbit", "sacredbit"] }
     shared { value = ["objects.tree", "objects.songbird", "objects.white-house", "objects.forest"] }
+    painting { value = "forest-2" }
     exits {
       up { blocked { value = "There is no tree here suitable for climbing." } }
       north { blocked { value = "The forest becomes impenetrable to the north." } }
@@ -163,6 +171,7 @@ rooms {
     dark { value = false }
     bits { value = ["rlandbit", "onbit", "sacredbit"] }
     shared { value = ["objects.tree", "objects.white-house"] }
+    painting { value = "mountains" }
     exits {
       up { blocked { value = "The mountains are impassable." } }
       north { to { value = "rooms.forest-2" } }
@@ -179,6 +188,7 @@ rooms {
     dark { value = false }
     bits { value = ["rlandbit", "onbit", "sacredbit"] }
     shared { value = ["objects.tree", "objects.songbird", "objects.white-house", "objects.forest"] }
+    painting { value = "forest-3" }
     exits {
       up { blocked { value = "There is no tree here suitable for climbing." } }
       north { to { value = "rooms.clearing" } }
@@ -196,6 +206,7 @@ rooms {
     dark { value = false }
     bits { value = ["rlandbit", "onbit", "sacredbit"] }
     shared { value = ["objects.tree", "objects.songbird", "objects.white-house", "objects.forest"] }
+    painting { value = "path" }
     exits {
       up { to { value = "rooms.up-a-tree" } }
       north { to { value = "rooms.grating-clearing" } }
@@ -211,6 +222,7 @@ rooms {
     dark { value = false }
     bits { value = ["rlandbit", "onbit", "sacredbit"] }
     shared { value = ["objects.tree", "objects.forest", "objects.songbird", "objects.white-house"] }
+    painting { value = "up-a-tree" }
     exits {
       down { to { value = "rooms.path" } }
       up { blocked { value = "You cannot climb any higher." } }
@@ -223,6 +235,7 @@ rooms {
     dark { value = false }
     bits { value = ["rlandbit", "onbit", "sacredbit"] }
     shared { value = ["objects.white-house", "objects.grate"] }
+    painting { value = "grating-clearing" }
     exits {
       north { blocked { value = "The forest becomes impenetrable to the north." } }
       east { to { value = "rooms.forest-2" } }
@@ -239,6 +252,7 @@ rooms {
     dark { value = false }
     bits { value = ["rlandbit", "onbit", "sacredbit"] }
     shared { value = ["objects.tree", "objects.songbird", "objects.white-house", "objects.forest"] }
+    painting { value = "clearing" }
     exits {
       up { blocked { value = "There is no tree here suitable for climbing." } }
       east { to { value = "rooms.canyon-view" } }
@@ -255,6 +269,7 @@ rooms {
     bits { value = ["rlandbit", "onbit", "sacredbit"] }
     points { value = 10 }
     shared { value = ["objects.kitchen-window", "objects.chimney", "objects.stairs"] }
+    painting { value = "kitchen" }
     exits {
       east { to { value = "rooms.east-of-house" } door { value = "objects.kitchen-window" } }
       west { to { value = "rooms.living-room" } }
@@ -270,6 +285,7 @@ rooms {
     dark { value = true }
     bits { value = ["rlandbit", "sacredbit"] }
     shared { value = ["objects.stairs"] }
+    painting { value = "attic" }
     exits {
       down { to { value = "rooms.kitchen" } }
     }
@@ -282,6 +298,7 @@ rooms {
     bits { value = ["rlandbit", "onbit", "sacredbit"] }
     shared { value = ["objects.stairs"] }
     pseudo { nails { value = "nails-pseudo" } nail { value = "nails-pseudo" } }
+    painting { value = "living-room" }
     exits {
       east { to { value = "rooms.kitchen" } }
       west { to { value = "rooms.strange-passage" } needs { value = "flags.magic-flag" } blocked { value = "The door is nailed shut." } }
@@ -296,6 +313,7 @@ rooms {
     bits { value = ["rlandbit"] }
     points { value = 25 }
     shared { value = ["objects.trap-door", "objects.slide", "objects.stairs"] }
+    painting { value = "cellar" }
     exits {
       north { to { value = "rooms.troll-room" } }
       south { to { value = "rooms.east-of-chasm" } }
@@ -310,6 +328,7 @@ rooms {
     dark { value = true }
     bits { value = ["rlandbit"] }
     action { value = "troll-room-f" }
+    painting { value = "troll-room" }
     exits {
       south { to { value = "rooms.cellar" } }
       east { to { value = "rooms.ew-passage" } needs { value = "flags.troll-flag" } blocked { value = "The troll fends you off with a menacing gesture." } }
@@ -323,6 +342,7 @@ rooms {
     dark { value = true }
     bits { value = ["rlandbit"] }
     pseudo { chasm { value = "chasm-pseudo" } }
+    painting { value = "east-of-chasm" }
     exits {
       north { to { value = "rooms.cellar" } }
       east { to { value = "rooms.gallery" } }
@@ -335,6 +355,7 @@ rooms {
     title { value = "Gallery" }
     dark { value = false }
     bits { value = ["rlandbit", "onbit"] }
+    painting { value = "gallery" }
     exits {
       west { to { value = "rooms.east-of-chasm" } }
       north { to { value = "rooms.studio" } }
@@ -348,6 +369,7 @@ rooms {
     bits { value = ["rlandbit"] }
     shared { value = ["objects.chimney"] }
     pseudo { door { value = "door-pseudo" } paint { value = "paint-pseudo" } }
+    painting { value = "studio" }
     exits {
       south { to { value = "rooms.gallery" } }
       up { per { value = "up-chimney-function" } }
@@ -359,6 +381,7 @@ rooms {
     title { value = "Maze" }
     dark { value = true }
     bits { value = ["rlandbit", "mazebit"] }
+    painting { value = "maze" }
     exits {
       east { to { value = "rooms.troll-room" } }
       north { to { value = "rooms.maze-1" } }
@@ -372,6 +395,7 @@ rooms {
     title { value = "Maze" }
     dark { value = true }
     bits { value = ["rlandbit", "mazebit"] }
+    painting { value = "maze" }
     exits {
       south { to { value = "rooms.maze-1" } }
       down { per { value = "maze-diodes" } }
@@ -384,6 +408,7 @@ rooms {
     title { value = "Maze" }
     dark { value = true }
     bits { value = ["rlandbit", "mazebit"] }
+    painting { value = "maze" }
     exits {
       west { to { value = "rooms.maze-2" } }
       north { to { value = "rooms.maze-4" } }
@@ -396,6 +421,7 @@ rooms {
     title { value = "Maze" }
     dark { value = true }
     bits { value = ["rlandbit", "mazebit"] }
+    painting { value = "maze" }
     exits {
       west { to { value = "rooms.maze-3" } }
       north { to { value = "rooms.maze-1" } }
@@ -408,6 +434,7 @@ rooms {
     text { value = "You have come to a dead end in the maze." }
     dark { value = true }
     bits { value = ["rlandbit", "mazebit"] }
+    painting { value = "dead-end" }
     exits {
       south { to { value = "rooms.maze-4" } }
     }
@@ -418,6 +445,7 @@ rooms {
     title { value = "Maze" }
     dark { value = true }
     bits { value = ["rlandbit", "mazebit"] }
+    painting { value = "maze" }
     exits {
       east { to { value = "rooms.dead-end-2" } }
       north { to { value = "rooms.maze-3" } }
@@ -430,6 +458,7 @@ rooms {
     text { value = "You have come to a dead end in the maze." }
     dark { value = true }
     bits { value = ["rlandbit", "mazebit"] }
+    painting { value = "dead-end" }
     exits {
       west { to { value = "rooms.maze-5" } }
     }
@@ -440,6 +469,7 @@ rooms {
     title { value = "Maze" }
     dark { value = true }
     bits { value = ["rlandbit", "mazebit"] }
+    painting { value = "maze" }
     exits {
       down { to { value = "rooms.maze-5" } }
       east { to { value = "rooms.maze-7" } }
@@ -453,6 +483,7 @@ rooms {
     title { value = "Maze" }
     dark { value = true }
     bits { value = ["rlandbit", "mazebit"] }
+    painting { value = "maze" }
     exits {
       up { to { value = "rooms.maze-14" } }
       west { to { value = "rooms.maze-6" } }
@@ -467,6 +498,7 @@ rooms {
     title { value = "Maze" }
     dark { value = true }
     bits { value = ["rlandbit", "mazebit"] }
+    painting { value = "maze" }
     exits {
       ne { to { value = "rooms.maze-7" } }
       west { to { value = "rooms.maze-8" } }
@@ -479,6 +511,7 @@ rooms {
     text { value = "You have come to a dead end in the maze." }
     dark { value = true }
     bits { value = ["rlandbit", "mazebit"] }
+    painting { value = "dead-end" }
     exits {
       north { to { value = "rooms.maze-8" } }
     }
@@ -489,6 +522,7 @@ rooms {
     title { value = "Maze" }
     dark { value = true }
     bits { value = ["rlandbit", "mazebit"] }
+    painting { value = "maze" }
     exits {
       north { to { value = "rooms.maze-6" } }
       down { per { value = "maze-diodes" } }
@@ -504,6 +538,7 @@ rooms {
     title { value = "Maze" }
     dark { value = true }
     bits { value = ["rlandbit", "mazebit"] }
+    painting { value = "maze" }
     exits {
       east { to { value = "rooms.maze-9" } }
       west { to { value = "rooms.maze-13" } }
@@ -516,6 +551,7 @@ rooms {
     title { value = "Maze" }
     dark { value = true }
     bits { value = ["rlandbit", "mazebit"] }
+    painting { value = "maze" }
     exits {
       ne { to { value = "rooms.grating-room" } }
       down { to { value = "rooms.maze-10" } }
@@ -530,6 +566,7 @@ rooms {
     shared { value = ["objects.grate"] }
     dark { value = true }
     bits { value = ["rlandbit"] }
+    painting { value = "grating-room" }
     exits {
       sw { to { value = "rooms.maze-11" } }
       up { to { value = "rooms.grating-clearing" } door { value = "objects.grate" } blocked { value = "The grating is closed." } }
@@ -541,6 +578,7 @@ rooms {
     title { value = "Maze" }
     dark { value = true }
     bits { value = ["rlandbit", "mazebit"] }
+    painting { value = "maze" }
     exits {
       down { per { value = "maze-diodes" } }
       sw { to { value = "rooms.maze-11" } }
@@ -555,6 +593,7 @@ rooms {
     text { value = "You have come to a dead end in the maze." }
     dark { value = true }
     bits { value = ["rlandbit", "mazebit"] }
+    painting { value = "dead-end" }
     exits {
       south { to { value = "rooms.maze-12" } }
     }
@@ -565,6 +604,7 @@ rooms {
     title { value = "Maze" }
     dark { value = true }
     bits { value = ["rlandbit", "mazebit"] }
+    painting { value = "maze" }
     exits {
       east { to { value = "rooms.maze-9" } }
       down { to { value = "rooms.maze-12" } }
@@ -578,6 +618,7 @@ rooms {
     title { value = "Maze" }
     dark { value = true }
     bits { value = ["rlandbit", "mazebit"] }
+    painting { value = "maze" }
     exits {
       west { to { value = "rooms.maze-15" } }
       nw { to { value = "rooms.maze-14" } }
@@ -591,6 +632,7 @@ rooms {
     title { value = "Maze" }
     dark { value = true }
     bits { value = ["rlandbit", "mazebit"] }
+    painting { value = "maze" }
     exits {
       west { to { value = "rooms.maze-14" } }
       south { to { value = "rooms.maze-7" } }
@@ -604,6 +646,7 @@ rooms {
     dark { value = true }
     bits { value = ["rlandbit"] }
     shared { value = ["objects.stairs"] }
+    painting { value = "cyclops-room" }
     exits {
       nw { to { value = "rooms.maze-15" } }
       east { to { value = "rooms.strange-passage" } needs { value = "flags.magic-flag" } blocked { value = "The east wall is solid rock." } }
@@ -616,6 +659,7 @@ rooms {
     title { value = "Strange Passage" }
     dark { value = true }
     bits { value = ["rlandbit"] }
+    painting { value = "strange-passage" }
     exits {
       west { to { value = "rooms.cyclops-room" } }
       in { to { value = "rooms.cyclops-room" } }
@@ -631,6 +675,7 @@ rooms {
     bits { value = ["rlandbit"] }
     points { value = 25 }
     shared { value = ["objects.stairs"] }
+    painting { value = "treasure-room" }
     exits {
       down { to { value = "rooms.cyclops-room" } }
     }
@@ -643,6 +688,7 @@ rooms {
     bits { value = ["rlandbit"] }
     shared { value = ["objects.global-water"] }
     pseudo { lake { value = "lake-pseudo" } chasm { value = "chasm-pseudo" } }
+    painting { value = "reservoir-south" }
     exits {
       se { to { value = "rooms.deep-canyon" } }
       sw { to { value = "rooms.chasm-room" } }
@@ -659,6 +705,7 @@ rooms {
     bits { value = ["nonlandbit"] }
     pseudo { stream { value = "stream-pseudo" } }
     shared { value = ["objects.global-water"] }
+    painting { value = "reservoir" }
     exits {
       north { to { value = "rooms.reservoir-north" } }
       south { to { value = "rooms.reservoir-south" } }
@@ -675,6 +722,7 @@ rooms {
     bits { value = ["rlandbit"] }
     shared { value = ["objects.global-water", "objects.stairs"] }
     pseudo { lake { value = "lake-pseudo" } }
+    painting { value = "reservoir-north" }
     exits {
       north { to { value = "rooms.atlantis-room" } }
       south { to { value = "rooms.reservoir" } needs { value = "flags.low-tide" } blocked { value = "You would drown." } }
@@ -688,6 +736,7 @@ rooms {
     bits { value = ["rlandbit"] }
     shared { value = ["objects.global-water"] }
     pseudo { stream { value = "stream-pseudo" } }
+    painting { value = "stream-view" }
     exits {
       east { to { value = "rooms.reservoir-south" } }
       west { blocked { value = "The stream emerges from a spot too small for you to enter." } }
@@ -701,6 +750,7 @@ rooms {
     bits { value = ["nonlandbit"] }
     shared { value = ["objects.global-water"] }
     pseudo { stream { value = "stream-pseudo" } }
+    painting { value = "in-stream" }
     exits {
       up { blocked { value = "The channel is too narrow." } }
       west { blocked { value = "The channel is too narrow." } }
@@ -715,6 +765,7 @@ rooms {
     action { value = "mirror-room" }
     dark { value = true }
     bits { value = ["rlandbit"] }
+    painting { value = "mirror-room" }
     exits {
       north { to { value = "rooms.cold-passage" } }
       west { to { value = "rooms.twisting-passage" } }
@@ -727,6 +778,7 @@ rooms {
     action { value = "mirror-room" }
     dark { value = false }
     bits { value = ["rlandbit", "onbit"] }
+    painting { value = "mirror-room" }
     exits {
       west { to { value = "rooms.winding-passage" } }
       north { to { value = "rooms.narrow-passage" } }
@@ -740,6 +792,7 @@ rooms {
     dark { value = true }
     bits { value = ["rlandbit"] }
     shared { value = ["objects.stairs"] }
+    painting { value = "small-cave" }
     exits {
       north { to { value = "rooms.mirror-room-1" } }
       down { to { value = "rooms.atlantis-room" } }
@@ -755,6 +808,7 @@ rooms {
     dark { value = true }
     bits { value = ["rlandbit"] }
     shared { value = ["objects.stairs"] }
+    painting { value = "tiny-cave" }
     exits {
       north { to { value = "rooms.mirror-room-2" } }
       west { to { value = "rooms.winding-passage" } }
@@ -767,6 +821,7 @@ rooms {
     title { value = "Cold Passage" }
     dark { value = true }
     bits { value = ["rlandbit"] }
+    painting { value = "cold-passage" }
     exits {
       south { to { value = "rooms.mirror-room-1" } }
       west { to { value = "rooms.slide-room" } }
@@ -778,6 +833,7 @@ rooms {
     title { value = "Narrow Passage" }
     dark { value = true }
     bits { value = ["rlandbit"] }
+    painting { value = "narrow-passage" }
     exits {
       north { to { value = "rooms.round-room" } }
       south { to { value = "rooms.mirror-room-2" } }
@@ -789,6 +845,7 @@ rooms {
     title { value = "Winding Passage" }
     dark { value = true }
     bits { value = ["rlandbit"] }
+    painting { value = "winding-passage" }
     exits {
       north { to { value = "rooms.mirror-room-2" } }
       east { to { value = "rooms.tiny-cave" } }
@@ -800,6 +857,7 @@ rooms {
     title { value = "Twisting Passage" }
     dark { value = true }
     bits { value = ["rlandbit"] }
+    painting { value = "twisting-passage" }
     exits {
       north { to { value = "rooms.mirror-room-1" } }
       east { to { value = "rooms.small-cave" } }
@@ -812,6 +870,7 @@ rooms {
     dark { value = true }
     bits { value = ["rlandbit"] }
     shared { value = ["objects.stairs"] }
+    painting { value = "atlantis-room" }
     exits {
       up { to { value = "rooms.small-cave" } }
       south { to { value = "rooms.reservoir-north" } }
@@ -825,6 +884,7 @@ rooms {
     bits { value = ["rlandbit"] }
     points { value = 5 }
     shared { value = ["objects.stairs"] }
+    painting { value = "ew-passage" }
     exits {
       east { to { value = "rooms.round-room" } }
       west { to { value = "rooms.troll-room" } }
@@ -838,6 +898,7 @@ rooms {
     title { value = "Round Room" }
     dark { value = true }
     bits { value = ["rlandbit"] }
+    painting { value = "round-room" }
     exits {
       east { to { value = "rooms.loud-room" } }
       west { to { value = "rooms.ew-passage" } }
@@ -853,6 +914,7 @@ rooms {
     bits { value = ["rlandbit"] }
     action { value = "deep-canyon-f" }
     shared { value = ["objects.stairs"] }
+    painting { value = "deep-canyon" }
     exits {
       nw { to { value = "rooms.reservoir-south" } }
       east { to { value = "rooms.dam-room" } }
@@ -867,6 +929,7 @@ rooms {
     dark { value = true }
     bits { value = ["rlandbit"] }
     shared { value = ["objects.crack"] }
+    painting { value = "damp-cave" }
     exits {
       west { to { value = "rooms.loud-room" } }
       east { to { value = "rooms.white-cliffs-north" } }
@@ -880,6 +943,7 @@ rooms {
     dark { value = true }
     bits { value = ["rlandbit"] }
     shared { value = ["objects.stairs"] }
+    painting { value = "loud-room" }
     exits {
       east { to { value = "rooms.damp-cave" } }
       west { to { value = "rooms.round-room" } }
@@ -892,6 +956,7 @@ rooms {
     title { value = "North-South Passage" }
     dark { value = true }
     bits { value = ["rlandbit"] }
+    painting { value = "ns-passage" }
     exits {
       north { to { value = "rooms.chasm-room" } }
       ne { to { value = "rooms.deep-canyon" } }
@@ -906,6 +971,7 @@ rooms {
     bits { value = ["rlandbit"] }
     shared { value = ["objects.crack", "objects.stairs"] }
     pseudo { chasm { value = "chasm-pseudo" } }
+    painting { value = "chasm-room" }
     exits {
       ne { to { value = "rooms.reservoir-south" } }
       sw { to { value = "rooms.ew-passage" } }
@@ -922,6 +988,7 @@ rooms {
     bits { value = ["rlandbit", "onbit"] }
     shared { value = ["objects.bodies"] }
     pseudo { gate { value = "gate-pseudo" } gates { value = "gate-pseudo" } }
+    painting { value = "entrance-to-hades" }
     exits {
       up { to { value = "rooms.tiny-cave" } }
       in { to { value = "rooms.land-of-living-dead" } needs { value = "flags.lld-flag" } blocked { value = "Some invisible force prevents you from passing through the gate." } }
@@ -935,6 +1002,7 @@ rooms {
     dark { value = false }
     bits { value = ["rlandbit", "onbit"] }
     shared { value = ["objects.bodies"] }
+    painting { value = "land-of-living-dead" }
     exits {
       out { to { value = "rooms.entrance-to-hades" } }
       north { to { value = "rooms.entrance-to-hades" } }
@@ -946,6 +1014,7 @@ rooms {
     title { value = "Engravings Cave" }
     dark { value = true }
     bits { value = ["rlandbit"] }
+    painting { value = "engravings-cave" }
     exits {
       nw { to { value = "rooms.round-room" } }
       east { to { value = "rooms.dome-room" } }
@@ -958,6 +1027,7 @@ rooms {
     dark { value = true }
     bits { value = ["rlandbit"] }
     shared { value = ["objects.stairs"] }
+    painting { value = "egypt-room" }
     exits {
       west { to { value = "rooms.north-temple" } }
       up { to { value = "rooms.north-temple" } }
@@ -970,6 +1040,7 @@ rooms {
     dark { value = true }
     bits { value = ["rlandbit"] }
     pseudo { dome { value = "dome-pseudo" } }
+    painting { value = "dome-room" }
     exits {
       west { to { value = "rooms.engravings-cave" } }
       down { to { value = "rooms.torch-room" } needs { value = "flags.dome-flag" } blocked { value = "You cannot go down without fracturing many bones." } }
@@ -983,6 +1054,7 @@ rooms {
     bits { value = ["rlandbit"] }
     shared { value = ["objects.stairs"] }
     pseudo { dome { value = "dome-pseudo" } }
+    painting { value = "torch-room" }
     exits {
       up { blocked { value = "You cannot reach the rope." } }
       south { to { value = "rooms.north-temple" } }
@@ -996,6 +1068,7 @@ rooms {
     dark { value = false }
     bits { value = ["rlandbit", "onbit", "sacredbit"] }
     shared { value = ["objects.stairs"] }
+    painting { value = "north-temple" }
     exits {
       down { to { value = "rooms.egypt-room" } }
       east { to { value = "rooms.egypt-room" } }
@@ -1012,6 +1085,7 @@ rooms {
     dark { value = false }
     bits { value = ["rlandbit", "onbit", "sacredbit"] }
     action { value = "south-temple-fcn" }
+    painting { value = "south-temple" }
     exits {
       north { to { value = "rooms.north-temple" } }
       down { to { value = "rooms.tiny-cave" } needs { value = "flags.coffin-cure" } blocked { value = "You haven't a prayer of getting the coffin down there." } }
@@ -1024,6 +1098,7 @@ rooms {
     dark { value = false }
     bits { value = ["rlandbit", "onbit"] }
     shared { value = ["objects.global-water"] }
+    painting { value = "dam-room" }
     exits {
       south { to { value = "rooms.deep-canyon" } }
       down { to { value = "rooms.dam-base" } }
@@ -1038,6 +1113,7 @@ rooms {
     title { value = "Dam Lobby" }
     dark { value = false }
     bits { value = ["rlandbit", "onbit"] }
+    painting { value = "dam-lobby" }
     exits {
       south { to { value = "rooms.dam-room" } }
       north { to { value = "rooms.maintenance-room" } }
@@ -1050,6 +1126,7 @@ rooms {
     title { value = "Maintenance Room" }
     dark { value = true }
     bits { value = ["rlandbit"] }
+    painting { value = "maintenance-room" }
     exits {
       south { to { value = "rooms.dam-lobby" } }
       west { to { value = "rooms.dam-lobby" } }
@@ -1062,6 +1139,7 @@ rooms {
     dark { value = false }
     bits { value = ["rlandbit", "onbit", "sacredbit"] }
     shared { value = ["objects.global-water", "objects.river"] }
+    painting { value = "dam-base" }
     exits {
       north { to { value = "rooms.dam-room" } }
       up { to { value = "rooms.dam-room" } }
@@ -1074,6 +1152,7 @@ rooms {
     dark { value = false }
     bits { value = ["nonlandbit", "sacredbit", "onbit"] }
     shared { value = ["objects.global-water", "objects.river"] }
+    painting { value = "river-1" }
     exits {
       up { blocked { value = "You cannot go upstream due to strong currents." } }
       west { to { value = "rooms.dam-base" } }
@@ -1089,6 +1168,7 @@ rooms {
     dark { value = true }
     bits { value = ["nonlandbit", "sacredbit"] }
     shared { value = ["objects.global-water", "objects.river"] }
+    painting { value = "river-2" }
     exits {
       up { blocked { value = "You cannot go upstream due to strong currents." } }
       down { to { value = "rooms.river-3" } }
@@ -1104,6 +1184,7 @@ rooms {
     dark { value = true }
     bits { value = ["nonlandbit", "sacredbit"] }
     shared { value = ["objects.global-water", "objects.river"] }
+    painting { value = "river-3" }
     exits {
       up { blocked { value = "You cannot go upstream due to strong currents." } }
       down { to { value = "rooms.river-4" } }
@@ -1119,6 +1200,7 @@ rooms {
     dark { value = true }
     bits { value = ["rlandbit", "sacredbit"] }
     shared { value = ["objects.global-water", "objects.white-cliff", "objects.river"] }
+    painting { value = "white-cliffs-north" }
     exits {
       south { to { value = "rooms.white-cliffs-south" } needs { value = "flags.deflate" } blocked { value = "The path is too narrow." } }
       west { to { value = "rooms.damp-cave" } needs { value = "flags.deflate" } blocked { value = "The path is too narrow." } }
@@ -1132,6 +1214,7 @@ rooms {
     dark { value = true }
     bits { value = ["rlandbit", "sacredbit"] }
     shared { value = ["objects.global-water", "objects.white-cliff", "objects.river"] }
+    painting { value = "white-cliffs-south" }
     exits {
       north { to { value = "rooms.white-cliffs-north" } needs { value = "flags.deflate" } blocked { value = "The path is too narrow." } }
     }
@@ -1144,6 +1227,7 @@ rooms {
     dark { value = true }
     bits { value = ["nonlandbit", "sacredbit"] }
     shared { value = ["objects.global-water", "objects.river"] }
+    painting { value = "river-4" }
     exits {
       up { blocked { value = "You cannot go upstream due to strong currents." } }
       down { to { value = "rooms.river-5" } }
@@ -1159,6 +1243,7 @@ rooms {
     dark { value = false }
     bits { value = ["nonlandbit", "sacredbit", "onbit"] }
     shared { value = ["objects.global-water", "objects.river"] }
+    painting { value = "river-5" }
     exits {
       up { blocked { value = "You cannot go upstream due to strong currents." } }
       east { to { value = "rooms.shore" } }
@@ -1172,6 +1257,7 @@ rooms {
     dark { value = false }
     bits { value = ["rlandbit", "sacredbit", "onbit"] }
     shared { value = ["objects.global-water", "objects.river"] }
+    painting { value = "shore" }
     exits {
       north { to { value = "rooms.sandy-beach" } }
       south { to { value = "rooms.aragain-falls" } }
@@ -1184,6 +1270,7 @@ rooms {
     dark { value = true }
     bits { value = ["rlandbit", "sacredbit"] }
     shared { value = ["objects.global-water", "objects.river"] }
+    painting { value = "sandy-beach" }
     exits {
       ne { to { value = "rooms.sandy-cave" } }
       south { to { value = "rooms.shore" } }
@@ -1195,6 +1282,7 @@ rooms {
     title { value = "Sandy Cave" }
     dark { value = true }
     bits { value = ["rlandbit"] }
+    painting { value = "sandy-cave" }
     exits {
       sw { to { value = "rooms.sandy-beach" } }
     }
@@ -1206,6 +1294,7 @@ rooms {
     dark { value = false }
     bits { value = ["rlandbit", "sacredbit", "onbit"] }
     shared { value = ["objects.global-water", "objects.river", "objects.rainbow"] }
+    painting { value = "aragain-falls" }
     exits {
       west { to { value = "rooms.on-rainbow" } needs { value = "flags.rainbow-flag" } }
       down { blocked { value = "It's a long way..." } }
@@ -1220,6 +1309,7 @@ rooms {
     dark { value = false }
     bits { value = ["rlandbit", "onbit", "sacredbit"] }
     shared { value = ["objects.rainbow"] }
+    painting { value = "on-rainbow" }
     exits {
       west { to { value = "rooms.end-of-rainbow" } }
       east { to { value = "rooms.aragain-falls" } }
@@ -1232,6 +1322,7 @@ rooms {
     dark { value = false }
     bits { value = ["rlandbit", "onbit"] }
     shared { value = ["objects.global-water", "objects.rainbow", "objects.river"] }
+    painting { value = "end-of-rainbow" }
     exits {
       up { to { value = "rooms.on-rainbow" } needs { value = "flags.rainbow-flag" } }
       ne { to { value = "rooms.on-rainbow" } needs { value = "flags.rainbow-flag" } }
@@ -1246,6 +1337,7 @@ rooms {
     dark { value = false }
     bits { value = ["rlandbit", "onbit", "sacredbit"] }
     shared { value = ["objects.global-water", "objects.climbable-cliff", "objects.river"] }
+    painting { value = "canyon-bottom" }
     exits {
       up { to { value = "rooms.cliff-middle" } }
       north { to { value = "rooms.end-of-rainbow" } }
@@ -1258,6 +1350,7 @@ rooms {
     dark { value = false }
     bits { value = ["rlandbit", "onbit", "sacredbit"] }
     shared { value = ["objects.climbable-cliff", "objects.river"] }
+    painting { value = "cliff-middle" }
     exits {
       up { to { value = "rooms.canyon-view" } }
       down { to { value = "rooms.canyon-bottom" } }
@@ -1271,6 +1364,7 @@ rooms {
     bits { value = ["rlandbit", "onbit", "sacredbit"] }
     shared { value = ["objects.climbable-cliff", "objects.river", "objects.rainbow"] }
     action { value = "canyon-view-f" }
+    painting { value = "canyon-view" }
     exits {
       east { to { value = "rooms.cliff-middle" } }
       down { to { value = "rooms.cliff-middle" } }
@@ -1285,6 +1379,7 @@ rooms {
     title { value = "Mine Entrance" }
     dark { value = true }
     bits { value = ["rlandbit"] }
+    painting { value = "mine-entrance" }
     exits {
       south { to { value = "rooms.slide-room" } }
       in { to { value = "rooms.squeeky-room" } }
@@ -1297,6 +1392,7 @@ rooms {
     title { value = "Squeaky Room" }
     dark { value = true }
     bits { value = ["rlandbit"] }
+    painting { value = "squeeky-room" }
     exits {
       north { to { value = "rooms.bat-room" } }
       east { to { value = "rooms.mine-entrance" } }
@@ -1308,6 +1404,7 @@ rooms {
     action { value = "bats-room" }
     dark { value = true }
     bits { value = ["rlandbit", "sacredbit"] }
+    painting { value = "bat-room" }
     exits {
       south { to { value = "rooms.squeeky-room" } }
       east { to { value = "rooms.shaft-room" } }
@@ -1320,6 +1417,7 @@ rooms {
     dark { value = true }
     bits { value = ["rlandbit"] }
     pseudo { chain { value = "chain-pseudo" } }
+    painting { value = "shaft-room" }
     exits {
       down { blocked { value = "You wouldn't fit and would die if you could." } }
       west { to { value = "rooms.bat-room" } }
@@ -1334,6 +1432,7 @@ rooms {
     bits { value = ["rlandbit"] }
     shared { value = ["objects.stairs"] }
     pseudo { odor { value = "gas-pseudo" } gas { value = "gas-pseudo" } }
+    painting { value = "smelly-room" }
     exits {
       down { to { value = "rooms.gas-room" } }
       south { to { value = "rooms.shaft-room" } }
@@ -1348,6 +1447,7 @@ rooms {
     bits { value = ["rlandbit", "sacredbit"] }
     shared { value = ["objects.stairs"] }
     pseudo { gas { value = "gas-pseudo" } odor { value = "gas-pseudo" } }
+    painting { value = "gas-room" }
     exits {
       up { to { value = "rooms.smelly-room" } }
       east { to { value = "rooms.mine-1" } }
@@ -1360,6 +1460,7 @@ rooms {
     dark { value = true }
     bits { value = ["rlandbit"] }
     shared { value = ["objects.ladder", "objects.stairs"] }
+    painting { value = "ladder-top" }
     exits {
       down { to { value = "rooms.ladder-bottom" } }
       up { to { value = "rooms.mine-4" } }
@@ -1372,6 +1473,7 @@ rooms {
     dark { value = true }
     bits { value = ["rlandbit"] }
     shared { value = ["objects.ladder"] }
+    painting { value = "ladder-bottom" }
     exits {
       south { to { value = "rooms.dead-end-5" } }
       west { to { value = "rooms.timber-room" } }
@@ -1384,6 +1486,7 @@ rooms {
     text { value = "You have come to a dead end in the mine." }
     dark { value = true }
     bits { value = ["rlandbit"] }
+    painting { value = "dead-end-5" }
     exits {
       north { to { value = "rooms.ladder-bottom" } }
     }
@@ -1395,6 +1498,7 @@ rooms {
     action { value = "no-objs" }
     dark { value = true }
     bits { value = ["rlandbit", "sacredbit"] }
+    painting { value = "timber-room" }
     exits {
       east { to { value = "rooms.ladder-bottom" } }
       west { to { value = "rooms.lower-shaft" } needs { value = "flags.empty-handed" } blocked { value = "You cannot fit through this passage with that load." } }
@@ -1408,6 +1512,7 @@ rooms {
     dark { value = true }
     bits { value = ["rlandbit", "sacredbit"] }
     pseudo { chain { value = "chain-pseudo" } }
+    painting { value = "lower-shaft" }
     exits {
       south { to { value = "rooms.machine-room" } }
       out { to { value = "rooms.timber-room" } needs { value = "flags.empty-handed" } blocked { value = "You cannot fit through this passage with that load." } }
@@ -1420,6 +1525,7 @@ rooms {
     action { value = "machine-room-fcn" }
     dark { value = true }
     bits { value = ["rlandbit"] }
+    painting { value = "machine-room" }
     exits {
       north { to { value = "rooms.lower-shaft" } }
     }
@@ -1430,6 +1536,7 @@ rooms {
     title { value = "Coal Mine" }
     dark { value = true }
     bits { value = ["rlandbit"] }
+    painting { value = "mine" }
     exits {
       north { to { value = "rooms.gas-room" } }
       east { to { value = "rooms.mine-1" } }
@@ -1442,6 +1549,7 @@ rooms {
     title { value = "Coal Mine" }
     dark { value = true }
     bits { value = ["rlandbit"] }
+    painting { value = "mine" }
     exits {
       north { to { value = "rooms.mine-2" } }
       south { to { value = "rooms.mine-1" } }
@@ -1454,6 +1562,7 @@ rooms {
     title { value = "Coal Mine" }
     dark { value = true }
     bits { value = ["rlandbit"] }
+    painting { value = "mine" }
     exits {
       south { to { value = "rooms.mine-3" } }
       sw { to { value = "rooms.mine-4" } }
@@ -1466,6 +1575,7 @@ rooms {
     title { value = "Coal Mine" }
     dark { value = true }
     bits { value = ["rlandbit"] }
+    painting { value = "mine" }
     exits {
       north { to { value = "rooms.mine-3" } }
       west { to { value = "rooms.mine-4" } }
@@ -1479,6 +1589,7 @@ rooms {
     dark { value = true }
     bits { value = ["rlandbit"] }
     shared { value = ["objects.slide"] }
+    painting { value = "slide-room" }
     exits {
       east { to { value = "rooms.cold-passage" } }
       north { to { value = "rooms.mine-entrance" } }

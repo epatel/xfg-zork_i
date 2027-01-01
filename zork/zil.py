@@ -1007,6 +1007,8 @@ class JavaScript:
         for w, at in c.word_at.items():
             yield f"  {self.quote(w)}: {at},"
         yield "};"
+        rooms = {o: n for o, n in c.object_ids.items() if c.objects.get(o, [""])[0] == "ROOM"}
+        yield "const ROOMS = { " + ", ".join(f"{self.quote(o.lower())}: {n}" for o, n in rooms.items()) + " };"
         yield "const TEXTS = [\"\","
         for s in c.strings:
             yield "  " + self.string(s)
@@ -1016,7 +1018,8 @@ class JavaScript:
 def places(c):
     g = c.global_ids
     return {"globals": c.at_globals, "defaults": c.at_defaults, "objects": c.at_objects, "names": c.at_names,
-            "pseudo": c.object_ids["PSEUDO-OBJECT"], "here": g["HERE"], "score": g["SCORE"], "moves": g["MOVES"]}
+            "pseudo": c.object_ids["PSEUDO-OBJECT"], "here": g["HERE"], "score": g["SCORE"], "moves": g["MOVES"],
+            "lit": g["LIT"]}
 
 
 Compiler.places = places
