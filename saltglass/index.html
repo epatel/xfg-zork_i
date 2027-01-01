@@ -89,12 +89,16 @@ const WORLD = {
       ],
       extras: [
         { needs: ["flags.sand_dug"], unless: [], text: "There is a neat hole in the sand bank." },
+      ],
+      paintings: [
       ] },
     { id: "rooms.pools", x: 0, y: 2, behind: false, dark: false, title: "Rock Pools", text: "The tide has left a dozen small, complete worlds here. In the deepest sits an anemone as wide as a dinner plate, the red of sealing wax. The landing is back to the east.",
       exits: [
         { dir: "east", to: "rooms.shingle", needs: [], blocked: "You can't go that way yet." },
       ],
       extras: [
+      ],
+      paintings: [
       ] },
     { id: "rooms.yard", x: 2, y: 2, behind: false, dark: false, title: "Keeper's Yard", text: "The tower goes up and up, white on the weather side and green on the other. Its oak door is to the east. A tarred shed leans to the north, out of the wind, and the path drops west to the landing.",
       exits: [
@@ -104,12 +108,16 @@ const WORLD = {
       ],
       extras: [
         { needs: ["flags.door_open"], unless: [], text: "The door stands open." },
+      ],
+      paintings: [
       ] },
     { id: "rooms.shed", x: 2, y: 2, behind: true, dark: false, title: "Tarred Shed", text: "Coils of rope, a workbench, and the outline of every tool painted on the wall behind it. Most of the outlines are empty. The yard is south.",
       exits: [
         { dir: "south", to: "rooms.yard", needs: [], blocked: "You can't go that way yet." },
       ],
       extras: [
+      ],
+      paintings: [
       ] },
     { id: "rooms.hall", x: 3, y: 2, behind: false, dark: false, title: "Foot of the Tower", text: "A round room with a round echo. Iron steps wind up the wall. An archway leads east to the keeper's kitchen, the yard is west, and in the middle of the floor is an iron hatch.",
       exits: [
@@ -120,12 +128,17 @@ const WORLD = {
       ],
       extras: [
         { needs: ["flags.hatch_open"], unless: [], text: "The hatch is open, and cold air leans out of it." },
+      ],
+      paintings: [
+        { needs: ["flags.hatch_open"], name: "hall-open" },
       ] },
     { id: "rooms.kitchen", x: 4, y: 2, behind: false, dark: false, title: "Kitchen", text: "One chair, one cup, one plate, all washed. Whoever lived here did not leave in a hurry. The tower is back to the west.",
       exits: [
         { dir: "west", to: "rooms.hall", needs: [], blocked: "You can't go that way yet." },
       ],
       extras: [
+      ],
+      paintings: [
       ] },
     { id: "rooms.landing", x: 3, y: 1, behind: false, dark: false, title: "Clockwork Landing", text: "Halfway up, the stair makes room for a machine: a drum, a chain and a train of brass gears taller than you are. It turns the light, when there is a light. The steps go on up, and back down.",
       exits: [
@@ -134,6 +147,8 @@ const WORLD = {
       ],
       extras: [
         { needs: ["flags.clock_wound"], unless: [], text: "The gears tick round, unhurried." },
+      ],
+      paintings: [
       ] },
     { id: "rooms.lamproom", x: 3, y: 0, behind: false, dark: false, title: "Lamp Room", text: "Glass all around, and sea all around the glass. The great lamp stands in the middle on its turntable. A low door opens east onto the gallery. The steps go down.",
       exits: [
@@ -143,12 +158,17 @@ const WORLD = {
       extras: [
         { needs: [], unless: ["flags.lens_set"], text: "Where its lens should be there is an empty brass ring." },
         { needs: ["flags.lens_set"], unless: [], text: "The new lens sits in its ring and bends the whole horizon upside down." },
+      ],
+      paintings: [
+        { needs: ["flags.lamp_lit"], name: "lamproom-lit" },
       ] },
     { id: "rooms.gallery", x: 4, y: 0, behind: false, dark: false, title: "Gallery", text: "A narrow iron walk, a rail, and a great deal of air. From here you can see what a ship would see of you, which is nothing. The lamp room is west.",
       exits: [
         { dir: "west", to: "rooms.lamproom", needs: [], blocked: "You can't go that way yet." },
       ],
       extras: [
+      ],
+      paintings: [
       ] },
     { id: "rooms.stair", x: 3, y: 3, behind: false, dark: true, title: "Under the Hatch", text: "Steps cut into the rock, worn hollow in the middle. Here and there one is missing altogether. They lead up to the hatch, and a passage runs east towards a smell of old grease.",
       exits: [
@@ -156,6 +176,8 @@ const WORLD = {
         { dir: "east", to: "rooms.pumps", needs: [], blocked: "You can't go that way yet." },
       ],
       extras: [
+      ],
+      paintings: [
       ] },
     { id: "rooms.pumps", x: 4, y: 3, behind: false, dark: true, title: "Pump Room", text: "A beam pump fills the cave like a sleeping animal. The passage goes back west, and a ramp goes down.",
       exits: [
@@ -167,6 +189,8 @@ const WORLD = {
         { needs: ["flags.wheel_on"], unless: [], text: "The red wheel is on the pump's valve spindle." },
         { needs: [], unless: ["flags.drained"], text: "The ramp is flooded almost to the top." },
         { needs: ["flags.drained"], unless: [], text: "The pump nods slowly, and the ramp is wet but clear." },
+      ],
+      paintings: [
       ] },
     { id: "rooms.works", x: 4, y: 4, behind: false, dark: true, title: "Glassworks", text: "So this is where the lenses came from. A brick furnace squats against the rock with a crucible in its crown, and an iron lever beside it tips the crucible into a round mould. The ramp leads up, a tiled door is east, and a low tunnel goes west.",
       exits: [
@@ -176,12 +200,16 @@ const WORLD = {
       ],
       extras: [
         { needs: ["flags.furnace_lit"], unless: [], text: "The furnace roars, and the walls sweat." },
+      ],
+      paintings: [
       ] },
     { id: "rooms.office", x: 5, y: 4, behind: false, dark: true, title: "Foreman's Office", text: "White tiles, a sloping desk and a row of pegs with nobody's coats. The water stood to the ceiling here, and it has left a skin of salt on everything. The glassworks is west.",
       exits: [
         { dir: "west", to: "rooms.works", needs: [], blocked: "You can't go that way yet." },
       ],
       extras: [
+      ],
+      paintings: [
       ] },
     { id: "rooms.gullet", x: 3, y: 4, behind: false, dark: true, title: "The Gullet", text: "The tunnel narrows until you have to walk with your shoulders turned. East is the glassworks. To the west something sparkles.",
       exits: [
@@ -189,6 +217,8 @@ const WORLD = {
         { dir: "west", to: "rooms.vault", needs: ["flags.crab_fed"], blocked: "The crab raises one claw, slowly, the way a policeman would." },
       ],
       extras: [
+      ],
+      paintings: [
       ] },
     { id: "rooms.vault", x: 2, y: 4, behind: false, dark: true, title: "Salt Vault", text: "Your light goes into the walls and comes back from everywhere. The whole chamber is salt, clear as water, grown in cubes from the size of dice to the size of wardrobes. Openings lead east and west.",
       exits: [
@@ -196,6 +226,8 @@ const WORLD = {
         { dir: "west", to: "rooms.cave", needs: [], blocked: "You can't go that way yet." },
       ],
       extras: [
+      ],
+      paintings: [
       ] },
     { id: "rooms.cave", x: 1, y: 4, behind: false, dark: true, title: "Sea Cave", text: "The sea breathes in and out through a slot in the rock. A chimney of wedged boulders climbs up towards the landing. You could get up that way, but the last drop means nobody could come down it. The vault is east.",
       exits: [
@@ -203,6 +235,8 @@ const WORLD = {
         { dir: "up", to: "rooms.shingle", needs: [], blocked: "You can't go that way yet." },
       ],
       extras: [
+      ],
+      paintings: [
       ] },
   ],
   items: [
@@ -491,7 +525,7 @@ const WORLD = {
       brings: [], gives: [], removes: [], points: 0, ends: "" },
     { id: "rules.light_lamp", verbs: ["verbs.light"], thing: "items.lamp",
       tool: "items.matches",
-      needs: ["flags.lamp_full", "flags.lens_set", "flags.clock_wound"], unless: [], say: "The burner takes with a soft thump. The flame stands up, the lens gathers it, and a white beam walks out over the sea, further than you can follow, and comes round again. And again. Far out in the dusk a ship's horn answers, and after it, smaller, the boat that is bringing the old keeper home.", sets: [], clears: [],
+      needs: ["flags.lamp_full", "flags.lens_set", "flags.clock_wound"], unless: [], say: "The burner takes with a soft thump. The flame stands up, the lens gathers it, and a white beam walks out over the sea, further than you can follow, and comes round again. And again. Far out in the dusk a ship's horn answers, and after it, smaller, the boat that is bringing the old keeper home.", sets: ["flags.lamp_lit"], clears: [],
       brings: [], gives: [], removes: [], points: 15, ends: "won" },
     { id: "rules.lamp_dry", verbs: ["verbs.light"], thing: "items.lamp",
       tool: "items.matches",
@@ -901,7 +935,8 @@ function draw() {
 
 // The painting of the room. In the dark, or when its file is missing, there is none.
 function look(here) {
-  const view = $id("view"), file = here ? "rooms/" + here.id.split(".").pop() + ".jpg" : "";
+  const other = here && here.paintings.find(p => holds(state, p.needs, []));
+  const view = $id("view"), file = here ? "rooms/" + (other ? other.name : here.id.split(".").pop()) + ".jpg" : "";
   if (view.dataset.file === file) return;
   view.dataset.file = file;
   view.hidden = true;
