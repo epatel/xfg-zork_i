@@ -5,6 +5,7 @@ Two text adventures made with xfg. README.md has the commands.
 - Saltglass: `xfg/` is the source, for a web page and a terminal game in Blood. The two must answer alike; run `sh test.sh`.
 - Zork I: `zork/`, only a static web page with localStorage, no Blood. It is made from the clone in `zork1/`, which is not in Git.
   After a change to `zork/*.py` or its templates, run `sh zork/generate.sh` and `node zork/test/walk.js zork/out/game.js zork/test/win.txt -r 300`. It must end with score 350.
+  Then run `node zork/test/compare.js zork/out/game.js zork1/COMPILED/zork1.z3 zork/test/win.txt -r 300`. It must find no difference.
 - Site: `site/`, on GitHub Pages. `sh site/publish.sh --push` makes changes public, so ask first.
 - Never edit what is generated: `out/`, `zork/out/`, `site/out/`, `zork/xfg/model.xfg`, and `data` and `routines` in `zork/xfg/include/js/`.
 - Keep `zork/LICENSE` with everything made from the Zork source.

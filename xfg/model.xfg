@@ -41,6 +41,10 @@ kinds {
     unless { value = [] form-kind = "kinds.flag" }
     text { form-required = "yes" }
   }
+  painting {
+    needs { value = [] form-kind = "kinds.flag" }
+    name { form-required = "yes" }
+  }
   room {
     title { form-required = "yes" form-unique-in = "rooms" }
     text { form-required = "yes" }
@@ -48,6 +52,8 @@ kinds {
     # The names of the exits are the names in `directions`. The templates stop at any other.
     exits { form-each = "kinds.exit" }
     extras { form-each = "kinds.variant" }
+    # Other paintings on the web page, art/rooms/NAME.jpg. The first that applies replaces the one with the name of the room.
+    paintings { form-each = "kinds.painting" }
     # Where it is in the cutaway picture on the web page: x to the east, y downwards.
     x { form-type = "int" form-min = 0 form-max = 5 form-required = "yes" }
     y { form-type = "int" form-min = 0 form-max = 4 form-required = "yes" }
@@ -108,6 +114,7 @@ flags {
   lens_cast { isa = "kinds.flag" }
   lens_set { isa = "kinds.flag" }
   lamp_full { isa = "kinds.flag" }
+  lamp_lit { isa = "kinds.flag" }
   clock_wound { isa = "kinds.flag" }
 }
 
@@ -196,6 +203,7 @@ rooms {
       down { to { value = "rooms.stair" } needs { value = ["flags.hatch_open"] } blocked { value = "The iron hatch is shut." } }
     }
     extras { open { needs { value = ["flags.hatch_open"] } text { value = "The hatch is open, and cold air leans out of it." } } }
+    paintings { open { needs { value = ["flags.hatch_open"] } name { value = "hall-open" } } }
   }
   kitchen {
     isa = "kinds.room" x { value = 4 } y { value = 2 }
@@ -219,6 +227,7 @@ rooms {
       empty { unless { value = ["flags.lens_set"] } text { value = "Where its lens should be there is an empty brass ring." } }
       set { needs { value = ["flags.lens_set"] } text { value = "The new lens sits in its ring and bends the whole horizon upside down." } }
     }
+    paintings { lit { needs { value = ["flags.lamp_lit"] } name { value = "lamproom-lit" } } }
   }
   gallery {
     isa = "kinds.room" x { value = 4 } y { value = 0 }
@@ -588,7 +597,7 @@ rules {
   light_lamp {
     isa = "kinds.rule" does { value = ["verbs.light"] } thing { value = "items.lamp" } using { value = "items.matches" } needs { value = ["flags.lamp_full", "flags.lens_set", "flags.clock_wound"] }
     say { value = "The burner takes with a soft thump. The flame stands up, the lens gathers it, and a white beam walks out over the sea, further than you can follow, and comes round again. And again. Far out in the dusk a ship's horn answers, and after it, smaller, the boat that is bringing the old keeper home." }
-    points { value = 15 } ends { value = "won" }
+    sets { value = ["flags.lamp_lit"] } points { value = 15 } ends { value = "won" }
   }
   lamp_dry {
     isa = "kinds.rule" does { value = ["verbs.light"] } thing { value = "items.lamp" } using { value = "items.matches" } unless { value = ["flags.lamp_full"] }

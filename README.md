@@ -49,12 +49,13 @@ open zork/out/index.html
 
 `convert.py` makes an xfg model of the rooms, exits and objects. `zil.py` compiles all the routines to JavaScript.
 Templates put the two together, so a text that you change in the model also changes in the game. `zork/out/map.html` shows
-the rooms. `zork/test/win.txt` is a route to all 350 points and the end.
+the rooms. `zork/test/win.txt` is a route to all 350 points and the end. `compare.js` types the same commands here and in the original story file, with the same luck. All answers are the same, except for the number of the release, a few words that the original prints from stray memory, and READ BOAT in the boat, which stops the original for good.
 
 ```sh
 node zork/test/play.js zork/out/game.js < zork/test/below.txt    # plays the lines of a file
 node zork/test/walk.js zork/out/game.js zork/test/win.txt         # plays the whole game, and checks the answers
 node zork/test/walk.js zork/out/game.js zork/test/win.txt -r 300  # also random commands from each position on the way
+node zork/test/compare.js zork/out/game.js zork1/COMPILED/zork1.z3 zork/test/win.txt -r 300   # the same commands in the original
 node zork/test/fuzz.js zork/out/game.js                          # random commands, to find crashes
 ```
 

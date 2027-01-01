@@ -17,6 +17,11 @@ const WORLD = {
 %block:this.extras%
 %include:web/variant%
 %endblock%
+      ],
+      paintings: [
+%block:this.paintings%
+        { needs: $(json:needs), name: $(json:name) },
+%endblock%
       ] },
 %endblock%
   ],

@@ -426,12 +426,10 @@ function* r_int(z, argc, l_rtn, l_demon, l_e, l_c, l_int) {
       }
       l_int = add(glob(z, 19), glob(z, 21));
       put(z, l_int, 2, l_rtn);
-      t1 = l_int;
-      break;
+      return l_int;
     } else {
       if (get(z, l_c, 2) == l_rtn) {
-        t1 = l_c;
-        break;
+        return l_c;
       }
     }
     l_c = add(l_c, 6);
@@ -457,8 +455,7 @@ function* r_clocker(z, argc) {
     if (l_c == l_e) {
       t4 = add(glob(z, 90), 1);
       set_glob(z, 90, t4);
-      t3 = l_flg;
-      break;
+      return l_flg;
     } else {
       if (!(get(z, l_c, 0) == 0)) {
         l_tick = get(z, l_c, 1);
@@ -772,7 +769,7 @@ function* r_perform(z, argc, l_a, l_o, l_i) {
       t8 = yield* apply(z, getp(z, loc(z, glob(z, 37)), 13), 1, 1, 0, 0);
       l_v = t8;
       if (!(l_v != 0)) {
-        t9 = yield* apply(z, get(z, 15683, l_a), 0, 0, 0, 0);
+        t9 = yield* apply(z, get(z, 15575, l_a), 0, 0, 0, 0);
         l_v = t9;
         if (!(l_v != 0)) {
           if (l_i != 0) {
@@ -814,7 +811,7 @@ function* r_perform(z, argc, l_a, l_o, l_i) {
                 t18 = 0;
               }
               if (!(t18 != 0)) {
-                t19 = yield* apply(z, get(z, 15387, l_a), 0, 0, 0, 0);
+                t19 = yield* apply(z, get(z, 15279, l_a), 0, 0, 0, 0);
                 l_v = t19;
               }
             }
@@ -908,7 +905,7 @@ function* r_parser(z, argc) {
     return 0;
   }
   l_wrd = get(z, glob(z, 38), l_ptr);
-  if (l_wrd == 6124) {
+  if (l_wrd == 6019) {
     t12 = get(z, glob(z, 38), add(l_ptr, 2));
     if ((t12 == 3240 || t12 == 3233)) {
       l_ptr = add(l_ptr, 2);
@@ -951,13 +948,13 @@ function* r_parser(z, argc) {
       }
     }
   } else {
-    if (!((l_wrd == 3289 || l_wrd == 4927))) {
+    if (!((l_wrd == 3289 || l_wrd == 4822))) {
       set_glob(z, 62, 0);
     }
     put(z, glob(z, 44), 3, 0);
   }
   t22 = get(z, glob(z, 38), l_ptr);
-  if ((t22 == 3289 || t22 == 4927)) {
+  if ((t22 == 3289 || t22 == 4822)) {
     if (getb(z, glob(z, 43), 1) == 0) {
       print(z, 661);
       crlf(z);
@@ -978,7 +975,7 @@ function* r_parser(z, argc) {
         } else {
           if (glob(z, 34) > 1) {
             t26 = get(z, glob(z, 38), add(l_ptr, 2));
-            if (((t26 == 3240 || t26 == 3233 || t26 == 7461)) || (get(z, glob(z, 38), add(l_ptr, 2)) == 3338)) {
+            if (((t26 == 3240 || t26 == 3233 || t26 == 7349)) || (get(z, glob(z, 38), add(l_ptr, 2)) == 3338)) {
               l_ptr = add(l_ptr, mul(2, 2));
               putb(z, glob(z, 38), 1, sub(getb(z, glob(z, 38), 1), 2));
             } else {
@@ -1049,12 +1046,12 @@ function* r_parser(z, argc) {
           } else {
             l_nw = get(z, glob(z, 38), add(l_ptr, 2));
           }
-          if ((l_wrd == 7524) && (l_verb == 137)) {
+          if ((l_wrd == 7412) && (l_verb == 137)) {
             l_wrd = 3191;
           } else {
-            if ((l_wrd == 7461) && ((glob(z, 34) > 0) && ((!(l_verb != 0)) && (!(glob(z, 57) != 0))))) {
+            if ((l_wrd == 7349) && ((glob(z, 34) > 0) && ((!(l_verb != 0)) && (!(glob(z, 57) != 0))))) {
               if ((l_lw == 0 || l_lw == 3240)) {
-                l_wrd = 7447;
+                l_wrd = 7335;
               } else {
                 put(z, glob(z, 52), 0, 137);
                 put(z, glob(z, 52), 1, 0);
@@ -1062,7 +1059,7 @@ function* r_parser(z, argc) {
               }
             }
           }
-          if ((l_wrd == 7461 || l_wrd == 3240 || l_wrd == 3191)) {
+          if ((l_wrd == 7349 || l_wrd == 3240 || l_wrd == 3191)) {
             if (l_wrd == 3191) {
               if (glob(z, 57) != 0) {
                 set_glob(z, 57, 0);
@@ -1083,10 +1080,10 @@ function* r_parser(z, argc) {
           } else {
             t40 = yield* r_wt_q(z, 3, l_wrd, 16, 3);
             l_val = t40;
-            if ((l_val != 0) && (((l_verb == 0 || l_verb == 128)) && ((l_len == 1) || (((l_len == 2) && (l_verb == 128)) || ((((l_nw == 7461 || l_nw == 3240 || l_nw == 3191)) && (!(l_len < 2))) || (((glob(z, 57) != 0) && ((l_len == 2) && (l_nw == 3191))) || ((l_len > 2) && ((l_nw == 3233 || l_nw == 3338))))))))) {
+            if ((l_val != 0) && (((l_verb == 0 || l_verb == 128)) && ((l_len == 1) || (((l_len == 2) && (l_verb == 128)) || ((((l_nw == 7349 || l_nw == 3240 || l_nw == 3191)) && (!(l_len < 2))) || (((glob(z, 57) != 0) && ((l_len == 2) && (l_nw == 3191))) || ((l_len > 2) && ((l_nw == 3233 || l_nw == 3338))))))))) {
               l_dir = l_val;
               if ((l_nw == 3233 || l_nw == 3338)) {
-                put(z, glob(z, 38), add(l_ptr, 2), 7461);
+                put(z, glob(z, 38), add(l_ptr, 2), 7349);
               }
               if (!(l_len > 2)) {
                 set_glob(z, 57, 0);
@@ -1112,7 +1109,7 @@ function* r_parser(z, argc) {
                 if (l_val != 0) {
                   t49 = 1;
                 } else {
-                  if ((l_wrd == 3310 || l_wrd == 6110)) {
+                  if ((l_wrd == 3310 || l_wrd == 6005)) {
                     t48 = 1;
                   } else {
                     t45 = yield* r_wt_q(z, 2, l_wrd, 32, 0);
@@ -1127,10 +1124,10 @@ function* r_parser(z, argc) {
                   t49 = bit(t48 != 0);
                 }
                 if (t49 != 0) {
-                  if ((glob(z, 34) > 1) && ((l_nw == 6068) && ((l_val == 0) && (!((l_wrd == 3310 || l_wrd == 6110 || l_wrd == 3247)))))) {
+                  if ((glob(z, 34) > 1) && ((l_nw == 5963) && ((l_val == 0) && (!((l_wrd == 3310 || l_wrd == 6005 || l_wrd == 3247)))))) {
                     l_of_flag = 1;
                   } else {
-                    if ((!(l_val == 0)) && ((glob(z, 34) == 0) || ((l_nw == 7461 || l_nw == 3240)))) {
+                    if ((!(l_val == 0)) && ((glob(z, 34) == 0) || ((l_nw == 7349 || l_nw == 3240)))) {
                       set_glob(z, 58, 1);
                       if (glob(z, 56) < 2) {
                         put(z, glob(z, 52), 2, l_val);
@@ -1163,8 +1160,8 @@ function* r_parser(z, argc) {
                     }
                   }
                 } else {
-                  if (l_wrd == 6068) {
-                    if ((!(l_of_flag != 0)) || ((l_nw == 3240 || l_nw == 7461))) {
+                  if (l_wrd == 5963) {
+                    if ((!(l_of_flag != 0)) || ((l_nw == 3240 || l_nw == 7349))) {
                       t54 = yield* r_cant_use(z, 1, l_ptr);
                       return 0;
                     } else {
@@ -1350,7 +1347,7 @@ function* r_clause(z, argc, l_ptr, l_val, l_wrd) {
   l_num = add(6, l_off);
   put(z, t4, l_num, add(glob(z, 38), mul(l_ptr, 2)));
   t5 = get(z, glob(z, 38), l_ptr);
-  if ((t5 == 7447 || t5 == 3247 || t5 == 3324)) {
+  if ((t5 == 7335 || t5 == 3247 || t5 == 3324)) {
     put(z, glob(z, 52), l_num, add(get(z, glob(z, 52), l_num), 4));
   }
   for (;;) {
@@ -1358,8 +1355,7 @@ function* r_clause(z, argc, l_ptr, l_val, l_wrd) {
     set_glob(z, 34, t7);
     if (t7 < 0) {
       put(z, glob(z, 52), add(l_num, 1), add(glob(z, 38), mul(l_ptr, 2)));
-      t6 = -1;
-      break;
+      return -1;
     }
     l_wrd = get(z, glob(z, 38), l_ptr);
     if (l_wrd != 0) {
@@ -1378,14 +1374,14 @@ function* r_clause(z, argc, l_ptr, l_val, l_wrd) {
       if ((l_wrd == 3338 || l_wrd == 3233)) {
         l_andflg = 1;
       } else {
-        if ((l_wrd == 3310 || l_wrd == 6110)) {
-          if (l_nw == 6068) {
+        if ((l_wrd == 3310 || l_wrd == 6005)) {
+          if (l_nw == 5963) {
             t10 = sub(glob(z, 34), 1);
             set_glob(z, 34, t10);
             l_ptr = add(l_ptr, 2);
           }
         } else {
-          if ((l_wrd == 7461 || l_wrd == 3240)) {
+          if ((l_wrd == 7349 || l_wrd == 3240)) {
             t12 = 1;
           } else {
             t11 = yield* r_wt_q(z, 2, l_wrd, 8, 0);
@@ -1395,12 +1391,11 @@ function* r_clause(z, argc, l_ptr, l_val, l_wrd) {
             t13 = add(glob(z, 34), 1);
             set_glob(z, 34, t13);
             put(z, glob(z, 52), add(l_num, 1), add(glob(z, 38), mul(l_ptr, 2)));
-            t6 = sub(l_ptr, 2);
-            break;
+            return sub(l_ptr, 2);
           } else {
             t14 = yield* r_wt_q(z, 2, l_wrd, 128, 0);
             if (t14 != 0) {
-              if (!((glob(z, 34) > 0) && ((l_nw == 6068) && (!((l_wrd == 3310 || l_wrd == 6110)))))) {
+              if (!((glob(z, 34) > 0) && ((l_nw == 5963) && (!((l_wrd == 3310 || l_wrd == 6005)))))) {
                 t16 = yield* r_wt_q(z, 3, l_wrd, 32, 2);
                 t15 = t16;
                 if (t15 != 0) {
@@ -1413,8 +1408,7 @@ function* r_clause(z, argc, l_ptr, l_val, l_wrd) {
                 if (!(t15 != 0)) {
                   if ((!(l_andflg != 0)) && ((!((l_nw == 3849 || l_nw == 4556))) && (!((l_nw == 3338 || l_nw == 3233))))) {
                     put(z, glob(z, 52), add(l_num, 1), add(glob(z, 38), mul(add(l_ptr, 2), 2)));
-                    t6 = l_ptr;
-                    break;
+                    return l_ptr;
                   } else {
                     l_andflg = 0;
                   }
@@ -1453,7 +1447,7 @@ function* r_clause(z, argc, l_ptr, l_val, l_wrd) {
                 }
                 if (t26 != 0) {
                   l_ptr = sub(l_ptr, 4);
-                  put(z, glob(z, 38), add(l_ptr, 2), 7461);
+                  put(z, glob(z, 38), add(l_ptr, 2), 7349);
                   t27 = add(glob(z, 34), 2);
                   set_glob(z, 34, t27);
                 } else {
@@ -1508,7 +1502,7 @@ function* r_number_q(z, argc, l_ptr) {
       l_bptr = add(l_bptr, 1);
     }
   }
-  put(z, glob(z, 38), l_ptr, 5389);
+  put(z, glob(z, 38), l_ptr, 5284);
   if (l_sum > 1000) {
     return 0;
   } else {
@@ -1524,7 +1518,7 @@ function* r_number_q(z, argc, l_ptr) {
     }
   }
   set_glob(z, 62, l_sum);
-  return 5389;
+  return 5284;
 }
 function* r_orphan_merge(z, argc) {
   let l_cnt = 0, l_temp = 0, l_verb = 0, l_beg = 0, l_end = 0, l_adj = 0, l_wrd = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0;
@@ -1616,10 +1610,10 @@ function* r_orphan_merge(z, argc) {
                     return 0;
                   }
                 } else {
-                  if ((!(l_adj != 0)) && ((has_bits(z, getb(z, l_wrd, 4), 32)) || ((l_wrd == 3310 || l_wrd == 6110)))) {
+                  if ((!(l_adj != 0)) && ((has_bits(z, getb(z, l_wrd, 4), 32)) || ((l_wrd == 3310 || l_wrd == 6005)))) {
                     l_adj = l_wrd;
                   } else {
-                    if (l_wrd == 6110) {
+                    if (l_wrd == 6005) {
                       t7 = yield* r_aclause_win(z, 1, l_adj);
                       t5 = 1;
                       break;
@@ -1765,7 +1759,7 @@ function* r_syntax_check(z, argc) {
     t1 = 1;
     return 0;
   }
-  l_syn = get(z, 12846, sub(255, l_verb));
+  l_syn = get(z, 12738, sub(255, l_verb));
   l_len = getb(z, l_syn, 0);
   l_syn = add(l_syn, 1);
   for (;;) {
@@ -1978,11 +1972,11 @@ function* r_buffer_print(z, argc, l_beg, l_end, l_cp) {
       if ((l_wrd == 3240 || l_wrd == 3233)) {
         l_nosp = 1;
       } else {
-        if (l_wrd == 5879) {
+        if (l_wrd == 5774) {
           printd(z, 246);
           l_pn = 1;
         } else {
-          if (l_wrd == 5389) {
+          if (l_wrd == 5284) {
             printn(z, glob(z, 62));
             l_pn = 1;
           } else {
@@ -1993,7 +1987,7 @@ function* r_buffer_print(z, argc, l_beg, l_end, l_cp) {
             if ((glob(z, 47) != 0) || (glob(z, 48) != 0)) {
               printb(z, l_wrd);
             } else {
-              if (l_wrd == 5424) {
+              if (l_wrd == 5319) {
                 t5 = yield* r_accessible_q(z, 1, glob(z, 46));
                 t6 = bit(t5 != 0);
               } else {
@@ -2061,15 +2055,14 @@ function* r_clause_add(z, argc, l_wrd) {
 function* r_prep_find(z, argc, l_prep) {
   let l_cnt = 0, l_size = 0, t1 = 0;
   l_cnt = 0;
-  l_size = mul(get(z, 15979, 0), 2);
+  l_size = mul(get(z, 15871, 0), 2);
   for (;;) {
     l_cnt = add(l_cnt, 1);
     if (l_cnt > l_size) {
       return 0;
     } else {
-      if (get(z, 15979, l_cnt) == l_prep) {
-        t1 = get(z, 15979, sub(l_cnt, 1));
-        break;
+      if (get(z, 15871, l_cnt) == l_prep) {
+        return get(z, 15871, sub(l_cnt, 1));
       }
     }
   }
@@ -2101,7 +2094,7 @@ function* r_gwim(z, argc, l_gbit, l_lbit, l_prep) {
         t3 = yield* r_prep_find(z, 1, l_prep);
         l_prep = t3;
         printb(z, l_prep);
-        if (l_prep == 6152) {
+        if (l_prep == 6047) {
           print(z, 683);
           t4 = 1;
         }
@@ -2221,8 +2214,7 @@ function* r_snarfem(z, argc, l_ptr, l_eptr, l_tbl) {
       if (l_was_all != 0) {
         set_glob(z, 76, 1);
       }
-      t1 = l_wv;
-      break;
+      return l_wv;
     } else {
       if (l_eptr == add(l_ptr, 4)) {
         l_nw = 0;
@@ -2231,7 +2223,7 @@ function* r_snarfem(z, argc, l_ptr, l_eptr, l_tbl) {
       }
       if (l_wrd == 3310) {
         set_glob(z, 76, 1);
-        if (l_nw == 6068) {
+        if (l_nw == 5963) {
           l_ptr = add(l_ptr, 4);
         }
       } else {
@@ -2250,10 +2242,10 @@ function* r_snarfem(z, argc, l_ptr, l_eptr, l_tbl) {
           l_but = glob(z, 72);
           put(z, l_but, glob(z, 75), 0);
         } else {
-          if ((l_wrd == 3247 || l_wrd == 6110)) {
+          if ((l_wrd == 3247 || l_wrd == 6005)) {
             if (!(glob(z, 67) != 0)) {
               set_glob(z, 76, 2);
-              if (l_nw == 6068) {
+              if (l_nw == 5963) {
                 l_ptr = add(l_ptr, 4);
               }
             } else {
@@ -2295,7 +2287,7 @@ function* r_snarfem(z, argc, l_ptr, l_eptr, l_tbl) {
               t15 = yield* r_wt_q(z, 2, l_wrd, 4, 0);
               if (!(t15 != 0)) {
                 if (!(bit((l_wrd == 3338 || l_wrd == 3233)) != 0)) {
-                  if (l_wrd == 6068) {
+                  if (l_wrd == 5963) {
                     if (glob(z, 76) == 0) {
                       set_glob(z, 76, 4);
                     }
@@ -2481,7 +2473,7 @@ function* r_which_print(z, argc, l_tlen, l_len, l_tbl) {
       if (glob(z, 67) != 0) {
         t2 = glob(z, 69);
       } else {
-        t2 = 6110;
+        t2 = 6005;
       }
     }
     printb(z, t2);
@@ -2548,7 +2540,7 @@ function* r_global_check(z, argc, l_tbl) {
     for (;;) {
       if (glob(z, 66) == get(z, l_rmg, mul(l_cnt, 2))) {
         putp(z, 237, 13, get(z, l_rmg, add(mul(l_cnt, 2), 1)));
-        l_foo = sub(getpt(z, 237, 13), 5);
+        l_foo = sub(getpt(z, 237, 13), 6);
         put(z, l_foo, 0, get(z, glob(z, 66), 0));
         put(z, l_foo, 1, get(z, glob(z, 66), 1));
         t5 = yield* r_obj_found(z, 2, 237, l_tbl);
@@ -2798,8 +2790,7 @@ function* r_zmemq(z, argc, l_itm, l_tbl, l_size) {
   }
   for (;;) {
     if (l_itm == get(z, l_tbl, l_cnt)) {
-      t1 = add(l_tbl, mul(l_cnt, 2));
-      break;
+      return add(l_tbl, mul(l_cnt, 2));
     } else {
       l_cnt = add(l_cnt, 1);
       if (l_cnt > l_size) {
@@ -2950,13 +2941,11 @@ function* r_meta_loc(z, argc, l_obj) {
       return 0;
     } else {
       if (is_in(z, l_obj, 234)) {
-        t1 = 234;
-        break;
+        return 234;
       }
     }
     if (is_in(z, l_obj, 1)) {
-      t1 = l_obj;
-      break;
+      return l_obj;
     } else {
       l_obj = loc(z, l_obj);
     }
@@ -3010,10 +2999,10 @@ function* r_finish(z, argc) {
     t3 = 1;
     read(z, glob(z, 42), glob(z, 38), yield "read");
     l_wrd = get(z, glob(z, 38), 1);
-    if (l_wrd == 6649) {
+    if (l_wrd == 6537) {
       throw new Stop("restart");
     } else {
-      if (l_wrd == 6656) {
+      if (l_wrd == 6544) {
         t4 = yield "restore";
         if (t4 != 0) {
           print(z, 706);
@@ -3025,7 +3014,7 @@ function* r_finish(z, argc) {
           t6 = 1;
         }
       } else {
-        if ((l_wrd == 6516 || l_wrd == 6502)) {
+        if ((l_wrd == 6404 || l_wrd == 6390)) {
           throw new Stop("quit");
         }
       }
@@ -3503,7 +3492,7 @@ function* r_v_climb_up(z, argc, l_dir, l_obj) {
   } else {
     if (l_obj != 0) {
       l_x = getpt(z, glob(z, 29), 14);
-      t11 = yield* r_zmemq(z, 3, 7881, l_x, ptsize(z, l_x));
+      t11 = yield* r_zmemq(z, 3, 7769, l_x, ptsize(z, l_x));
       t12 = bit(t11 != 0);
     } else {
       t12 = 0;
@@ -5125,7 +5114,7 @@ function* r_v_say(z, argc) {
     t4 = 1;
     set_glob(z, 45, 0);
   } else {
-    if (!(get(z, glob(z, 38), glob(z, 45)) == 5186)) {
+    if (!(get(z, glob(z, 38), glob(z, 45)) == 5081)) {
       set_glob(z, 45, 0);
       print(z, 923);
       crlf(z);
@@ -6347,7 +6336,7 @@ function* r_yes_q(z, argc) {
   print(z, 655);
   read(z, glob(z, 42), glob(z, 38), yield "read");
   t1 = get(z, glob(z, 38), 1);
-  if ((t1 == 8056 || t1 == 8028)) {
+  if ((t1 == 7944 || t1 == 7916)) {
     return 1;
   } else {
     return 0;
@@ -6667,8 +6656,7 @@ function* r_lkp(z, argc, l_itm, l_tbl) {
         if (l_cnt == l_len) {
           return 0;
         } else {
-          t1 = get(z, l_tbl, add(l_cnt, 1));
-          break;
+          return get(z, l_tbl, add(l_cnt, 1));
         }
       }
     }
@@ -6699,13 +6687,11 @@ function* r_find_in(z, argc, l_where, l_what) {
   }
   for (;;) {
     if ((is_set(z, l_w, l_what)) && (!(l_w == 247))) {
-      t1 = l_w;
-      break;
+      return l_w;
     } else {
       l_w = next(z, l_w);
       if (!(l_w != 0)) {
-        t1 = 0;
-        break;
+        return 0;
       }
     }
   }
@@ -6731,13 +6717,11 @@ function* r_other_side(z, argc, l_dobj) {
   for (;;) {
     l_p = nextp(z, glob(z, 36), l_p);
     if (l_p < 19) {
-      t1 = 0;
-      break;
+      return 0;
     } else {
       l_tx = getpt(z, glob(z, 36), l_p);
       if ((ptsize(z, l_tx) == 5) && (getb(z, l_tx, 1) == l_dobj)) {
-        t1 = l_p;
-        break;
+        return l_p;
       }
     }
   }
@@ -7756,8 +7740,7 @@ function* r_otval_frob(z, argc, l_o) {
   l_f = first(z, l_o);
   for (;;) {
     if (!(l_f != 0)) {
-      t1 = l_score;
-      break;
+      return l_score;
     }
     l_score = add(l_score, getp(z, l_f, 15));
     if (first(z, l_f) != 0) {
@@ -9709,36 +9692,33 @@ function* r_loud_room_fcn(z, argc, l_rarg) {
                 continue;
               }
               l_wrd = get(z, glob(z, 38), 1);
-              if ((l_wrd == 5018 || l_wrd == 7874 || l_wrd == 6726)) {
+              if ((l_wrd == 4913 || l_wrd == 7762 || l_wrd == 6614)) {
                 l_wrd = get(z, glob(z, 38), 3);
               } else {
-                if (l_wrd == 6789) {
+                if (l_wrd == 6677) {
                   l_wrd = get(z, glob(z, 38), 5);
                 }
               }
-              if (l_wrd == 6782) {
+              if (l_wrd == 6670) {
                 t12 = yield* r_v_save(z, 0);
               } else {
-                if (l_wrd == 6656) {
+                if (l_wrd == 6544) {
                   t13 = yield* r_v_restore(z, 0);
                 } else {
-                  if ((l_wrd == 6502 || l_wrd == 6516)) {
+                  if ((l_wrd == 6390 || l_wrd == 6404)) {
                     t14 = yield* r_v_quit(z, 0);
                   } else {
-                    if ((l_wrd == 7846 || l_wrd == 7916)) {
+                    if ((l_wrd == 7734 || l_wrd == 7804)) {
                       t15 = yield* r_goto(z, 1, 183, 0);
-                      t9 = t15;
-                      break;
+                      return t15;
                     } else {
                       if ((l_wrd == 4437 || l_wrd == 4444)) {
                         t16 = yield* r_goto(z, 1, 185, 0);
-                        t9 = t16;
-                        break;
+                        return t16;
                       } else {
-                        if ((l_wrd == 7699 || l_wrd == 7776)) {
+                        if ((l_wrd == 7587 || l_wrd == 7664)) {
                           t17 = yield* r_goto(z, 1, 184, 0);
-                          t9 = t17;
-                          break;
+                          return t17;
                         } else {
                           if (l_wrd == 3814) {
                             print(z, 1296);
@@ -10015,8 +9995,7 @@ function* r_deposit_booty(z, argc, l_rm) {
   l_x = first(z, 104);
   for (;;) {
     if (!(l_x != 0)) {
-      t1 = l_flg;
-      break;
+      return l_flg;
     }
     l_n = next(z, l_x);
     if (!(bit((l_x == 98 || l_x == 97)) != 0)) {
@@ -12504,8 +12483,7 @@ function* r_do_fight(z, argc, l_len) {
       l_cnt = add(l_cnt, 1);
       if (l_cnt == l_len) {
         l_res = 1;
-        t2 = 1;
-        break;
+        return 1;
       }
       l_oo = get(z, glob(z, 150), l_cnt);
       l_o = get(z, l_oo, 0);
@@ -12610,8 +12588,7 @@ function* r_find_weapon(z, argc, l_o) {
   }
   for (;;) {
     if (((l_w == 98 || l_w == 23 || l_w == 101)) || ((l_w == 59 || l_w == 88))) {
-      t1 = l_w;
-      break;
+      return l_w;
     } else {
       l_w = next(z, l_w);
       if (!(l_w != 0)) {
@@ -13250,8 +13227,7 @@ function* r_drop_junk(z, argc, l_rm) {
   l_x = first(z, 104);
   for (;;) {
     if (!(l_x != 0)) {
-      t1 = l_flg;
-      break;
+      return l_flg;
     }
     l_n = next(z, l_x);
     if (!(bit((l_x == 98 || l_x == 97)) != 0)) {
@@ -13350,8 +13326,7 @@ function* r_rob(z, argc, l_what, l_where, l_prob) {
   l_x = first(z, l_what);
   for (;;) {
     if (!(l_x != 0)) {
-      t1 = l_robbed_q;
-      break;
+      return l_robbed_q;
     }
     l_n = next(z, l_x);
     if (!(is_set(z, l_x, 7))) {

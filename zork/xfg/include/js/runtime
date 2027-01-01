@@ -41,6 +41,8 @@ function remove(z, o) {
 }
 function move_to(z, o, to) {
   if (!o) return;
+  // Nothing goes into itself. READ BOAT in the boat takes the boat that you are in, and then the original never answers.
+  for (let x = to; x; x = loc(z, x)) if (x === o) return;
   remove(z, o);
   z.m[rec(o) + 4] = to;
   z.m[rec(o) + 5] = first(z, to);
@@ -69,7 +71,10 @@ function nextp(z, o, p) {
 function print(z, id) { z.out += TEXTS[id] || ""; }
 function printn(z, n) { z.out += n; }
 function printc(z, c) { z.out += String.fromCharCode(c); }
-function printd(z, o) { print(z, getw(z, AT.names + 2 * o)); }
+function printd(z, o) {
+  const word = o === AT.pseudo ? getw(z, getw(z, rec(o) + 7) - 4) : 0;   // the parser has put it there
+  if (word) printb(z, word); else print(z, getw(z, AT.names + 2 * o));
+}
 function printb(z, at) { for (const w in WORDS) if (WORDS[w] === at) z.out += w; }
 function crlf(z) { z.out += "\n"; }
 function ignore() {}
@@ -81,6 +86,12 @@ function random(z, n) {
   return (z.seed >> 8) % n + 1;
 }
 
+// The part of a word that the dictionary keeps, as in zil.py.
+function cut(word) {
+  let n = 0;
+  for (let i = 0; i < word.length; i++) if ((n += /[a-z]/.test(word[i]) ? 1 : /[0-9.,!?_#'"\/\\:()-]/.test(word[i]) ? 2 : 4) > 6) return word.slice(0, i);
+  return word;
+}
 // Puts a line in the table `text`, and the address, length and place of each word in `lex`.
 function read(z, text, lex, line) {
   const room = z.m[text] - 1, s = line.toLowerCase().replace(/[^ -~]/g, " ").slice(0, room);
@@ -89,7 +100,7 @@ function read(z, text, lex, line) {
   let n = 0;
   for (const w of s.matchAll(/[.,"]|[^ .,"]+/g)) {
     if (n >= z.m[lex]) break;
-    const at = lex + 2 + 4 * n++, key = w[0].slice(0, 6);
+    const at = lex + 2 + 4 * n++, key = cut(w[0]);
     setw(z, at, Object.hasOwn(WORDS, key) ? WORDS[key] : 0);
     z.m[at + 2] = w[0].length;
     z.m[at + 3] = w.index + 1;

@@ -63,7 +63,8 @@ function draw() {
 
 // The painting of the room. In the dark, or when its file is missing, there is none.
 function look(here) {
-  const view = $id("view"), file = here ? "rooms/" + here.id.split(".").pop() + ".jpg" : "";
+  const other = here && here.paintings.find(p => holds(state, p.needs, []));
+  const view = $id("view"), file = here ? "rooms/" + (other ? other.name : here.id.split(".").pop()) + ".jpg" : "";
   if (view.dataset.file === file) return;
   view.dataset.file = file;
   view.hidden = true;

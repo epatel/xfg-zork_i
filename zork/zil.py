@@ -101,6 +101,16 @@ class Memory:
         return at
 
 
+def cut(text):
+    """The part of a word that the dictionary keeps. It has room for six codes: a letter is one, a digit or sign two or four."""
+    n = 0
+    for i, c in enumerate(text):
+        n += 1 if "a" <= c <= "z" else 2 if c in "0123456789.,!?_#'\"/\\-:()" else 4
+        if n > 6:
+            return text[:i]
+    return text
+
+
 class Compiler:
     def __init__(self, source):
         self.mem = Memory()
@@ -182,7 +192,7 @@ class Compiler:
     def word(self, atom):
         text = re.sub(r"!?\\(.)", r"\1", atom).lower()
         text = {"comma": ",", "period": ".", "quote": '"'}.get(text, text) if atom in ("COMMA", "PERIOD", "QUOTE") else text
-        return self.words.setdefault(text[:6], {})
+        return self.words.setdefault(cut(text), {})
 
     def number_in(self, table, name):
         return table.setdefault(name, 255 - len(table))
@@ -228,7 +238,7 @@ class Compiler:
             self.word(d)["dir"] = self.props[d]
         self.find_words()
         for first, *others in self.same:
-            parts = {k: v for k, v in self.word(first).items() if k not in ("noun", "adj")}
+            parts = {k: v for k, v in self.word(first).items()}
             for w in others:
                 for k, v in parts.items():
                     self.word(w).setdefault(k, v)
@@ -242,6 +252,7 @@ class Compiler:
         self.word_at = {}
         for w, parts in sorted(self.words.items()):
             self.word_at[w] = m.add(self.word_entry(w, parts))
+            m.word(self.word_at[w], self.word_at[w])  # in place of its letters: see PSEUDO-OBJECT in put_object
         for f in self.objects.values():
             for p in f[2:]:
                 if p[0] == "FLAGS":
@@ -262,7 +273,9 @@ class Compiler:
     def find_words(self):
         """Words that only routines name, as in ,W?ALL."""
         def walk(x):
-            if isinstance(x, list):
+            if isinstance(x, Form) and x[:1] == ["%"]:
+                walk(self.choose(x))
+            elif isinstance(x, list):
                 for y in x:
                     walk(y)
             elif is_atom(x) and x.startswith(",W?"):
@@ -369,6 +382,12 @@ class Compiler:
         data = bytearray()
         for n in sorted(props, reverse=True):
             data += bytes([n, len(props[n])]) + props[n]
+        if o == "PSEUDO-OBJECT":
+            # The parser gives this object the name of what was meant, such as NAILS. It writes the first two numbers of
+            # the word in front of the property ACTION, where the original has the name of the object. Here is room for them.
+            if list(props) != [self.prop("ACTION")]:
+                raise Problem("PSEUDO-OBJECT must have only an ACTION")
+            m.add(bytes(4))
         m.word(rec + 7, m.add(data + b"\0"))
         # The newest object of a place is the first in it, as in the original compiler, except for the order of rooms.
         parent = m.b[rec + 4]
@@ -393,7 +412,7 @@ class Compiler:
         text = re.sub(r"!?\\(.)", r"\1", atom).lower()
         if atom in ("COMMA", "PERIOD", "QUOTE"):
             text = {"COMMA": ",", "PERIOD": ".", "QUOTE": '"'}[atom]
-        return self.word_at[text[:6]]
+        return self.word_at[cut(text)]
 
     def read_syntax(self, f):
         cut = f.index("=")
@@ -406,14 +425,12 @@ class Compiler:
             if x == "OBJECT":
                 n += 1
                 entry[n], prep = prep, 0
-                entry[4 + n] = 240
             elif is_atom(x):
                 prep = self.preposition(x)
             elif x[0] == "FIND":
                 entry[2 + n] = self.bit(x[1])
             else:
-                v = sum(loc[w] for w in x)
-                entry[4 + n] = v if v & 240 else v | 240
+                entry[4 + n] = sum(loc[w] for w in x)
         if prep:  # a preposition at the end, as in TURN OFF
             entry[n + 1] = prep
         entry[0] = n
@@ -434,7 +451,7 @@ class Compiler:
         self.tables = {}
         verbs = m.add(bytes(2 * len(self.verbs)))
         for v, list_ in self.entries.items():
-            m.word(verbs + 2 * (255 - v), m.add(bytes([len(list_)]) + b"".join(list_)))
+            m.word(verbs + 2 * (255 - v), m.add(bytes([len(list_)]) + b"".join(reversed(list_))))
         self.tables["VERBS"] = verbs
         self.tables["ACTIONS"] = m.add(b"".join(self.routine_ids[a].to_bytes(2, "big") for a in self.actions))
         self.tables["PREACTIONS"] = m.add(b"".join((self.routine_ids[p] if p else 0).to_bytes(2, "big") for _, p in self.actions.values()))
@@ -686,6 +703,8 @@ class Routine:
         if new is not None:
             return self.value(new)
         if op in self.VALUE:
+            if op == "BACK" and a[1:] == ["5"]:
+                a = [a[0], "6"]  # to the name of PSEUDO-OBJECT: a property starts with two bytes here, and with one in the original
             e = self.values(a if len(a) > 1 or op not in ("REST", "BACK") else a + ["1"])
             out = e[0]
             for y in e[1:]:
@@ -730,7 +749,7 @@ class Routine:
             return self.loop(op, a)
         if op == "RETURN":
             e = self.value(a[0]) if a else "1"
-            if self.loops:
+            if self.loops and not a:  # with a value it leaves the routine, also from a loop, as in the original compiler
                 self.emit("set", self.loops[-1], e)
                 self.emit("break")
             else:
@@ -997,7 +1016,7 @@ class JavaScript:
 def places(c):
     g = c.global_ids
     return {"globals": c.at_globals, "defaults": c.at_defaults, "objects": c.at_objects, "names": c.at_names,
-            "here": g["HERE"], "score": g["SCORE"], "moves": g["MOVES"]}
+            "pseudo": c.object_ids["PSEUDO-OBJECT"], "here": g["HERE"], "score": g["SCORE"], "moves": g["MOVES"]}
 
 
 Compiler.places = places
