@@ -1,6 +1,6 @@
 # Two text adventures made with xfg
 
-![A lone traveller with a light crosses a stone causeway over a black underground lake.](site/causeway.jpg)
+<img src="saltglass/art/shingle.jpg" width="49%" alt="Saltglass: a path of grey stones to a white lighthouse, its lamp dark."> <img src="zork/art/west-of-house.jpg" width="49%" alt="Zork I: a small white house with a boarded front door, and a mailbox.">
 
 This is a demo of [xfg](https://github.com/epatel/blood-xfg), a tool that makes files from a model and templates. Here it
 makes two games.
@@ -128,9 +128,9 @@ All the paintings are made by AI, on a local Tiiny device, with the command `tai
 | `Z-Image-Turbo` | All the paintings, from a text for each room and one text for the style: an oil painting with loose brushstrokes |
 | `flux-3-image-klein` | Changes to four of them: the open hatch and the lit lamp in Saltglass, and the boarded door and the small window of the house in Zork I |
 
-They are 1216 x 832 pixels, and were then saved as JPG. They are in `saltglass/art/` and `zork/art/`, and the one at the top
-of this page is in `site/`. For Zork I, `zork/art/prompts.txt` has the texts, and `zork/art/paint.sh` paints them again. The
-games also work without paintings.
+They are 1216 x 832 pixels, and were then saved as JPG. They are in `saltglass/art/` and `zork/art/`. In each of these,
+`prompts.txt` has the texts. `sh paint.sh saltglass` and `sh paint.sh zork` paint those that are missing. The games also
+work without paintings.
 
 ## Website
 

@@ -1,7 +1,9 @@
 #!/bin/sh
-# Paints the rooms of Zork I with tai, one after another, from the lines "room: what to see" in prompts.txt.
-# Usage: sh zork/art/paint.sh [-s SEED] [ROOM...]   Without rooms: those that have no painting yet.
-here=$(cd "$(dirname "$0")" && pwd)
+# Paints the rooms of a game with tai, one after another, from the lines "room: what to see" in GAME/art/prompts.txt.
+# Usage: sh paint.sh saltglass|zork [-s SEED] [ROOM...]   Without rooms: those that have no painting yet.
+here=$(cd "$(dirname "$0")" && pwd)/${1:?saltglass or zork}/art
+[ -f "$here/prompts.txt" ] || { echo "no $here/prompts.txt" >&2; exit 1; }
+shift
 seed=109
 [ "$1" = -s ] && { seed=$2; shift 2; }
 style=$(sed -n 's/^STYLE: //p' "$here/prompts.txt")

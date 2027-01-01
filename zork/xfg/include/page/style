@@ -6,7 +6,7 @@ html, body { margin: 0; overflow: hidden; }
 body { height: var(--h); max-width: 46rem; margin: 0 auto; padding: 0 1.2rem; display: flex; flex-direction: column; background: var(--page); color: var(--ink); font: 18px/1.5 Charter, "Bitstream Charter", "Iowan Old Style", Georgia, serif; }
 html { background: var(--page); }
 header { display: flex; justify-content: space-between; gap: 1rem; padding: .8rem 0 .6rem; border-bottom: 1px solid var(--line); }
-#tally { color: var(--soft); white-space: nowrap; }
+#where { flex: 1; } #tally { color: var(--soft); } #tally, header a { white-space: nowrap; } header a { color: var(--said); text-underline-offset: .18em; } @media (max-width: 480px) { header { gap: .7rem; } #tally, header a { font-size: .85rem; } }
 #view { display: block; align-self: center; max-width: 100%; max-height: clamp(0px, var(--h) - 22rem, var(--h) * .36); margin-top: .8rem; border-radius: 3px; } #view[hidden] { display: none; }
 #log { flex: 1; min-height: 0; overflow-y: auto; padding: 1rem 0; -webkit-overflow-scrolling: touch; }
 #log p { margin: 0 0 1rem; white-space: pre-wrap; overflow-wrap: anywhere; } #log .said { color: var(--said); margin-bottom: .3rem; } #log .note { color: var(--soft); font-style: italic; }

@@ -5,6 +5,7 @@ game {
   title { value = "Saltglass" form-required = "yes" }
   tagline { value = "An adventure below the light" }
   id { value = "saltglass" form-pattern = "[a-z]+" form-help = "The package, the save file and the key in localStorage." }
+  home { value = "https://epatel.github.io/xfg-adventures/" form-help = "Where the link All games on the web page goes." }
   intro {
     value = "For a hundred and nine years the light on Carrow Skerry turned every night. Eleven nights ago it stopped. The harbour board has sent a boat, and the boat has sent you, and now the boat is a smudge going home.
 

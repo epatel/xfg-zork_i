@@ -15,7 +15,7 @@
 </style>
 </head>
 <body>
-<header><strong id="where"></strong><span id="tally"></span></header>
+<header><strong id="where"></strong><span id="tally"></span><a href="https://epatel.github.io/xfg-adventures/">All games</a></header>
 <img id="view" alt="" hidden>
 <section id="log" aria-live="polite" aria-label="Story"></section>
 <form id="ask" autocomplete="off">

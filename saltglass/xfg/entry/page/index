@@ -25,7 +25,7 @@
   </form>
   <aside>
     <svg id="map" viewBox="0 0 330 270" role="img" aria-label="A cut through the island, with the places you have seen"></svg>
-    <div><p id="where"></p><p id="tally"></p></div>
+    <div><a id="home" href="$(xml:game.home)">All games</a><p id="where"></p><p id="tally"></p></div>
     <div id="ways"></div>
     <div id="carry">Carrying<ul id="bag"></ul></div>
     <div id="tools">

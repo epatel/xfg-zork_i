@@ -31,7 +31,7 @@ svg .now { fill: var(--wax); }
 svg .beam { fill: var(--lamp); opacity: 0; }
 .won svg .beam { opacity: .75; animation: sweep 6s ease-in-out infinite; transform-origin: 196px 30px; }
 @keyframes sweep { 50% { transform: scaleX(-1); } }
-#where { margin: .7rem 0 0; font-weight: 700; } #tally { margin: 0; color: var(--soft); }
+#home { float: right; margin-left: .7rem; color: var(--wax); text-underline-offset: .18em; } #where { margin: .7rem 0 0; font-weight: 700; } #tally { margin: 0; color: var(--soft); }
 #ways { display: grid; grid-template-columns: repeat(3, 1fr); gap: .35rem; margin: 1rem 0; }
 #bag { margin: .2rem 0 1rem; padding: 0; list-style: none; } #bag li { border-bottom: 1px solid var(--rock); padding: .2rem 0; }
 #tools { display: flex; flex-wrap: wrap; gap: .35rem; }

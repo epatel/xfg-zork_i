@@ -2,7 +2,7 @@
 
 Two text adventures made with xfg. README.md has the commands.
 
-- Each game has its own folder with everything it needs: source, paintings in `art/`, icon, tests. They share only `xfg.sh`, which finds or builds xfg.
+- Each game has its own folder with everything it needs: source, paintings in `art/`, icon, tests. They share only `xfg.sh`, which finds or builds xfg, and `paint.sh`, which paints from `art/prompts.txt`.
 - Saltglass: `saltglass/xfg/` is the source, for a web page and a terminal game in Blood. The two must answer alike; run `sh saltglass/test.sh`.
 - Zork I: `zork/`, only a static web page with localStorage, no Blood. It is made from the clone in `zork1/`, which is not in Git.
   After a change to `zork/*.py` or its templates, run `sh zork/generate.sh` and `node zork/test/walk.js zork/out/game.js zork/test/win.txt -r 300`. It must end with score 350.

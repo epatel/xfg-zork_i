@@ -8,7 +8,8 @@ sh "$root/saltglass/generate.sh"
 sh "$root/zork/generate.sh"
 rm -rf "$out"
 mkdir -p "$out/saltglass" "$out/zork"
-cp "$here/index.html" "$here/causeway.jpg" "$out/"
+cp "$here/index.html" "$out/"
+for look in light dark; do cp "$root/docs/xfg-saltglass-$look.png" "$out/xfg-$look.png"; done
 for kind in svg png; do cp "$here/icon.$kind" "$out/icon.$kind"; done
 cp -R "$root/saltglass/out/web/index.html" "$root/saltglass/out/web/rooms" "$root"/saltglass/out/web/icon.* "$out/saltglass/"
 cp "$root/zork/out/index.html" "$root/zork/out/map.html" "$root/zork/out/LICENSE" "$root"/zork/out/icon.* "$out/zork/"
