@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Two text adventures: Saltglass and Zork I</title>
-<meta name="description" content="Saltglass and Zork I, to play in the browser. Each game is one static page.">
+<title>Two text adventures, made with xfg</title>
+<meta name="description" content="Saltglass and Zork I, to play in the browser. A demo of xfg, which makes files from a model and templates.">
 <link rel="icon" href="icon.png" sizes="180x180">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.png">
@@ -16,7 +16,10 @@ body { margin: 0; background: var(--page); color: var(--ink); font: 19px/1.55 "I
 main { max-width: 62rem; margin: 0 auto; padding: 2.5rem 1.4rem 3rem; }
 h1 { font-size: 2.1rem; line-height: 1.15; font-weight: 600; margin: 0 0 .5rem; text-wrap: balance; }
 .lead { max-width: 38rem; margin: 0 0 2rem; }
-img { display: block; width: 100%; height: auto; max-height: 24rem; object-fit: cover; border-radius: 3px; }
+img { display: block; width: 100%; height: auto; border-radius: 3px; }
+.games img { margin-bottom: 1rem; }
+.editor { border: 1px solid var(--line); margin-bottom: 2.5rem; }
+.steps { max-width: 42rem; margin: .8rem 0 1.8rem; padding-left: 1.4rem; } .steps li { margin-bottom: .5rem; }
 .games { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 2rem 3rem; margin: 2rem 0 2.5rem; }
 h2 { font-size: 1.45rem; margin: 0 0 .3rem; font-weight: 600; }
 p { margin: 0 0 .9rem; }
@@ -30,23 +33,35 @@ footer p { max-width: 46rem; }
 </head>
 <body>
 <main>
-  <h1>Two text adventures</h1>
-  <p class="lead">Type what you want to do, or tap the buttons. Your game stays in this browser, so you can close the page and go on later.</p>
-  <img src="causeway.jpg" width="1216" height="832" alt="Oil painting of The Causeway, a place in Saltglass">
+  <h1>Two text adventures, made with xfg</h1>
+  <p class="lead"><a href="https://github.com/epatel/blood-xfg">xfg</a> makes files from a model and templates. These two games show what it can do.</p>
   <div class="games">
     <section>
+      <img src="saltglass/rooms/shingle.jpg" width="1216" height="832" alt="Oil painting: a path of grey stones to a white lighthouse, its lamp dark">
       <h2>Saltglass</h2>
-      <p>A new, short game with 16 rooms and 115 points, and a map that fills in as you walk.</p>
+      <p>A new, short game about a dead lighthouse, with 16 rooms and a map that fills in as you walk.</p>
       <p><a class="play" href="saltglass/">Play Saltglass</a></p>
     </section>
     <section>
+      <img src="zork/rooms/west-of-house.jpg" width="1216" height="832" alt="Oil painting: a small white house with a boarded front door, and a mailbox">
       <h2>Zork I</h2>
-      <p>The classic, compiled from its published source: 110 rooms, 19 treasures and 350 points.</p>
+      <p>The classic, converted from its published source, with all its 110 rooms and 350 points.</p>
       <p><a class="play" href="zork/">Play Zork I</a> <a href="zork/map.html">See the rooms</a> (shows secrets)</p>
     </section>
   </div>
+  <p class="lead">Type what you want to do, or tap the buttons. <strong>Hint</strong> tells you what to try next, in every room. Your game stays in this browser, so you can close the page and go on later.</p>
+  <h2>How one model becomes a game</h2>
+  <ol class="steps">
+    <li><strong>The model</strong> says what is in the game: rooms, things, puzzles and every sentence. Below is one room of Saltglass in the editor of xfg.</li>
+    <li><strong>The templates</strong> say how that is written in a web page, or in a program.</li>
+    <li><strong>xfg</strong> puts them together. Saltglass becomes two games, one for the browser and one for the terminal. Change a text in the model, and it changes in both.</li>
+  </ol>
+  <picture>
+    <source srcset="xfg-dark.png" media="(prefers-color-scheme: dark)">
+    <img class="editor" src="xfg-light.png" width="1620" height="1005" alt="The rock pools of Saltglass in the xfg editor: a form with its title, its text and its place on the map">
+  </picture>
   <footer>
-    <p>Both pages are generated from models by xfg. <a href="https://github.com/epatel/xfg-adventures">Source on GitHub</a>, MIT license.</p>
+    <p><a href="https://github.com/epatel/xfg-adventures">Source on GitHub</a>, MIT license.</p>
     <p>The Zork I source is Copyright (c) 2025 Microsoft, under the <a href="zork/LICENSE">MIT license</a>. This is an unofficial conversion, and Zork is a trademark of its owner.</p>
   </footer>
 </main>
