@@ -14,3 +14,4 @@ export XFG_DB="$work/model.db"
 "$XFG" check
 "$XFG" gen "$here/out"
 cp "$here/LICENSE" "$here/out/LICENSE"
+for kind in svg png; do cp "$here/../art/icons/zork.$kind" "$here/out/icon.$kind"; done

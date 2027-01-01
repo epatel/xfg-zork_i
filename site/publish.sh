@@ -9,8 +9,9 @@ sh "$root/zork/generate.sh"
 rm -rf "$out"
 mkdir -p "$out/saltglass" "$out/zork"
 cp "$here/index.html" "$root/art/causeway.jpg" "$out/"
-cp -R "$root/out/web/index.html" "$root/out/web/rooms" "$out/saltglass/"
-cp "$root/zork/out/index.html" "$root/zork/out/map.html" "$root/zork/out/LICENSE" "$out/zork/"
+for kind in svg png; do cp "$root/art/icons/site.$kind" "$out/icon.$kind"; done
+cp -R "$root/out/web/index.html" "$root/out/web/rooms" "$root"/out/web/icon.* "$out/saltglass/"
+cp "$root/zork/out/index.html" "$root/zork/out/map.html" "$root/zork/out/LICENSE" "$root"/zork/out/icon.* "$out/zork/"
 touch "$out/.nojekyll"
 [ "$1" = --push ] || exit 0
 

@@ -24,3 +24,4 @@ fi
 # The paintings of the rooms, one JPG for each, with the name of the room in the model.
 mkdir -p "$out/web/rooms"
 cp "$here"/art/rooms/*.jpg "$out/web/rooms/"
+for kind in svg png; do cp "$here/art/icons/saltglass.$kind" "$out/web/icon.$kind"; done
