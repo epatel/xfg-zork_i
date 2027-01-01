@@ -38,12 +38,15 @@ differences. `test/win.txt` is a full solution, so don't read it if you want to 
 
 ## Zork I
 
-`zork/` converts the published source of Zork I to an xfg model. So far it has the rooms, exits and objects, and a map to
-check them. It is not playable yet.
+`zork/` converts the published source of Zork I. `convert.py` makes an xfg model of the rooms, exits and objects, and
+`zil.py` compiles all the routines to JavaScript. Templates put the two together. The game answers commands in a test
+script. It has no page and no Blood version yet, and nobody has played it to the end.
 
 ```sh
 git clone https://github.com/historicalsource/zork1 zork1
-sh zork/generate.sh         # writes zork/xfg/model.xfg and zork/out/map.html
+sh zork/generate.sh                                        # writes the model, zork/out/map.html and zork/out/game.js
+node zork/test/play.js zork/out/game.js < moves.txt        # plays the lines of a file
+node zork/test/fuzz.js zork/out/game.js                    # random commands, to find crashes
 ```
 
 ## License

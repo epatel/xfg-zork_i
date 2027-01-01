@@ -4,6 +4,7 @@
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 python3 "$here/convert.py" "$here/../zork1" "$here/xfg/model.xfg"
+python3 "$here/zil.py" "$here/../zork1" "$here/xfg/include"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 XFG=${XFG:-$here/../.tools/xfg}

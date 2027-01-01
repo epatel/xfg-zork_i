@@ -1,0 +1,96 @@
+%answers%
+%note% What the compiled routines call, on one block of memory. Numbers are 16 bits with a sign.
+class Stop extends Error { constructor(why) { super(why); this.why = why; } }
+const num = n => (n << 16) >> 16, bit = b => b ? 1 : 0;
+const add = (a, b) => num(a + b), sub = (a, b) => num(a - b), mul = (a, b) => num(a * b);
+const div = (a, b) => num(Math.trunc(a / b)), rem = (a, b) => num(a % b), band = (a, b) => num(a & b), bor = (a, b) => num(a | b);
+const has_bits = (z, a, b) => (a & b) === (b & 0xffff) || (a & b) === b;
+
+function machine(seed) {
+  const m = new Uint8Array(MEMORY.length / 2);
+  for (let i = 0; i < m.length; i++) m[i] = parseInt(MEMORY.substr(2 * i, 2), 16);
+  return { m, out: "", seed: seed >>> 0 || 1 };
+}
+const getw = (z, at) => num(z.m[at & 0xffff] << 8 | z.m[(at & 0xffff) + 1]);
+function setw(z, at, v) { z.m[at & 0xffff] = v >> 8 & 255; z.m[(at & 0xffff) + 1] = v & 255; }
+const get = (z, t, i) => getw(z, t + 2 * i), getb = (z, t, i) => z.m[t + i & 0xffff];
+function put(z, t, i, v) { setw(z, t + 2 * i, v); }
+function putb(z, t, i, v) { z.m[t + i & 0xffff] = v & 255; }
+const glob = (z, g) => getw(z, AT.globals + 2 * g);
+function set_glob(z, g, v) { setw(z, AT.globals + 2 * g, v); }
+
+// An object is four bytes of flags, the numbers of its parent, next and first object, and the address of its properties.
+const rec = o => AT.objects + 9 * o;
+const loc = (z, o) => o ? z.m[rec(o) + 4] : 0, next = (z, o) => o ? z.m[rec(o) + 5] : 0, first = (z, o) => o ? z.m[rec(o) + 6] : 0;
+const is_in = (z, a, b) => loc(z, a) === b;
+const is_set = (z, o, f) => o !== 0 && (z.m[rec(o) + 3 - (f >> 3)] >> (f & 7) & 1) === 1;
+function fset(z, o, f) { if (o) z.m[rec(o) + 3 - (f >> 3)] |= 1 << (f & 7); }
+function fclear(z, o, f) { if (o) z.m[rec(o) + 3 - (f >> 3)] &= ~(1 << (f & 7)); }
+function remove(z, o) {
+  const up = loc(z, o);
+  if (!up) return;
+  if (first(z, up) === o) z.m[rec(up) + 6] = next(z, o);
+  else {
+    let x = first(z, up);
+    while (x && next(z, x) !== o) x = next(z, x);
+    if (x) z.m[rec(x) + 5] = next(z, o);
+  }
+  z.m[rec(o) + 4] = z.m[rec(o) + 5] = 0;
+}
+function move_to(z, o, to) {
+  if (!o) return;
+  remove(z, o);
+  z.m[rec(o) + 4] = to;
+  z.m[rec(o) + 5] = first(z, to);
+  if (to) z.m[rec(to) + 6] = o;
+}
+function getpt(z, o, p) {
+  if (!o) return 0;
+  for (let at = getw(z, rec(o) + 7); z.m[at]; at += 2 + z.m[at + 1]) if (z.m[at] === p) return at + 2;
+  return 0;
+}
+const ptsize = (z, at) => at ? z.m[at - 1] : 0;
+function getp(z, o, p) {
+  const at = getpt(z, o, p);
+  return at ? (z.m[at - 1] === 1 ? z.m[at] : getw(z, at)) : getw(z, AT.defaults + 2 * p);
+}
+function putp(z, o, p, v) {
+  const at = getpt(z, o, p);
+  if (at) setw(z, at, v);
+}
+function nextp(z, o, p) {
+  if (!p) return z.m[getw(z, rec(o) + 7)];
+  const at = getpt(z, o, p);
+  return at ? z.m[at + z.m[at - 1]] : 0;
+}
+
+function print(z, id) { z.out += TEXTS[id] || ""; }
+function printn(z, n) { z.out += n; }
+function printc(z, c) { z.out += String.fromCharCode(c); }
+function printd(z, o) { print(z, getw(z, AT.names + 2 * o)); }
+function printb(z, at) { for (const w in WORDS) if (WORDS[w] === at) z.out += w; }
+function crlf(z) { z.out += "\n"; }
+function ignore() {}
+
+// The same numbers as in the Blood game, so that the two can be compared. A negative `n` starts a new row.
+function random(z, n) {
+  if (n <= 0) { z.seed = -n || 1; return 0; }
+  z.seed = (Math.imul(z.seed, 1103515245) + 12345) & 0x7fffffff;
+  return (z.seed >> 8) % n + 1;
+}
+
+// Puts a line in the table `text`, and the address, length and place of each word in `lex`.
+function read(z, text, lex, line) {
+  const room = z.m[text] - 1, s = line.toLowerCase().replace(/[^ -~]/g, " ").slice(0, room);
+  for (let i = 0; i < s.length; i++) z.m[text + 1 + i] = s.charCodeAt(i);
+  z.m[text + 1 + s.length] = 0;
+  let n = 0;
+  for (const w of s.matchAll(/[.,"]|[^ .,"]+/g)) {
+    if (n >= z.m[lex]) break;
+    const at = lex + 2 + 4 * n++, key = w[0].slice(0, 6);
+    setw(z, at, Object.hasOwn(WORDS, key) ? WORDS[key] : 0);
+    z.m[at + 2] = w[0].length;
+    z.m[at + 3] = w.index + 1;
+  }
+  z.m[lex + 1] = n;
+}

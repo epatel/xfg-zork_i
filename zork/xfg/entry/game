@@ -1,0 +1,9 @@
+%note% The compiled game in JavaScript, without a page, for tests in Node.
+%file:game.js%
+// Made by xfg from the Zork I source, Copyright (c) 2025 Microsoft, MIT license.
+"use strict";
+%include:js/data%
+%include:js/runtime%
+%include:js/routines%
+module.exports = { AT, Stop, machine, glob, start: z => r_go(z, 0) };
+%endfile%

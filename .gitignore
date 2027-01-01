@@ -3,3 +3,4 @@ out/
 *.save
 .DS_Store
 /zork1/
+__pycache__/
