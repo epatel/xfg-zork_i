@@ -14,7 +14,8 @@
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 body { background: var(--salt); color: var(--ink); font: 18px/1.55 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
-main { display: grid; grid-template: "log side" 1fr "ask side" auto / minmax(0, 1fr) 21rem; gap: 0 3rem; height: 100dvh; max-width: 72rem; margin: 0 auto; padding: 0 1.5rem; }
+main { display: grid; grid-template: "view side" auto "log side" minmax(0, 1fr) "ask side" auto / minmax(0, 1fr) 21rem; gap: 0 3rem; height: 100dvh; max-width: 72rem; margin: 0 auto; padding: 0 1.5rem; }
+#view { grid-area: view; display: block; max-width: 100%; max-height: 42vh; margin-top: 1.5rem; border-radius: 3px; } #view[hidden] { display: none; }
 #log { grid-area: log; overflow-y: auto; padding: 2rem .5rem 1rem 0; }
 #log > div { max-width: 62ch; margin-bottom: 1.3rem; }
 #log p { margin: 0 0 .6rem; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -31,7 +32,7 @@ button:disabled { opacity: .35; cursor: default; }
 button:focus-visible { outline: 3px solid var(--lamp); outline-offset: 1px; }
 aside { grid-area: side; padding: 2rem 0 1.2rem; overflow-y: auto; font-size: .95rem; }
 svg { display: block; width: 100%; height: auto; }
-svg .sea { fill: var(--sea); } svg .rock { fill: var(--rock); } svg .tower { fill: none; stroke: var(--soft); stroke-width: 1.5; }
+svg .sea { fill: var(--sea); } svg .rock { fill: var(--rock); } svg .hill { fill: var(--sea); opacity: .55; } svg .north { fill: var(--ink); font-size: 12px; } svg .tower { fill: none; stroke: var(--soft); stroke-width: 1.5; }
 svg .way { stroke: var(--ink); stroke-width: 3; }
 svg .cell { fill: var(--room); stroke: var(--ink); stroke-width: 1.5; }
 svg .now { fill: var(--wax); }
@@ -43,16 +44,17 @@ svg .beam { fill: var(--lamp); opacity: 0; }
 #bag { margin: .2rem 0 1rem; padding: 0; list-style: none; } #bag li { border-bottom: 1px solid var(--rock); padding: .2rem 0; }
 #tools { display: flex; flex-wrap: wrap; gap: .35rem; }
 @media (max-width: 760px) {
-  main { grid-template: "side" auto "log" minmax(0, 1fr) "ask" auto / minmax(0, 1fr); padding: 0 1rem; }
+  main { grid-template: "side" auto "view" auto "log" minmax(0, 1fr) "ask" auto / minmax(0, 1fr); padding: 0 1rem; }
   aside { display: grid; grid-template-columns: 9.5rem 1fr; gap: 0 1rem; padding: .8rem 0 .4rem; border-bottom: 1px solid var(--rock); font-size: .85rem; }
   aside svg { grid-row: 1 / 4; } #where { margin: 0; } #ways { margin: .4rem 0 0; } #bag, #carry { display: none; } #tools { grid-column: 1 / 3; margin-top: .4rem; }
-  #log { padding-top: 1rem; } #log h1 { font-size: 2.3rem; }
+  #view { max-height: 24vh; margin-top: .6rem; } #log { padding-top: 1rem; } #log h1 { font-size: 2.3rem; }
 }
 @media (prefers-reduced-motion: reduce) { .won svg .beam { animation: none; } }
 </style>
 </head>
 <body>
 <main>
+  <img id="view" alt="" hidden>
   <section id="log" aria-live="polite" aria-label="Story"></section>
   <form id="ask" autocomplete="off">
     <label for="say">What now?</label>
@@ -80,7 +82,7 @@ const WORLD = {
   start: "rooms.shingle", light: "items.lantern", lightFlag: "flags.lantern_lit", maxScore: 115,
   articles: ["the", "a", "an", "my", "some"], prepositions: ["with", "using", "on", "onto", "in", "into", "to", "at", "from", "under"],
   rooms: [
-    { id: "rooms.shingle", x: 1, y: 2, dark: false, title: "Shingle Landing", text: "Grey stones, graded by the sea from eggs to loaves. A bank of very white sand lies above the tide line. Rock pools glitter to the west, and a path climbs east towards the lighthouse.",
+    { id: "rooms.shingle", x: 1, y: 2, behind: false, dark: false, title: "Shingle Landing", text: "Grey stones, graded by the sea from eggs to loaves. A bank of very white sand lies above the tide line. Rock pools glitter to the west, and a path climbs east towards the lighthouse.",
       exits: [
         { dir: "west", to: "rooms.pools", needs: [], blocked: "You can't go that way yet." },
         { dir: "east", to: "rooms.yard", needs: [], blocked: "You can't go that way yet." },
@@ -88,13 +90,13 @@ const WORLD = {
       extras: [
         { needs: ["flags.sand_dug"], unless: [], text: "There is a neat hole in the sand bank." },
       ] },
-    { id: "rooms.pools", x: 0, y: 2, dark: false, title: "Rock Pools", text: "The tide has left a dozen small, complete worlds here. In the deepest sits an anemone as wide as a dinner plate, the red of sealing wax. The landing is back to the east.",
+    { id: "rooms.pools", x: 0, y: 2, behind: false, dark: false, title: "Rock Pools", text: "The tide has left a dozen small, complete worlds here. In the deepest sits an anemone as wide as a dinner plate, the red of sealing wax. The landing is back to the east.",
       exits: [
         { dir: "east", to: "rooms.shingle", needs: [], blocked: "You can't go that way yet." },
       ],
       extras: [
       ] },
-    { id: "rooms.yard", x: 2, y: 2, dark: false, title: "Keeper's Yard", text: "The tower goes up and up, white on the weather side and green on the other. Its oak door is to the east. A tarred shed leans to the north, out of the wind, and the path drops west to the landing.",
+    { id: "rooms.yard", x: 2, y: 2, behind: false, dark: false, title: "Keeper's Yard", text: "The tower goes up and up, white on the weather side and green on the other. Its oak door is to the east. A tarred shed leans to the north, out of the wind, and the path drops west to the landing.",
       exits: [
         { dir: "west", to: "rooms.shingle", needs: [], blocked: "You can't go that way yet." },
         { dir: "north", to: "rooms.shed", needs: [], blocked: "You can't go that way yet." },
@@ -103,13 +105,13 @@ const WORLD = {
       extras: [
         { needs: ["flags.door_open"], unless: [], text: "The door stands open." },
       ] },
-    { id: "rooms.shed", x: 2, y: 1, dark: false, title: "Tarred Shed", text: "Coils of rope, a workbench, and the outline of every tool painted on the wall behind it. Most of the outlines are empty. The yard is south.",
+    { id: "rooms.shed", x: 2, y: 2, behind: true, dark: false, title: "Tarred Shed", text: "Coils of rope, a workbench, and the outline of every tool painted on the wall behind it. Most of the outlines are empty. The yard is south.",
       exits: [
         { dir: "south", to: "rooms.yard", needs: [], blocked: "You can't go that way yet." },
       ],
       extras: [
       ] },
-    { id: "rooms.hall", x: 3, y: 2, dark: false, title: "Foot of the Tower", text: "A round room with a round echo. Iron steps wind up the wall. An archway leads east to the keeper's kitchen, the yard is west, and in the middle of the floor is an iron hatch.",
+    { id: "rooms.hall", x: 3, y: 2, behind: false, dark: false, title: "Foot of the Tower", text: "A round room with a round echo. Iron steps wind up the wall. An archway leads east to the keeper's kitchen, the yard is west, and in the middle of the floor is an iron hatch.",
       exits: [
         { dir: "west", to: "rooms.yard", needs: [], blocked: "You can't go that way yet." },
         { dir: "east", to: "rooms.kitchen", needs: [], blocked: "You can't go that way yet." },
@@ -119,13 +121,13 @@ const WORLD = {
       extras: [
         { needs: ["flags.hatch_open"], unless: [], text: "The hatch is open, and cold air leans out of it." },
       ] },
-    { id: "rooms.kitchen", x: 4, y: 2, dark: false, title: "Kitchen", text: "One chair, one cup, one plate, all washed. Whoever lived here did not leave in a hurry. The tower is back to the west.",
+    { id: "rooms.kitchen", x: 4, y: 2, behind: false, dark: false, title: "Kitchen", text: "One chair, one cup, one plate, all washed. Whoever lived here did not leave in a hurry. The tower is back to the west.",
       exits: [
         { dir: "west", to: "rooms.hall", needs: [], blocked: "You can't go that way yet." },
       ],
       extras: [
       ] },
-    { id: "rooms.landing", x: 3, y: 1, dark: false, title: "Clockwork Landing", text: "Halfway up, the stair makes room for a machine: a drum, a chain and a train of brass gears taller than you are. It turns the light, when there is a light. The steps go on up, and back down.",
+    { id: "rooms.landing", x: 3, y: 1, behind: false, dark: false, title: "Clockwork Landing", text: "Halfway up, the stair makes room for a machine: a drum, a chain and a train of brass gears taller than you are. It turns the light, when there is a light. The steps go on up, and back down.",
       exits: [
         { dir: "up", to: "rooms.lamproom", needs: [], blocked: "You can't go that way yet." },
         { dir: "down", to: "rooms.hall", needs: [], blocked: "You can't go that way yet." },
@@ -133,7 +135,7 @@ const WORLD = {
       extras: [
         { needs: ["flags.clock_wound"], unless: [], text: "The gears tick round, unhurried." },
       ] },
-    { id: "rooms.lamproom", x: 3, y: 0, dark: false, title: "Lamp Room", text: "Glass all around, and sea all around the glass. The great lamp stands in the middle on its turntable. A low door opens east onto the gallery. The steps go down.",
+    { id: "rooms.lamproom", x: 3, y: 0, behind: false, dark: false, title: "Lamp Room", text: "Glass all around, and sea all around the glass. The great lamp stands in the middle on its turntable. A low door opens east onto the gallery. The steps go down.",
       exits: [
         { dir: "down", to: "rooms.landing", needs: [], blocked: "You can't go that way yet." },
         { dir: "east", to: "rooms.gallery", needs: [], blocked: "You can't go that way yet." },
@@ -142,20 +144,20 @@ const WORLD = {
         { needs: [], unless: ["flags.lens_set"], text: "Where its lens should be there is an empty brass ring." },
         { needs: ["flags.lens_set"], unless: [], text: "The new lens sits in its ring and bends the whole horizon upside down." },
       ] },
-    { id: "rooms.gallery", x: 4, y: 0, dark: false, title: "Gallery", text: "A narrow iron walk, a rail, and a great deal of air. From here you can see what a ship would see of you, which is nothing. The lamp room is west.",
+    { id: "rooms.gallery", x: 4, y: 0, behind: false, dark: false, title: "Gallery", text: "A narrow iron walk, a rail, and a great deal of air. From here you can see what a ship would see of you, which is nothing. The lamp room is west.",
       exits: [
         { dir: "west", to: "rooms.lamproom", needs: [], blocked: "You can't go that way yet." },
       ],
       extras: [
       ] },
-    { id: "rooms.stair", x: 3, y: 3, dark: true, title: "Under the Hatch", text: "Steps cut into the rock, worn hollow in the middle. Here and there one is missing altogether. They lead up to the hatch, and a passage runs east towards a smell of old grease.",
+    { id: "rooms.stair", x: 3, y: 3, behind: false, dark: true, title: "Under the Hatch", text: "Steps cut into the rock, worn hollow in the middle. Here and there one is missing altogether. They lead up to the hatch, and a passage runs east towards a smell of old grease.",
       exits: [
         { dir: "up", to: "rooms.hall", needs: [], blocked: "You can't go that way yet." },
         { dir: "east", to: "rooms.pumps", needs: [], blocked: "You can't go that way yet." },
       ],
       extras: [
       ] },
-    { id: "rooms.pumps", x: 4, y: 3, dark: true, title: "Pump Room", text: "A beam pump fills the cave like a sleeping animal. The passage goes back west, and a ramp goes down.",
+    { id: "rooms.pumps", x: 4, y: 3, behind: false, dark: true, title: "Pump Room", text: "A beam pump fills the cave like a sleeping animal. The passage goes back west, and a ramp goes down.",
       exits: [
         { dir: "west", to: "rooms.stair", needs: [], blocked: "You can't go that way yet." },
         { dir: "down", to: "rooms.works", needs: ["flags.drained"], blocked: "Three steps down the ramp there is black water, and it is very cold." },
@@ -166,7 +168,7 @@ const WORLD = {
         { needs: [], unless: ["flags.drained"], text: "The ramp is flooded almost to the top." },
         { needs: ["flags.drained"], unless: [], text: "The pump nods slowly, and the ramp is wet but clear." },
       ] },
-    { id: "rooms.works", x: 4, y: 4, dark: true, title: "Glassworks", text: "So this is where the lenses came from. A brick furnace squats against the rock with a crucible in its crown, and an iron lever beside it tips the crucible into a round mould. The ramp leads up, a tiled door is east, and a low tunnel goes west.",
+    { id: "rooms.works", x: 4, y: 4, behind: false, dark: true, title: "Glassworks", text: "So this is where the lenses came from. A brick furnace squats against the rock with a crucible in its crown, and an iron lever beside it tips the crucible into a round mould. The ramp leads up, a tiled door is east, and a low tunnel goes west.",
       exits: [
         { dir: "up", to: "rooms.pumps", needs: [], blocked: "You can't go that way yet." },
         { dir: "east", to: "rooms.office", needs: [], blocked: "You can't go that way yet." },
@@ -175,27 +177,27 @@ const WORLD = {
       extras: [
         { needs: ["flags.furnace_lit"], unless: [], text: "The furnace roars, and the walls sweat." },
       ] },
-    { id: "rooms.office", x: 5, y: 4, dark: true, title: "Foreman's Office", text: "White tiles, a sloping desk and a row of pegs with nobody's coats. The water stood to the ceiling here, and it has left a skin of salt on everything. The glassworks is west.",
+    { id: "rooms.office", x: 5, y: 4, behind: false, dark: true, title: "Foreman's Office", text: "White tiles, a sloping desk and a row of pegs with nobody's coats. The water stood to the ceiling here, and it has left a skin of salt on everything. The glassworks is west.",
       exits: [
         { dir: "west", to: "rooms.works", needs: [], blocked: "You can't go that way yet." },
       ],
       extras: [
       ] },
-    { id: "rooms.gullet", x: 3, y: 4, dark: true, title: "The Gullet", text: "The tunnel narrows until you have to walk with your shoulders turned. East is the glassworks. To the west something sparkles.",
+    { id: "rooms.gullet", x: 3, y: 4, behind: false, dark: true, title: "The Gullet", text: "The tunnel narrows until you have to walk with your shoulders turned. East is the glassworks. To the west something sparkles.",
       exits: [
         { dir: "east", to: "rooms.works", needs: [], blocked: "You can't go that way yet." },
         { dir: "west", to: "rooms.vault", needs: ["flags.crab_fed"], blocked: "The crab raises one claw, slowly, the way a policeman would." },
       ],
       extras: [
       ] },
-    { id: "rooms.vault", x: 2, y: 4, dark: true, title: "Salt Vault", text: "Your light goes into the walls and comes back from everywhere. The whole chamber is salt, clear as water, grown in cubes from the size of dice to the size of wardrobes. Openings lead east and west.",
+    { id: "rooms.vault", x: 2, y: 4, behind: false, dark: true, title: "Salt Vault", text: "Your light goes into the walls and comes back from everywhere. The whole chamber is salt, clear as water, grown in cubes from the size of dice to the size of wardrobes. Openings lead east and west.",
       exits: [
         { dir: "east", to: "rooms.gullet", needs: [], blocked: "You can't go that way yet." },
         { dir: "west", to: "rooms.cave", needs: [], blocked: "You can't go that way yet." },
       ],
       extras: [
       ] },
-    { id: "rooms.cave", x: 1, y: 4, dark: true, title: "Sea Cave", text: "The sea breathes in and out through a slot in the rock. A chimney of wedged boulders climbs up towards the landing. You could get up that way, but the last drop means nobody could come down it. The vault is east.",
+    { id: "rooms.cave", x: 1, y: 4, behind: false, dark: true, title: "Sea Cave", text: "The sea breathes in and out through a slot in the rock. A chimney of wedged boulders climbs up towards the landing. You could get up that way, but the last drop means nobody could come down it. The vault is east.",
       exits: [
         { dir: "east", to: "rooms.vault", needs: [], blocked: "You can't go that way yet." },
         { dir: "up", to: "rooms.shingle", needs: [], blocked: "You can't go that way yet." },
@@ -875,13 +877,14 @@ function svg(tag, attrs, parent, title) {
   return e;
 }
 
-// A cut through the island. Rooms appear when you have seen them.
+// A cut through the island from the south: up is up, and north is behind, which a hill and an N show. Rooms appear when you have seen them.
 function draw() {
-  const px = r => 28 + r.x * 48 + 24, py = r => 12 + r.y * 50 + 18;
+  const px = r => 52 + r.x * 48, py = r => 30 + r.y * 50 - (r.behind ? 44 : 0);
   const map = $id("map");
   map.replaceChildren();
   svg("path", { class: "sea", d: "M0 138H330V270H0Z" }, map);
   svg("path", { class: "rock", d: "M6 270L22 146L120 137H290L316 190L322 270Z" }, map);
+  svg("path", { class: "hill", d: "M96 139Q114 97 148 96T200 137Z" }, map);
   svg("path", { class: "tower", d: "M172 137L178 12H214L220 137" }, map);
   svg("path", { class: "beam", d: "M196 30L330 4V58Z" }, map);
   const seen = WORLD.rooms.filter(r => state.seen.includes(r.id));
@@ -889,16 +892,30 @@ function draw() {
     const to = roomOf(e.to);
     if (seen.includes(to) && holds(state, e.needs, [])) svg("line", { class: "way", x1: px(r), y1: py(r), x2: px(to), y2: py(to) }, map);
   }
+  for (const r of seen) if (r.behind) svg("text", { class: "north", x: px(r) + 6, y: py(r) + 25 }, map).textContent = "N";
   for (const r of seen) {
     const now = r.id === state.room;
     svg("rect", { class: now ? "cell now" : "cell", x: px(r) - 15, y: py(r) - 11, width: 30, height: 22, rx: 2 }, map, r.title);
   }
 }
 
+// The painting of the room. In the dark, or when its file is missing, there is none.
+function look(here) {
+  const view = $id("view"), file = here ? "rooms/" + here.id.split(".").pop() + ".jpg" : "";
+  if (view.dataset.file === file) return;
+  view.dataset.file = file;
+  view.hidden = true;
+  if (!file) return view.removeAttribute("src");
+  view.alt = "Painting: " + here.title;
+  view.src = file;
+}
+$id("view").addEventListener("load", () => { $id("view").hidden = false; $id("log").scrollTop = $id("log").scrollHeight; });
+
 function refresh() {
   const seeing = lit(state), here = roomOf(state.room);
   document.body.classList.toggle("won", state.over === "won");
   draw();
+  look(seeing ? here : null);
   $id("where").textContent = seeing ? here.title : MSG.dark_title;
   $id("tally").textContent = score(state) + " of " + WORLD.maxScore + " points, " + state.moves + " moves";
   for (const b of $id("ways").children) b.disabled = !!state.over || (seeing && !here.exits.some(e => e.dir === b.dataset.say));
