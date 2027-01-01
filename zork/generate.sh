@@ -7,7 +7,7 @@ python3 "$here/convert.py" "$here/../zork1" "$here/xfg/model.xfg"
 python3 "$here/zil.py" "$here/../zork1" "$here/xfg/include"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-XFG=${XFG:-$here/../.tools/xfg}
+XFG=$(sh "$here/../xfg.sh")
 export XFG_DB="$work/model.db"
 "$XFG" init
 "$XFG" import "$here/xfg"
@@ -16,5 +16,5 @@ export XFG_DB="$work/model.db"
 cp "$here/LICENSE" "$here/out/LICENSE"
 # The paintings, one JPG for each room or for several that look alike.
 mkdir -p "$here/out/rooms"
-cp "$here"/../art/zork/*.jpg "$here/out/rooms/"
-for kind in svg png; do cp "$here/../art/icons/zork.$kind" "$here/out/icon.$kind"; done
+cp "$here"/art/*.jpg "$here/out/rooms/"
+for kind in svg png; do cp "$here/icon.$kind" "$here/out/icon.$kind"; done

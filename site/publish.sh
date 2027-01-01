@@ -4,13 +4,13 @@ set -e
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(dirname "$here")
 out=$here/out
-sh "$root/generate.sh"
+sh "$root/saltglass/generate.sh"
 sh "$root/zork/generate.sh"
 rm -rf "$out"
 mkdir -p "$out/saltglass" "$out/zork"
-cp "$here/index.html" "$root/art/causeway.jpg" "$out/"
-for kind in svg png; do cp "$root/art/icons/site.$kind" "$out/icon.$kind"; done
-cp -R "$root/out/web/index.html" "$root/out/web/rooms" "$root"/out/web/icon.* "$out/saltglass/"
+cp "$here/index.html" "$here/causeway.jpg" "$out/"
+for kind in svg png; do cp "$here/icon.$kind" "$out/icon.$kind"; done
+cp -R "$root/saltglass/out/web/index.html" "$root/saltglass/out/web/rooms" "$root"/saltglass/out/web/icon.* "$out/saltglass/"
 cp "$root/zork/out/index.html" "$root/zork/out/map.html" "$root/zork/out/LICENSE" "$root"/zork/out/icon.* "$out/zork/"
 cp -R "$root/zork/out/rooms" "$out/zork/"
 touch "$out/.nojekyll"

@@ -25,7 +25,7 @@ kinds {
     action { form-help = "The routine of the source for this room." }
     points { value = 0 form-type = "int" form-help = "For coming here the first time." }
     pseudo { }
-    painting { form-help = "The file art/zork/NAME.jpg. Rooms that look alike share one." }
+    painting { form-help = "The file zork/art/NAME.jpg. Rooms that look alike share one." }
     exits { form-each = "kinds.exit" }
     hints { form-each = "kinds.hint" }
   }

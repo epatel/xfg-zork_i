@@ -58,7 +58,7 @@ kinds {
     # The names of the exits are the names in `directions`. The templates stop at any other.
     exits { form-each = "kinds.exit" }
     extras { form-each = "kinds.variant" }
-    # Other paintings on the web page, art/rooms/NAME.jpg. The first that applies replaces the one with the name of the room.
+    # Other paintings on the web page, art/NAME.jpg. The first that applies replaces the one with the name of the room.
     paintings { form-each = "kinds.painting" }
     hints { form-each = "kinds.hint" }
     # Where it is in the cutaway picture on the web page: x to the east, y downwards.

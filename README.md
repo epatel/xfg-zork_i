@@ -1,6 +1,6 @@
 # Two text adventures made with xfg
 
-![A lone traveller with a light crosses a stone causeway over a black underground lake.](art/causeway.jpg)
+![A lone traveller with a light crosses a stone causeway over a black underground lake.](site/causeway.jpg)
 
 This is a demo of [xfg](https://github.com/epatel/blood-xfg), a tool that makes files from a model and templates. Here it
 makes two games.
@@ -17,29 +17,35 @@ every room, and depends on what you have done so far. The browser remembers your
 
 ```mermaid
 flowchart LR
-  SM["xfg/model.xfg<br>written by hand"] --> SX[xfg + templates] --> SW["out/web<br>web page"]
-  SX --> SB["out/blood<br>terminal game"]
+  SM["saltglass/xfg/model.xfg<br>written by hand"] --> SX[xfg + templates] --> SW["saltglass/out/web<br>web page"]
+  SX --> SB["saltglass/out/blood<br>terminal game"]
   ZS["zork1/<br>original source"] --> ZC["convert.py, zil.py"] --> ZX[xfg + templates] --> ZW["zork/out<br>web page"]
 ```
 
-The two games share no code. Saltglass is in `xfg/`, and Zork I is in `zork/`. Never edit `out/` or `zork/out/`: they are
-made again each time.
+| Folder | What is in it |
+|---|---|
+| `saltglass/` | All of Saltglass: model, templates, paintings and tests |
+| `zork/` | All of Zork I: converter, templates, hints, paintings and tests |
+| `site/` | The front page of the website |
+
+Each game writes its result to its own `out/`. Never edit that: it is made again each time.
+
+You need [Blood](https://github.com/anomalyco/blood) for both games, and a copy of blood-xfg beside this repo, in
+`../blood-xfg`. The first time, `xfg.sh` builds xfg from it. Run all commands from the top folder.
 
 ## Saltglass
 
-You need [Blood](https://github.com/anomalyco/blood), and a copy of blood-xfg in `../blood-xfg`.
-
 ```sh
-sh generate.sh             # makes out/
-open out/web/index.html    # play in the browser
+sh saltglass/generate.sh             # makes saltglass/out/
+open saltglass/out/web/index.html    # play in the browser
 
-(cd out/blood && blood build saltglass.main -o ../saltglass)
-./out/saltglass            # play in the terminal
+(cd saltglass/out/blood && blood build saltglass.main -o ../saltglass)
+./saltglass/out/saltglass            # play in the terminal
 
-sh test.sh                 # plays both versions, and checks that they answer the same
+sh saltglass/test.sh                 # plays both versions, and checks that they answer the same
 ```
 
-To change the game, edit `xfg/model.xfg` and run `sh generate.sh` again. The model has:
+To change the game, edit `saltglass/xfg/model.xfg` and run `sh saltglass/generate.sh` again. The model has:
 
 - `rooms`: the places, their exits and their hints
 - `items`: the things in them
@@ -48,11 +54,11 @@ To change the game, edit `xfg/model.xfg` and run `sh generate.sh` again. The mod
 - `verbs`, `directions`, `messages`: the words that the game knows, and its own answers
 
 Only to change how the game itself works, edit the engine. There are two, and they must do the same:
-`xfg/entry/blood/engine` for the terminal, and `xfg/include/web/engine` for the browser.
+`saltglass/xfg/entry/blood/engine` for the terminal, and `saltglass/xfg/include/web/engine` for the browser.
 
 ## Zork I
 
-You also need Python 3 and the original source, which is not in this repo.
+You need Python 3 and the original source, which is not in this repo.
 
 ```sh
 git clone https://github.com/historicalsource/zork1 zork1
@@ -85,7 +91,7 @@ Both `win.txt` files are full solutions. Don't read them if you want to play.
 
 ## Paintings
 
-They are in `art/rooms/` for Saltglass and `art/zork/` for Zork I, and were made with `tai image`. In `art/zork/`,
+They are in `saltglass/art/` and `zork/art/`, and were made with `tai image`. In `zork/art/`,
 `prompts.txt` says what is on each, and `paint.sh` paints them again. The games also work without paintings.
 
 ## Website

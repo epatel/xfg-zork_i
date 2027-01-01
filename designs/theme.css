@@ -1,4 +1,4 @@
-/* From xfg/include/web/style, so that designs look like the game. It has no color for text on the accent. */
+/* From saltglass/xfg/include/web/style, so that designs look like the game. It has no color for text on the accent. */
 :root {
   --bg: #edf1ef;
   --surface: #fbfcfb;

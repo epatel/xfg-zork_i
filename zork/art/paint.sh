@@ -1,6 +1,6 @@
 #!/bin/sh
 # Paints the rooms of Zork I with tai, one after another, from the lines "room: what to see" in prompts.txt.
-# Usage: sh art/zork/paint.sh [-s SEED] [ROOM...]   Without rooms: those that have no painting yet.
+# Usage: sh zork/art/paint.sh [-s SEED] [ROOM...]   Without rooms: those that have no painting yet.
 here=$(cd "$(dirname "$0")" && pwd)
 seed=109
 [ "$1" = -s ] && { seed=$2; shift 2; }
