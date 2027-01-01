@@ -1,4 +1,4 @@
-%note% The whole game as one static page. It loads nothing else and works from a folder or any web host.
+%note% The whole game as one static page. It loads only the pictures in rooms/, works without them, and works from a folder or any web host.
 %file:web/index.html%
 <!DOCTYPE html>
 <!-- Made by xfg. Change the model or the templates in web/, not this file. -->
@@ -14,6 +14,7 @@
 </head>
 <body>
 <main>
+  <img id="view" alt="" hidden>
   <section id="log" aria-live="polite" aria-label="Story"></section>
   <form id="ask" autocomplete="off">
     <label for="say">What now?</label>

@@ -51,6 +51,7 @@ kinds {
     # Where it is in the cutaway picture on the web page: x to the east, y downwards.
     x { form-type = "int" form-min = 0 form-max = 5 form-required = "yes" }
     y { form-type = "int" form-min = 0 form-max = 4 form-required = "yes" }
+    behind { value = false form-help = "On the map: on the ground behind the room with the same x and y." }
   }
   # Under the island. No daylight.
   deep_room { isa = "kinds.room" dark { value = true } }
@@ -179,7 +180,7 @@ rooms {
     extras { open { needs { value = ["flags.door_open"] } text { value = "The door stands open." } } }
   }
   shed {
-    isa = "kinds.room" x { value = 2 } y { value = 1 }
+    isa = "kinds.room" x { value = 2 } y { value = 2 } behind { value = true }
     title { value = "Tarred Shed" }
     text { value = "Coils of rope, a workbench, and the outline of every tool painted on the wall behind it. Most of the outlines are empty. The yard is south." }
     exits { south { to { value = "rooms.yard" } } }

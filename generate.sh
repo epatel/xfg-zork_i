@@ -21,3 +21,6 @@ if [ -z "$XFG_DB" ]; then
 fi
 "$XFG" check
 "$XFG" gen "$out"
+# The paintings of the rooms, one JPG for each, with the name of the room in the model.
+mkdir -p "$out/web/rooms"
+cp "$here"/art/rooms/*.jpg "$out/web/rooms/"

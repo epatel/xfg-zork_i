@@ -7,7 +7,7 @@ const WORLD = {
   articles: $(json:game.articles), prepositions: $(json:game.prepositions),
   rooms: [
 %block:rooms%
-    { id: "$(this#path)", x: $(x), y: $(y), dark: $(dark), title: $(json:title), text: $(json:text),
+    { id: "$(this#path)", x: $(x), y: $(y), behind: $(behind), dark: $(dark), title: $(json:title), text: $(json:text),
       exits: [
 %block:this.exits%
         { dir: "$(item:$(index:$(this#name),directions),directions)", to: $(json:to), needs: $(json:needs), blocked: $(json:blocked) },

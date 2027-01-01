@@ -9,7 +9,7 @@ two games that answer alike:
 | Output | What it is |
 |---|---|
 | `out/blood` | A terminal game in Blood. SAVE writes `saltglass.save` in the current folder |
-| `out/web/index.html` | One static page that loads nothing else. It saves itself in localStorage after each turn, and SAVE keeps a second copy for RESTORE |
+| `out/web/index.html` | One static page. It loads only the paintings in `out/web/rooms/`, which come from `art/rooms/`, and also works without them. It saves itself in localStorage after each turn, and SAVE keeps a second copy for RESTORE |
 
 ```sh
 sh generate.sh                                                      # writes out/

@@ -39,13 +39,14 @@ function svg(tag, attrs, parent, title) {
   return e;
 }
 
-// A cut through the island. Rooms appear when you have seen them.
+// A cut through the island from the south: up is up, and north is behind, which a hill and an N show. Rooms appear when you have seen them.
 function draw() {
-  const px = r => 28 + r.x * 48 + 24, py = r => 12 + r.y * 50 + 18;
+  const px = r => 52 + r.x * 48, py = r => 30 + r.y * 50 - (r.behind ? 44 : 0);
   const map = $id("map");
   map.replaceChildren();
   svg("path", { class: "sea", d: "M0 138H330V270H0Z" }, map);
   svg("path", { class: "rock", d: "M6 270L22 146L120 137H290L316 190L322 270Z" }, map);
+  svg("path", { class: "hill", d: "M96 139Q114 97 148 96T200 137Z" }, map);
   svg("path", { class: "tower", d: "M172 137L178 12H214L220 137" }, map);
   svg("path", { class: "beam", d: "M196 30L330 4V58Z" }, map);
   const seen = WORLD.rooms.filter(r => state.seen.includes(r.id));
@@ -53,16 +54,30 @@ function draw() {
     const to = roomOf(e.to);
     if (seen.includes(to) && holds(state, e.needs, [])) svg("line", { class: "way", x1: px(r), y1: py(r), x2: px(to), y2: py(to) }, map);
   }
+  for (const r of seen) if (r.behind) svg("text", { class: "north", x: px(r) + 6, y: py(r) + 25 }, map).textContent = "N";
   for (const r of seen) {
     const now = r.id === state.room;
     svg("rect", { class: now ? "cell now" : "cell", x: px(r) - 15, y: py(r) - 11, width: 30, height: 22, rx: 2 }, map, r.title);
   }
 }
 
+// The painting of the room. In the dark, or when its file is missing, there is none.
+function look(here) {
+  const view = $id("view"), file = here ? "rooms/" + here.id.split(".").pop() + ".jpg" : "";
+  if (view.dataset.file === file) return;
+  view.dataset.file = file;
+  view.hidden = true;
+  if (!file) return view.removeAttribute("src");
+  view.alt = "Painting: " + here.title;
+  view.src = file;
+}
+$id("view").addEventListener("load", () => { $id("view").hidden = false; $id("log").scrollTop = $id("log").scrollHeight; });
+
 function refresh() {
   const seeing = lit(state), here = roomOf(state.room);
   document.body.classList.toggle("won", state.over === "won");
   draw();
+  look(seeing ? here : null);
   $id("where").textContent = seeing ? here.title : MSG.dark_title;
   $id("tally").textContent = score(state) + " of " + WORLD.maxScore + " points, " + state.moves + " moves";
   for (const b of $id("ways").children) b.disabled = !!state.over || (seeing && !here.exits.some(e => e.dir === b.dataset.say));
