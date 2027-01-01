@@ -11,6 +11,8 @@ function machine(seed) {
   for (let i = 0; i < m.length; i++) m[i] = parseInt(MEMORY.substr(2 * i, 2), 16);
   return { m, out: "", seed: seed >>> 0 || 1 };
 }
+// Called before each command. A game can go on from a copy of this memory with r_main_loop.
+function turn(z) { z.kept = z.m.slice(); }
 const getw = (z, at) => num(z.m[at & 0xffff] << 8 | z.m[(at & 0xffff) + 1]);
 function setw(z, at, v) { z.m[at & 0xffff] = v >> 8 & 255; z.m[(at & 0xffff) + 1] = v & 255; }
 const get = (z, t, i) => getw(z, t + 2 * i), getb = (z, t, i) => z.m[t + i & 0xffff];
@@ -72,7 +74,7 @@ function printb(z, at) { for (const w in WORDS) if (WORDS[w] === at) z.out += w;
 function crlf(z) { z.out += "\n"; }
 function ignore() {}
 
-// The same numbers as in the Blood game, so that the two can be compared. A negative `n` starts a new row.
+// A seed gives the same numbers each time, for tests. A negative `n` starts a new row.
 function random(z, n) {
   if (n <= 0) { z.seed = -n || 1; return 0; }
   z.seed = (Math.imul(z.seed, 1103515245) + 12345) & 0x7fffffff;

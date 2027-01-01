@@ -1,0 +1,34 @@
+%note% The game as one static page. It loads nothing else, and keeps the game in localStorage.
+%file:index.html%
+<!DOCTYPE html>
+<!-- Made by xfg from the Zork I source, Copyright (c) 2025 Microsoft, MIT license. Change the templates, not this file. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zork I, from the source</title>
+<style>
+%include:page/style%
+</style>
+</head>
+<body>
+<header><strong id="where"></strong><span id="tally"></span></header>
+<section id="log" aria-live="polite" aria-label="Story"></section>
+<form id="ask" autocomplete="off">
+  <label for="say">&gt;</label>
+  <input id="say" aria-label="Command" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+</form>
+<nav id="keys"></nav>
+<script>
+"use strict";
+%include:js/data%
+%include:js/runtime%
+%include:js/routines%
+</script>
+<script>
+"use strict";
+%include:page/page%
+</script>
+</body>
+</html>
+%endfile%

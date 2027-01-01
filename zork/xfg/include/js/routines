@@ -490,6 +490,7 @@ function* r_main_loop(z, argc) {
 }
 function* r_main_loop_1(z, argc) {
   let l_icnt = 0, l_ocnt = 0, l_num = 0, l_cnt = 0, l_obj = 0, l_tbl = 0, l_v = 0, l_ptbl = 0, l_obj1 = 0, l_tmp = 0, l_o = 0, l_i = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0, t17 = 0, t18 = 0, t19 = 0, t20 = 0, t21 = 0, t22 = 0, t23 = 0, t24 = 0, t25 = 0, t26 = 0, t27 = 0, t28 = 0, t29 = 0, t30 = 0, t31 = 0, t32 = 0;
+  turn(z);
   l_cnt = 0;
   l_obj = 0;
   l_ptbl = 1;

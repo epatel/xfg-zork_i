@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compiles the ZIL source in SOURCE_DIR to xfg templates with the same program in JavaScript and Blood.
+"""Compiles the ZIL source in SOURCE_DIR to xfg templates with the program in JavaScript.
 
 Usage: python3 zil.py SOURCE_DIR TEMPLATE_DIR
 
@@ -509,7 +509,7 @@ class Model(Str):
 
 
 class Routine:
-    """Turns one routine into statements that both languages have:
+    """Turns one routine into simple statements:
 
     ("set", variable, expression), ("do", function, arguments), ("call", variable, routine, arguments),
     ("apply", variable, arguments), ("if", condition, block, block), ("loop", block), ("break",), ("continue",),
@@ -918,6 +918,8 @@ class JavaScript:
         own = [v for v in r.vars.values() if v not in r.params]
         if own:
             yield "  let " + ", ".join(v + " = 0" for v in own) + ";"
+        if name == "MAIN-LOOP-1":
+            yield "  turn(z);"
         yield from self.statements(c, r.block, "  ")
         yield "}"
 

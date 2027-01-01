@@ -1,0 +1,29 @@
+open mailbox
+read leaflet
+north
+east
+open window
+in
+take all
+open sack
+west
+take lantern
+take sword
+move rug
+open trap door
+turn on lantern
+down
+north
+attack troll with sword
+attack troll with sword
+attack troll with sword
+attack troll with sword
+attack troll with sword
+attack troll with sword
+save
+look
+inventory
+restore
+east
+score
+diagnose

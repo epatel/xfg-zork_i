@@ -1,0 +1,135 @@
+%answers%
+%note% The page around the game. AUTO is written before each command, and SAVE is what the SAVE command keeps.
+const AUTO = "zork1:auto", SAVE = "zork1:save", KEEP = 200;
+const $id = id => document.getElementById(id);
+const store = {
+  get(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } },
+  set(key, x) { try { localStorage.setItem(key, JSON.stringify(x)); return true; } catch { return false; } },
+};
+// A copy of the memory only fits the game that it came from.
+const VERSION = [...MEMORY].reduce((h, c) => Math.imul(h, 31) + c.charCodeAt(0) | 0, 7) + "/" + TEXTS.length;
+const pack = m => ({ version: VERSION, memory: btoa(String.fromCharCode(...m)) });
+function unpack(x) {
+  if (!x || x.version !== VERSION || typeof x.memory !== "string") return null;
+  try {
+    const m = Uint8Array.from(atob(x.memory), c => c.charCodeAt(0));
+    return m.length === MEMORY.length / 2 ? m : null;
+  } catch { return null; }
+}
+
+let z, run, over = false, log = [];   // log: [kind, text]
+const typed = [];
+let back = 0;
+
+function show([kind, text]) {
+  const p = document.createElement("p");
+  if (kind) p.className = kind;
+  p.textContent = text;
+  $id("log").append(p);
+}
+function tell(kind, text) {
+  if (!text) return;
+  log.push([kind, text]);
+  show(log[log.length - 1]);
+}
+function bottom() { $id("log").scrollTop = $id("log").scrollHeight; }
+
+// Runs until the game wants a line.
+function go(give) {
+  try {
+    for (;;) {
+      const r = run.next(give);
+      if (r.value === "save") give = store.set(SAVE, pack(z.m)) ? 1 : 0;
+      else if (r.value === "restore") {
+        const m = unpack(store.get(SAVE));
+        if (m) z.m.set(m);
+        give = m ? 1 : 0;
+      } else if (r.value === "read") break;
+      else if (r.done) { over = true; break; }
+      else give = 1;
+    }
+  } catch (e) {
+    if (!(e instanceof Stop)) { tell("note", "The game stopped with an error: " + e.message); over = true; throw e; }
+    if (e.why === "restart") return begin();
+    over = true;
+  } finally { flush(); }
+}
+function flush() {
+  const text = z.out.replace(/\n?>\s*$/, "").trim();
+  z.out = "";
+  tell("", text);
+  if (over) tell("note", "The game is over. Press New game to start again.");
+  log = log.slice(-KEEP);
+  store.set(AUTO, over ? { log } : { ...pack(z.kept || z.m), log });
+  $id("where").textContent = TEXTS[getw(z, AT.names + 2 * glob(z, AT.here))] || "";
+  $id("tally").textContent = "Score " + glob(z, AT.score) + ", moves " + glob(z, AT.moves);
+  bottom();
+}
+function fresh() { return machine(crypto.getRandomValues(new Uint32Array(1))[0] >>> 1); }
+function begin() {
+  z = fresh();
+  over = false;
+  log = [];
+  $id("log").replaceChildren();
+  run = r_go(z, 0);
+  go();
+}
+function resume() {
+  const old = store.get(AUTO), m = unpack(old);
+  if (!m || !Array.isArray(old.log)) return false;
+  z = fresh();
+  z.m.set(m);
+  log = old.log;
+  log.forEach(show);
+  run = r_main_loop(z, 0);
+  go();
+  return true;
+}
+function play(line) {
+  if (over) return;
+  tell("said", "> " + line);
+  go(line);
+}
+
+const KEYS = [["N", "north"], ["S", "south"], ["E", "east"], ["W", "west"], ["NE", "ne"], ["NW", "nw"], ["SE", "se"], ["SW", "sw"],
+  ["Up", "up"], ["Down", "down"], ["In", "in"], ["Out", "out"], ["Look", "look"], ["Carrying", "inventory"], ["Save", "save"], ["Restore", "restore"]];
+function key(words, act) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = words;
+  b.addEventListener("click", act);
+  $id("keys").append(b);
+  return b;
+}
+for (const [words, line] of KEYS) key(words, () => play(line));
+// A second press within four seconds starts again, so that one wrong tap does not lose the game.
+const again = key("New game", () => {
+  if (over || again.dataset.sure) { delete again.dataset.sure; again.textContent = "New game"; return begin(); }
+  again.dataset.sure = "1";
+  again.textContent = "Sure?";
+  setTimeout(() => { delete again.dataset.sure; again.textContent = "New game"; }, 4000);
+});
+
+$id("ask").addEventListener("submit", e => {
+  e.preventDefault();
+  const line = $id("say").value.trim();
+  if (!line) return;
+  typed.push(line);
+  back = typed.length;
+  $id("say").value = "";
+  play(line);
+});
+$id("say").addEventListener("keydown", e => {
+  if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+  e.preventDefault();
+  back = Math.max(0, Math.min(typed.length, back + (e.key === "ArrowUp" ? -1 : 1)));
+  e.target.value = typed[back] || "";
+});
+// The keyboard of a tablet covers the page without making it smaller, so the page does that itself.
+if (window.visualViewport) visualViewport.addEventListener("resize", () => {
+  document.documentElement.style.setProperty("--h", visualViewport.height + "px");
+  scrollTo(0, 0);
+  bottom();
+});
+if (!resume()) begin();
+if (matchMedia("(pointer: fine)").matches) $id("say").focus();

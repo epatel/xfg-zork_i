@@ -1,5 +1,5 @@
 #!/bin/sh
-# Converts the ZIL source in zork1/ to zork/xfg/model.xfg, and writes zork/out/. Needs the clone:
+# Converts the ZIL source in zork1/ to zork/xfg/model.xfg, and writes zork/out/: index.html is the game, and map.html shows the conversion. Needs the clone:
 #   git clone https://github.com/historicalsource/zork1 zork1
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
