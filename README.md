@@ -7,8 +7,8 @@ makes two games.
 
 | Game | What it is | Play |
 |---|---|---|
-| **Saltglass** | A new, short adventure about a dead lighthouse, written for this demo | [In the browser](https://epatel.github.io/xfg-zork_i/saltglass/), or in the terminal |
-| **Zork I** | The classic from Infocom, converted from its published source | [In the browser](https://epatel.github.io/xfg-zork_i/zork/) |
+| **Saltglass** | A new, short adventure about a dead lighthouse, written for this demo | [In the browser](https://epatel.github.io/xfg-adventures/saltglass/), or in the terminal |
+| **Zork I** | The classic from Infocom, converted from its published source | [In the browser](https://epatel.github.io/xfg-adventures/zork/) |
 
 You type what you want to do, such as `OPEN MAILBOX` or `NORTH`. The **Hint** button tells you what to try next. It works in
 every room, and depends on what you have done so far. The browser remembers your game when you close the page.
