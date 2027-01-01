@@ -121,8 +121,16 @@ Both `win.txt` files are full solutions. Don't read them if you want to play.
 
 ## Paintings
 
-They are in `saltglass/art/` and `zork/art/`, and were made with `tai image`. In `zork/art/`,
-`prompts.txt` says what is on each, and `paint.sh` paints them again. The games also work without paintings.
+All the paintings are made by AI, on a local Tiiny device, with the command `tai image`.
+
+| Model | What it made |
+|---|---|
+| `Z-Image-Turbo` | All the paintings, from a text for each room and one text for the style: an oil painting with loose brushstrokes |
+| `flux-3-image-klein` | Changes to four of them: the open hatch and the lit lamp in Saltglass, and the boarded door and the small window of the house in Zork I |
+
+They are 1216 x 832 pixels, and were then saved as JPG. They are in `saltglass/art/` and `zork/art/`, and the one at the top
+of this page is in `site/`. For Zork I, `zork/art/prompts.txt` has the texts, and `zork/art/paint.sh` paints them again. The
+games also work without paintings.
 
 ## Website
 
