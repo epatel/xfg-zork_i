@@ -1,0 +1,360 @@
+# All 19 treasures and the end of Zork I. Play it with walk.js, which explains the =>.
+# The egg, and the house
+n
+n
+u => Up a Tree
+take egg => Taken
+d
+s
+e
+open window => far enough
+in => Kitchen
+open sack
+take garlic => Taken
+w => Living Room
+open case
+take lamp => Taken
+take sword => Taken
+turn on lamp => now on
+e
+u => Attic
+take rope => Taken
+take knife => Taken
+d
+w
+drop knife
+drop garlic
+drop egg
+move rug => trap door
+open trap door => staircase
+d => Cellar
+n => Troll Room
+attack troll with sword =>* black fog
+drop sword
+drop rope
+# The painting, and home through the chimney
+s
+s
+e => Gallery
+take painting => Taken
+n => Studio
+u => Kitchen
+w
+put painting in case => Done
+# The maze, the cyclops and the thief. He opens the egg when nobody looks
+take egg
+take knife
+open trap door
+d
+n
+w
+s
+e
+u
+take coins => Taken
+take key => Taken
+sw
+e
+s
+se => Cyclops Room
+ulysses => flees
+u => Treasure Room
+give egg to thief => taken aback
+d
+e => Strange Passage
+e => Living Room
+put coins in case => Done
+w
+w
+wait
+wait
+u => Treasure Room
+attack thief with knife =>* black fog
+take chalice => Taken
+take egg => Taken
+d
+e
+e
+put chalice in case => Done
+drop knife
+drop key
+# The bird, for the bauble
+take canary => Taken
+put egg in case => Done
+e
+e
+n
+n => Forest Path
+wind canary => bauble
+take bauble => Taken
+s
+e
+w
+w
+put bauble in case => Done
+put canary in case => Done
+# The dam. The trap door was shut behind you again
+take garlic => Taken
+open trap door
+d => Cellar
+n
+take rope => Taken
+e
+n
+ne
+e => Dam
+n => Dam Lobby
+take matches => Taken
+n => Maintenance Room
+take wrench => Taken
+take screwdriver => Taken
+push yellow button => Click
+s
+s
+turn bolt with wrench => sluice gates open
+drop wrench
+s
+sw
+s => Round Room
+drop screwdriver
+drop garlic
+# The temple, and the land of the dead
+se
+e => Dome Room
+tie rope to railing => drops over the side
+d => Torch Room
+take torch => Taken
+turn off lamp => now off
+s => Temple
+take bell => Taken
+s => Altar
+take candles => Taken
+take book => Taken
+d
+d => Entrance to Hades
+ring bell => red hot
+take candles
+light match => starts to burn
+light candles with match => lit
+read book => Begone
+drop book
+drop candles
+drop matches
+s => Land of the Dead
+take skull => Taken
+n
+u
+n => Mirror Room
+n
+n => Round Room
+drop lamp
+se
+e
+d
+s
+e => Egyptian Room
+take coffin => Taken
+w
+s
+pray => Forest
+e
+s
+e
+w
+w => Living Room
+open coffin => sceptre
+take sceptre => Taken
+put coffin in case => Done
+put skull in case => Done
+# The rainbow
+e
+e
+e
+e => Canyon View
+d
+d
+n => End of Rainbow
+wave sceptre => solid
+take pot => Taken
+sw
+u
+u
+nw
+w
+w
+w
+put pot in case => Done
+put sceptre in case => Done
+# The reservoir is empty now. The river
+d
+n
+e
+n
+ne
+n => Reservoir
+n => Reservoir North
+take pump => Taken
+s
+s
+e
+d => Dam Base
+inflate plastic with pump => inflates
+drop pump
+get in boat => magic boat
+launch => Frigid River
+wait =>* buoy
+take buoy => Taken
+e => Sandy Beach
+get out
+take shovel => Taken
+ne => Sandy Cave
+dig sand with shovel =>* scarab
+take scarab => Taken
+drop shovel
+sw
+open buoy => emerald
+take emerald => Taken
+drop buoy
+s
+s => Aragain Falls
+w => On the Rainbow
+w => End of Rainbow
+sw
+u
+u
+nw
+w
+w
+w
+put emerald in case => Done
+put scarab in case => Done
+# The loud room
+d
+n
+e
+e => Round Room
+e => Loud Room
+echo => acoustics
+take bar => Taken
+w
+n
+n
+ne
+n
+take trunk => Taken
+n
+n => Atlantis Room
+take trident => Taken
+u
+n => Mirror Room
+n
+w => Slide Room
+d => Cellar
+u
+put bar in case => Done
+put trunk in case => Done
+put trident in case => Done
+# The mine. The torch must not come near the gas
+d
+n
+e
+e
+take screwdriver => Taken
+take garlic => Taken
+take lamp => Taken
+s
+s => Mirror Room
+rub mirror => rumble
+n
+w
+n => Mine Entrance
+w
+n => Bat Room
+take figurine => Taken
+e => Shaft Room
+turn on lamp => now on
+put torch in basket => Done
+put screwdriver in basket => Done
+n
+d => Gas Room
+take bracelet => Taken
+e
+ne
+se
+sw
+d
+d => Ladder Bottom
+s
+take coal => Taken
+n
+u
+u
+n
+e
+s
+n
+u
+s => Shaft Room
+put coal in basket => Done
+lower basket => lowered
+n
+d
+e
+ne
+se
+sw
+d
+d
+w => Timber Room
+drop all
+w => Drafty Room
+take coal
+take screwdriver
+take torch => Taken
+s => Machine Room
+open lid => opens
+put coal in machine => Done
+close lid => closes
+turn switch with screwdriver => comes to life
+open lid => diamond
+take diamond => Taken
+n
+put torch in basket => Done
+put screwdriver in basket => Done
+put diamond in basket => Done
+e => Timber Room
+take lamp => Taken
+take bracelet => Taken
+take figurine => Taken
+take garlic => Taken
+e
+u
+u
+n
+e
+s
+n
+u
+s => Shaft Room
+raise basket => raised
+take diamond => Taken
+take torch => Taken
+w
+s
+e
+s => Slide Room
+d => Cellar
+u
+put diamond in case => Done
+put torch in case => Done
+put bracelet in case => Done
+put figurine in case => Done
+score => 350
+# The barrow
+take map => Taken
+e
+e
+n
+w => West of House
+sw => Stone Barrow
+in => Inside the Barrow

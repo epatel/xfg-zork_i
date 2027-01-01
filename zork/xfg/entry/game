@@ -5,5 +5,5 @@
 %include:js/data%
 %include:js/runtime%
 %include:js/routines%
-module.exports = { AT, Stop, machine, glob, start: z => r_go(z, 0) };
+module.exports = { AT, WORDS, Stop, machine, glob, start: z => r_go(z, 0), resume: z => r_main_loop(z, 0) };
 %endfile%
