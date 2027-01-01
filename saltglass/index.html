@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<!-- Made by xfg. Change the model or the templates in web/, not this file. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saltglass</title>
+<meta name="description" content="An adventure below the light">
+<style>
+:root { color-scheme: light dark; --salt: #edf1ef; --ink: #1b3039; --soft: #587079; --rock: #c9d4d2; --sea: #a9c3c8; --wax: #a8352b; --lamp: #e9b23c; --room: #fbfcfb; }
+@media (prefers-color-scheme: dark) {
+  :root { --salt: #13232b; --ink: #dfe9e7; --soft: #8fa6ab; --rock: #20353e; --sea: #1b4450; --wax: #ef8a78; --lamp: #f4c65b; --room: #2c4650; }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--salt); color: var(--ink); font: 18px/1.55 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+main { display: grid; grid-template: "log side" 1fr "ask side" auto / minmax(0, 1fr) 21rem; gap: 0 3rem; height: 100dvh; max-width: 72rem; margin: 0 auto; padding: 0 1.5rem; }
+#log { grid-area: log; overflow-y: auto; padding: 2rem .5rem 1rem 0; }
+#log > div { max-width: 62ch; margin-bottom: 1.3rem; }
+#log p { margin: 0 0 .6rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+#log .said { color: var(--wax); font-style: italic; }
+#log .room { font-weight: 700; font-size: 1.15rem; margin-bottom: .1rem; }
+#log h1 { font-size: 3.2rem; font-weight: 400; line-height: 1.05; margin: 0 0 .2rem; }
+form { grid-area: ask; display: flex; gap: .6rem; align-items: baseline; border-top: 2px solid var(--ink); padding: .8rem 0 1.2rem; }
+form label { color: var(--wax); }
+input { flex: 1; min-width: 0; border: 0; background: none; color: inherit; font: inherit; padding: .2rem; }
+input:focus { outline: none; }
+form:focus-within { border-color: var(--wax); }
+button { font: inherit; font-size: .9rem; color: inherit; background: var(--room); border: 1px solid var(--soft); border-radius: 3px; padding: .3rem .5rem; cursor: pointer; }
+button:disabled { opacity: .35; cursor: default; }
+button:focus-visible { outline: 3px solid var(--lamp); outline-offset: 1px; }
+aside { grid-area: side; padding: 2rem 0 1.2rem; overflow-y: auto; font-size: .95rem; }
+svg { display: block; width: 100%; height: auto; }
+svg .sea { fill: var(--sea); } svg .rock { fill: var(--rock); } svg .tower { fill: none; stroke: var(--soft); stroke-width: 1.5; }
+svg .way { stroke: var(--ink); stroke-width: 3; }
+svg .cell { fill: var(--room); stroke: var(--ink); stroke-width: 1.5; }
+svg .now { fill: var(--wax); }
+svg .beam { fill: var(--lamp); opacity: 0; }
+.won svg .beam { opacity: .75; animation: sweep 6s ease-in-out infinite; transform-origin: 196px 30px; }
+@keyframes sweep { 50% { transform: scaleX(-1); } }
+#where { margin: .7rem 0 0; font-weight: 700; } #tally { margin: 0; color: var(--soft); }
+#ways { display: grid; grid-template-columns: repeat(3, 1fr); gap: .35rem; margin: 1rem 0; }
+#bag { margin: .2rem 0 1rem; padding: 0; list-style: none; } #bag li { border-bottom: 1px solid var(--rock); padding: .2rem 0; }
+#tools { display: flex; flex-wrap: wrap; gap: .35rem; }
+@media (max-width: 760px) {
+  main { grid-template: "side" auto "log" minmax(0, 1fr) "ask" auto / minmax(0, 1fr); padding: 0 1rem; }
+  aside { display: grid; grid-template-columns: 9.5rem 1fr; gap: 0 1rem; padding: .8rem 0 .4rem; border-bottom: 1px solid var(--rock); font-size: .85rem; }
+  aside svg { grid-row: 1 / 4; } #where { margin: 0; } #ways { margin: .4rem 0 0; } #bag, #carry { display: none; } #tools { grid-column: 1 / 3; margin-top: .4rem; }
+  #log { padding-top: 1rem; } #log h1 { font-size: 2.3rem; }
+}
+@media (prefers-reduced-motion: reduce) { .won svg .beam { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <section id="log" aria-live="polite" aria-label="Story"></section>
+  <form id="ask" autocomplete="off">
+    <label for="say">What now?</label>
+    <input id="say" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+  </form>
+  <aside>
+    <svg id="map" viewBox="0 0 330 270" role="img" aria-label="A cut through the island, with the places you have seen"></svg>
+    <div><p id="where"></p><p id="tally"></p></div>
+    <div id="ways"></div>
+    <div id="carry">Carrying<ul id="bag"></ul></div>
+    <div id="tools">
+      <button type="button" data-say="look">Look</button>
+      <button type="button" data-say="undo">Undo</button>
+      <button type="button" data-say="save">Save</button>
+      <button type="button" data-say="restore">Restore</button>
+      <button type="button" data-say="help">Help</button>
+    </div>
+  </aside>
+</main>
+<script id="game">
+"use strict";
+const WORLD = {
+  id: "saltglass", title: "Saltglass", tagline: "An adventure below the light",
+  intro: "For a hundred and nine years the light on Carrow Skerry turned every night. Eleven nights ago it stopped. The harbour board has sent a boat, and the boat has sent you, and now the boat is a smudge going home.\n\nSomebody has to put the light back. Type HELP if you are new to this.",
+  start: "rooms.shingle", light: "items.lantern", lightFlag: "flags.lantern_lit", maxScore: 115,
+  articles: ["the", "a", "an", "my", "some"], prepositions: ["with", "using", "on", "onto", "in", "into", "to", "at", "from", "under"],
+  rooms: [
+    { id: "rooms.shingle", x: 1, y: 2, dark: false, title: "Shingle Landing", text: "Grey stones, graded by the sea from eggs to loaves. A bank of very white sand lies above the tide line. Rock pools glitter to the west, and a path climbs east towards the lighthouse.",
+      exits: [
+        { dir: "west", to: "rooms.pools", needs: [], blocked: "You can't go that way yet." },
+        { dir: "east", to: "rooms.yard", needs: [], blocked: "You can't go that way yet." },
+      ],
+      extras: [
+        { needs: ["flags.sand_dug"], unless: [], text: "There is a neat hole in the sand bank." },
+      ] },
+    { id: "rooms.pools", x: 0, y: 2, dark: false, title: "Rock Pools", text: "The tide has left a dozen small, complete worlds here. In the deepest sits an anemone as wide as a dinner plate, the red of sealing wax. The landing is back to the east.",
+      exits: [
+        { dir: "east", to: "rooms.shingle", needs: [], blocked: "You can't go that way yet." },
+      ],
+      extras: [
+      ] },
+    { id: "rooms.yard", x: 2, y: 2, dark: false, title: "Keeper's Yard", text: "The tower goes up and up, white on the weather side and green on the other. Its oak door is to the east. A tarred shed leans to the north, out of the wind, and the path drops west to the landing.",
+      exits: [
+        { dir: "west", to: "rooms.shingle", needs: [], blocked: "You can't go that way yet." },
+        { dir: "north", to: "rooms.shed", needs: [], blocked: "You can't go that way yet." },
+        { dir: "east", to: "rooms.hall", needs: ["flags.door_open"], blocked: "The oak door is locked, and was built with storms in mind." },
+      ],
+      extras: [
+        { needs: ["flags.door_open"], unless: [], text: "The door stands open." },
+      ] },
+    { id: "rooms.shed", x: 2, y: 1, dark: false, title: "Tarred Shed", text: "Coils of rope, a workbench, and the outline of every tool painted on the wall behind it. Most of the outlines are empty. The yard is south.",
+      exits: [
+        { dir: "south", to: "rooms.yard", needs: [], blocked: "You can't go that way yet." },
+      ],
+      extras: [
+      ] },
+    { id: "rooms.hall", x: 3, y: 2, dark: false, title: "Foot of the Tower", text: "A round room with a round echo. Iron steps wind up the wall. An archway leads east to the keeper's kitchen, the yard is west, and in the middle of the floor is an iron hatch.",
+      exits: [
+        { dir: "west", to: "rooms.yard", needs: [], blocked: "You can't go that way yet." },
+        { dir: "east", to: "rooms.kitchen", needs: [], blocked: "You can't go that way yet." },
+        { dir: "up", to: "rooms.landing", needs: [], blocked: "You can't go that way yet." },
+        { dir: "down", to: "rooms.stair", needs: ["flags.hatch_open"], blocked: "The iron hatch is shut." },
+      ],
+      extras: [
+        { needs: ["flags.hatch_open"], unless: [], text: "The hatch is open, and cold air leans out of it." },
+      ] },
+    { id: "rooms.kitchen", x: 4, y: 2, dark: false, title: "Kitchen", text: "One chair, one cup, one plate, all washed. Whoever lived here did not leave in a hurry. The tower is back to the west.",
+      exits: [
+        { dir: "west", to: "rooms.hall", needs: [], blocked: "You can't go that way yet." },
+      ],
+      extras: [
+      ] },
+    { id: "rooms.landing", x: 3, y: 1, dark: false, title: "Clockwork Landing", text: "Halfway up, the stair makes room for a machine: a drum, a chain and a train of brass gears taller than you are. It turns the light, when there is a light. The steps go on up, and back down.",
+      exits: [
+        { dir: "up", to: "rooms.lamproom", needs: [], blocked: "You can't go that way yet." },
+        { dir: "down", to: "rooms.hall", needs: [], blocked: "You can't go that way yet." },
+      ],
+      extras: [
+        { needs: ["flags.clock_wound"], unless: [], text: "The gears tick round, unhurried." },
+      ] },
+    { id: "rooms.lamproom", x: 3, y: 0, dark: false, title: "Lamp Room", text: "Glass all around, and sea all around the glass. The great lamp stands in the middle on its turntable. A low door opens east onto the gallery. The steps go down.",
+      exits: [
+        { dir: "down", to: "rooms.landing", needs: [], blocked: "You can't go that way yet." },
+        { dir: "east", to: "rooms.gallery", needs: [], blocked: "You can't go that way yet." },
+      ],
+      extras: [
+        { needs: [], unless: ["flags.lens_set"], text: "Where its lens should be there is an empty brass ring." },
+        { needs: ["flags.lens_set"], unless: [], text: "The new lens sits in its ring and bends the whole horizon upside down." },
+      ] },
+    { id: "rooms.gallery", x: 4, y: 0, dark: false, title: "Gallery", text: "A narrow iron walk, a rail, and a great deal of air. From here you can see what a ship would see of you, which is nothing. The lamp room is west.",
+      exits: [
+        { dir: "west", to: "rooms.lamproom", needs: [], blocked: "You can't go that way yet." },
+      ],
+      extras: [
+      ] },
+    { id: "rooms.stair", x: 3, y: 3, dark: true, title: "Under the Hatch", text: "Steps cut into the rock, worn hollow in the middle. Here and there one is missing altogether. They lead up to the hatch, and a passage runs east towards a smell of old grease.",
+      exits: [
+        { dir: "up", to: "rooms.hall", needs: [], blocked: "You can't go that way yet." },
+        { dir: "east", to: "rooms.pumps", needs: [], blocked: "You can't go that way yet." },
+      ],
+      extras: [
+      ] },
+    { id: "rooms.pumps", x: 4, y: 3, dark: true, title: "Pump Room", text: "A beam pump fills the cave like a sleeping animal. The passage goes back west, and a ramp goes down.",
+      exits: [
+        { dir: "west", to: "rooms.stair", needs: [], blocked: "You can't go that way yet." },
+        { dir: "down", to: "rooms.works", needs: ["flags.drained"], blocked: "Three steps down the ramp there is black water, and it is very cold." },
+      ],
+      extras: [
+        { needs: [], unless: ["flags.wheel_on"], text: "A bare iron spindle sticks out of the pump's valve chest." },
+        { needs: ["flags.wheel_on"], unless: [], text: "The red wheel is on the pump's valve spindle." },
+        { needs: [], unless: ["flags.drained"], text: "The ramp is flooded almost to the top." },
+        { needs: ["flags.drained"], unless: [], text: "The pump nods slowly, and the ramp is wet but clear." },
+      ] },
+    { id: "rooms.works", x: 4, y: 4, dark: true, title: "Glassworks", text: "So this is where the lenses came from. A brick furnace squats against the rock with a crucible in its crown, and an iron lever beside it tips the crucible into a round mould. The ramp leads up, a tiled door is east, and a low tunnel goes west.",
+      exits: [
+        { dir: "up", to: "rooms.pumps", needs: [], blocked: "You can't go that way yet." },
+        { dir: "east", to: "rooms.office", needs: [], blocked: "You can't go that way yet." },
+        { dir: "west", to: "rooms.gullet", needs: [], blocked: "You can't go that way yet." },
+      ],
+      extras: [
+        { needs: ["flags.furnace_lit"], unless: [], text: "The furnace roars, and the walls sweat." },
+      ] },
+    { id: "rooms.office", x: 5, y: 4, dark: true, title: "Foreman's Office", text: "White tiles, a sloping desk and a row of pegs with nobody's coats. The water stood to the ceiling here, and it has left a skin of salt on everything. The glassworks is west.",
+      exits: [
+        { dir: "west", to: "rooms.works", needs: [], blocked: "You can't go that way yet." },
+      ],
+      extras: [
+      ] },
+    { id: "rooms.gullet", x: 3, y: 4, dark: true, title: "The Gullet", text: "The tunnel narrows until you have to walk with your shoulders turned. East is the glassworks. To the west something sparkles.",
+      exits: [
+        { dir: "east", to: "rooms.works", needs: [], blocked: "You can't go that way yet." },
+        { dir: "west", to: "rooms.vault", needs: ["flags.crab_fed"], blocked: "The crab raises one claw, slowly, the way a policeman would." },
+      ],
+      extras: [
+      ] },
+    { id: "rooms.vault", x: 2, y: 4, dark: true, title: "Salt Vault", text: "Your light goes into the walls and comes back from everywhere. The whole chamber is salt, clear as water, grown in cubes from the size of dice to the size of wardrobes. Openings lead east and west.",
+      exits: [
+        { dir: "east", to: "rooms.gullet", needs: [], blocked: "You can't go that way yet." },
+        { dir: "west", to: "rooms.cave", needs: [], blocked: "You can't go that way yet." },
+      ],
+      extras: [
+      ] },
+    { id: "rooms.cave", x: 1, y: 4, dark: true, title: "Sea Cave", text: "The sea breathes in and out through a slot in the rock. A chimney of wedged boulders climbs up towards the landing. You could get up that way, but the last drop means nobody could come down it. The vault is east.",
+      exits: [
+        { dir: "east", to: "rooms.vault", needs: [], blocked: "You can't go that way yet." },
+        { dir: "up", to: "rooms.shingle", needs: [], blocked: "You can't go that way yet." },
+      ],
+      extras: [
+      ] },
+  ],
+  items: [
+    { id: "items.driftwood", name: "driftwood branch", article: "a", words: ["driftwood", "branch", "stick", "wood"], text: "As long as your arm, bone dry and silver with age. It would burn like paper.", first: "A branch of driftwood lies across the stones.",
+      start: "rooms.shingle",
+      fixed: false, listed: true, points: 0,
+      states: [
+      ] },
+    { id: "items.sandbank", name: "sand bank", article: "a", words: ["sand", "bank"], text: "Fine, white and clean. Somebody has carried it off by the bucket, years ago; the old cuts still show.", first: "",
+      start: "rooms.shingle",
+      fixed: true, listed: false, points: 0,
+      states: [
+      ] },
+    { id: "items.anemone", name: "anemone", article: "an", words: ["anemone", "red"], text: "Its arms wave in no current at all. Among them, held quite firmly, is an iron key.", first: "",
+      start: "rooms.pools",
+      fixed: true, listed: false, points: 0,
+      states: [
+        { needs: ["flags.anemone_shut"], unless: [], text: "It has closed up like a fist and is not receiving visitors." },
+      ] },
+    { id: "items.key", name: "iron key", article: "an", words: ["iron", "key"], text: "Heavy, plain and only a little digested.", first: "",
+      start: "",
+      fixed: false, listed: true, points: 0,
+      states: [
+      ] },
+    { id: "items.door", name: "oak door", article: "an", words: ["oak", "door", "lock"], text: "Four inches of oak, and an iron lock that the salt has somehow spared.", first: "",
+      start: "rooms.yard",
+      fixed: true, listed: false, points: 0,
+      states: [
+        { needs: ["flags.door_open"], unless: [], text: "Open, and showing no sign of closing again." },
+      ] },
+    { id: "items.oilcan", name: "oil can", article: "an", words: ["oil", "can", "oilcan"], text: "A gallon can of whale-free lamp oil, it says, with a long spout. It is nearly full.", first: "An oil can stands on the workbench.",
+      start: "rooms.shed",
+      fixed: false, listed: true, points: 0,
+      states: [
+      ] },
+    { id: "items.spade", name: "spade", article: "a", words: ["spade", "shovel"], text: "Short in the handle and broad in the blade. White grains cling to it.", first: "A spade hangs in the one outline that is still filled.",
+      start: "rooms.shed",
+      fixed: false, listed: true, points: 0,
+      states: [
+      ] },
+    { id: "items.hatch", name: "iron hatch", article: "an", words: ["iron", "hatch", "hinges", "trapdoor"], text: "An iron plate with a ring in it. The hinges are one solid piece of rust.", first: "",
+      start: "rooms.hall",
+      fixed: true, listed: false, points: 0,
+      states: [
+        { needs: ["flags.hatch_open"], unless: [], text: "It leans back on its hinges over a dark stair." },
+        { needs: ["flags.hatch_oiled"], unless: [], text: "The hinges are black and dripping with oil." },
+      ] },
+    { id: "items.lantern", name: "storm lantern", article: "a", words: ["storm", "lantern"], text: "Brass and thick glass, made to be dropped. It is quite empty.", first: "A storm lantern hangs by the door.",
+      start: "rooms.hall",
+      fixed: false, listed: true, points: 0,
+      states: [
+        { needs: ["flags.lantern_lit"], unless: [], text: "It burns with a small, steady, yellow flame." },
+        { needs: ["flags.lantern_full"], unless: [], text: "Brass and thick glass, full of oil." },
+      ] },
+    { id: "items.matches", name: "tin of matches", article: "a", words: ["tin", "matches", "match"], text: "Dry, and more of them than you will ever need.", first: "A tin of matches sits by the stove.",
+      start: "rooms.kitchen",
+      fixed: false, listed: true, points: 0,
+      states: [
+      ] },
+    { id: "items.kipper", name: "kipper", article: "a", words: ["kipper", "fish"], text: "It has been smoked until no further harm could come to it.", first: "A single kipper hangs from a hook.",
+      start: "rooms.kitchen",
+      fixed: false, listed: true, points: 0,
+      states: [
+      ] },
+    { id: "items.logbook", name: "logbook", article: "a", words: ["logbook", "log", "book"], text: "The last page reads: \"Lens cracked in the frost. Cannot send for another, as they were only ever made HERE. Three parts white sand, one part vault salt, and a fierce heat. But the works are drowned and I am too old for the pump. Have gone to fetch somebody. Left the key with the red lady in the pools, who is ticklish.\"", first: "The keeper's logbook lies open on the table.",
+      start: "rooms.kitchen",
+      fixed: false, listed: true, points: 0,
+      states: [
+      ] },
+    { id: "items.clockwork", name: "clockwork", article: "the", words: ["clockwork", "clock", "gears", "drum", "chain", "machine"], text: "The chain has run right off the drum. There is a square hole where a crank would go.", first: "",
+      start: "rooms.landing",
+      fixed: true, listed: false, points: 0,
+      states: [
+        { needs: ["flags.clock_wound"], unless: [], text: "Wound tight, and ticking." },
+      ] },
+    { id: "items.wheel", name: "valve wheel", article: "a", words: ["valve", "wheel"], text: "A red iron wheel with a square hub. It belongs to something bigger.", first: "A red valve wheel is propping up one corner of the machine, for no good reason.",
+      start: "rooms.landing",
+      fixed: false, listed: true, points: 0,
+      states: [
+      ] },
+    { id: "items.lamp", name: "great lamp", article: "a", words: ["great", "lamp", "ring", "burner"], text: "A burner as big as a bucket, an oil tank, and a brass ring to hold the lens.", first: "",
+      start: "rooms.lamproom",
+      fixed: true, listed: false, points: 0,
+      states: [
+      ] },
+    { id: "items.feather", name: "white feather", article: "a", words: ["white", "feather"], text: "Longer than your forearm. You would like to meet the bird, from a distance.", first: "A long white feather is caught in the rail.",
+      start: "rooms.gallery",
+      fixed: false, listed: true, points: 5,
+      states: [
+      ] },
+    { id: "items.pump", name: "beam pump", article: "a", words: ["beam", "pump", "spindle", "chest"], text: "It runs on the fall of the tide, so it has been ready all this time. The valve spindle is square and has nothing on it.", first: "",
+      start: "rooms.pumps",
+      fixed: true, listed: false, points: 0,
+      states: [
+        { needs: ["flags.drained"], unless: [], text: "Up, pause, down. It could do this for another hundred years." },
+        { needs: ["flags.wheel_on"], unless: [], text: "The red wheel sits on the valve spindle as if it had never been away." },
+      ] },
+    { id: "items.fitted_wheel", name: "red wheel", article: "a", words: ["red", "valve", "wheel"], text: "It is on the spindle, and wants turning.", first: "",
+      start: "",
+      fixed: true, listed: false, points: 0,
+      states: [
+      ] },
+    { id: "items.water", name: "black water", article: "a", words: ["black", "water", "ramp"], text: "You can see the ramp going on down into it for a yard or so.", first: "",
+      start: "rooms.pumps",
+      fixed: true, listed: false, points: 0,
+      states: [
+        { needs: ["flags.drained"], unless: [], text: "Only puddles are left." },
+      ] },
+    { id: "items.furnace", name: "brick furnace", article: "a", words: ["brick", "furnace", "grate"], text: "The draught still pulls; you can feel it on your hand. The coal is damp and needs something dry under it.", first: "",
+      start: "rooms.works",
+      fixed: true, listed: false, points: 0,
+      states: [
+        { needs: ["flags.furnace_lit"], unless: [], text: "White at the heart. You don't look for long." },
+        { needs: ["flags.fuel_in"], unless: [], text: "Driftwood under coal: a fire waiting for a match." },
+      ] },
+    { id: "items.crucible", name: "crucible", article: "a", words: ["crucible", "pot", "crown"], text: "A clay pot, big enough for one lens and no more. It is empty.", first: "",
+      start: "rooms.works",
+      fixed: true, listed: false, points: 0,
+      states: [
+        { needs: ["flags.lens_cast"], unless: [], text: "Scraped clean by its last pour." },
+        { needs: ["flags.sand_in", "flags.salt_in"], unless: [], text: "Sand and salt, ready to become something better." },
+        { needs: ["flags.sand_in"], unless: [], text: "There is white sand in it, and room for something more." },
+        { needs: ["flags.salt_in"], unless: [], text: "There is a salt crystal in it, and room for something more." },
+      ] },
+    { id: "items.lever", name: "iron lever", article: "an", words: ["iron", "lever", "mould", "mold"], text: "Pull it, and the crucible tips into the mould.", first: "",
+      start: "rooms.works",
+      fixed: true, listed: false, points: 0,
+      states: [
+      ] },
+    { id: "items.crank", name: "brass crank", article: "a", words: ["brass", "crank", "handle"], text: "A cranked handle with a square end, stamped UPSTAIRS.", first: "A brass crank lies on the desk.",
+      start: "rooms.office",
+      fixed: false, listed: true, points: 0,
+      states: [
+      ] },
+    { id: "items.heron", name: "glass heron", article: "a", words: ["glass", "heron", "bird"], text: "Blown in one breath by somebody who had watched a lot of herons.", first: "On the highest shelf, quite unharmed, stands a small glass heron.",
+      start: "rooms.office",
+      fixed: false, listed: true, points: 5,
+      states: [
+      ] },
+    { id: "items.crab", name: "pale crab", article: "a", words: ["pale", "crab"], text: "White, blind and about the size of a sofa. Its feelers turn towards your pockets.", first: "A pale crab the size of a sofa is wedged across the way west.",
+      start: "rooms.gullet",
+      fixed: true, listed: true, points: 0,
+      states: [
+      ] },
+    { id: "items.crystal", name: "salt crystal", article: "a", words: ["salt", "crystal", "cube"], text: "A perfect cube, and so clear that you find its edges by touch.", first: "One loose salt crystal, the size of a loaf, has fallen from the wall.",
+      start: "rooms.vault",
+      fixed: false, listed: true, points: 0,
+      states: [
+      ] },
+    { id: "items.whistle", name: "silver whistle", article: "a", words: ["silver", "whistle"], text: "A bosun's whistle, engraved: CARROW, SECOND BOAT.", first: "Something silver winks in the wet gravel: a whistle.",
+      start: "rooms.cave",
+      fixed: false, listed: true, points: 5,
+      states: [
+      ] },
+    { id: "items.sand", name: "heap of sand", article: "a", words: ["heap", "sand", "white"], text: "White sand, tied up in your handkerchief.", first: "",
+      start: "",
+      fixed: false, listed: true, points: 0,
+      states: [
+      ] },
+    { id: "items.lens", name: "great lens", article: "a", words: ["great", "lens"], text: "Still warm. Everything seen through it looks closer, and slightly better than it is.", first: "",
+      start: "",
+      fixed: false, listed: true, points: 0,
+      states: [
+      ] },
+  ],
+  rules: [
+    { id: "rules.key_held", verbs: ["verbs.take", "verbs.poke", "verbs.pull"], thing: "items.anemone",
+      tool: "items.driftwood",
+      needs: [], unless: ["flags.anemone_shut"], say: "You draw the tip of the branch along its arms. The anemone shudders, lets go of everything it owns and snaps shut. An iron key settles on the stones.", sets: ["flags.anemone_shut"], clears: [],
+      brings: ["items.key"], gives: [], removes: [], points: 5, ends: "" },
+    { id: "rules.anemone_stings", verbs: ["verbs.take", "verbs.poke", "verbs.pull"], thing: "items.anemone",
+      tool: "",
+      needs: [], unless: ["flags.anemone_shut"], say: "It stings like a slammed drawer. You want something longer than a finger for this.", sets: [], clears: [],
+      brings: [], gives: [], removes: [], points: 0, ends: "" },
+    { id: "rules.unlock_door", verbs: ["verbs.unlock", "verbs.open", "verbs.put", "verbs.turn"], thing: "items.door",
+      tool: "items.key",
+      needs: [], unless: ["flags.door_open"], say: "The key turns as if it had been oiled yesterday. The door swings in.", sets: ["flags.door_open"], clears: [],
+      brings: [], gives: [], removes: [], points: 5, ends: "" },
+    { id: "rules.door_locked", verbs: ["verbs.open", "verbs.push", "verbs.pull"], thing: "items.door",
+      tool: "",
+      needs: [], unless: ["flags.door_open"], say: "Locked.", sets: [], clears: [],
+      brings: [], gives: [], removes: [], points: 0, ends: "" },
+    { id: "rules.dig_sand", verbs: ["verbs.dig", "verbs.take"], thing: "items.sandbank",
+      tool: "items.spade",
+      needs: [], unless: ["flags.sand_dug"], say: "You dig down to where it is cleanest, and tie a good heap of it into your handkerchief.", sets: ["flags.sand_dug"], clears: [],
+      brings: [], gives: ["items.sand"], removes: [], points: 5, ends: "" },
+    { id: "rules.sand_enough", verbs: ["verbs.dig", "verbs.take"], thing: "items.sandbank",
+      tool: "",
+      needs: ["flags.sand_dug"], unless: [], say: "You have had as much as your handkerchief will hold.", sets: [], clears: [],
+      brings: [], gives: [], removes: [], points: 0, ends: "" },
+    { id: "rules.sand_slips", verbs: ["verbs.dig", "verbs.take"], thing: "items.sandbank",
+      tool: "",
+      needs: [], unless: [], say: "It runs out between your fingers. The clean sand is further down.", sets: [], clears: [],
+      brings: [], gives: [], removes: [], points: 0, ends: "" },
+    { id: "rules.fill_lantern", verbs: ["verbs.fill", "verbs.oil", "verbs.put"], thing: "items.lantern",
+      tool: "items.oilcan",
+      needs: [], unless: ["flags.lantern_full"], say: "The lantern drinks a pint and looks better for it.", sets: ["flags.lantern_full"], clears: [],
+      brings: [], gives: [], removes: [], points: 0, ends: "" },
+    { id: "rules.light_lantern", verbs: ["verbs.light"], thing: "items.lantern",
+      tool: "items.matches",
+      needs: ["flags.lantern_full"], unless: ["flags.lantern_lit"], say: "The wick catches. A small yellow room opens up around you.", sets: ["flags.lantern_lit"], clears: [],
+      brings: [], gives: [], removes: [], points: 5, ends: "" },
+    { id: "rules.lantern_empty", verbs: ["verbs.light"], thing: "items.lantern",
+      tool: "items.matches",
+      needs: [], unless: ["flags.lantern_full"], say: "The wick glows, smokes and goes out. There is no oil in it.", sets: [], clears: [],
+      brings: [], gives: [], removes: [], points: 0, ends: "" },
+    { id: "rules.lantern_lit_already", verbs: ["verbs.light"], thing: "items.lantern",
+      tool: "",
+      needs: ["flags.lantern_lit"], unless: [], say: "It is already lit.", sets: [], clears: [],
+      brings: [], gives: [], removes: [], points: 0, ends: "" },
+    { id: "rules.douse_lantern", verbs: ["verbs.douse"], thing: "items.lantern",
+      tool: "",
+      needs: ["flags.lantern_lit"], unless: [], say: "You turn down the wick, and the flame goes.", sets: [], clears: ["flags.lantern_lit"],
+      brings: [], gives: [], removes: [], points: 0, ends: "" },
+    { id: "rules.oil_hatch", verbs: ["verbs.oil", "verbs.put", "verbs.fill"], thing: "items.hatch",
+      tool: "items.oilcan",
+      needs: [], unless: ["flags.hatch_oiled"], say: "You flood the hinges and wait. Something inside the rust says tick.", sets: ["flags.hatch_oiled"], clears: [],
+      brings: [], gives: [], removes: [], points: 0, ends: "" },
+    { id: "rules.open_hatch", verbs: ["verbs.open", "verbs.pull"], thing: "items.hatch",
+      tool: "",
+      needs: ["flags.hatch_oiled"], unless: ["flags.hatch_open"], say: "The hatch comes up with a long, low complaint. Below it, steps go down into the dark.", sets: ["flags.hatch_open"], clears: [],
+      brings: [], gives: [], removes: [], points: 5, ends: "" },
+    { id: "rules.hatch_stuck", verbs: ["verbs.open", "verbs.pull"], thing: "items.hatch",
+      tool: "",
+      needs: [], unless: ["flags.hatch_open"], say: "You heave until you see stars. The hinges are rusted solid.", sets: [], clears: [],
+      brings: [], gives: [], removes: [], points: 0, ends: "" },
+    { id: "rules.fit_wheel", verbs: ["verbs.put"], thing: "items.pump",
+      tool: "items.wheel",
+      needs: [], unless: [], say: "The square hub slides home on the spindle.", sets: ["flags.wheel_on"], clears: [],
+      brings: ["items.fitted_wheel"], gives: [], removes: ["items.wheel"], points: 0, ends: "" },
+    { id: "rules.turn_wheel", verbs: ["verbs.turn", "verbs.open", "verbs.push", "verbs.pull"], thing: "items.fitted_wheel",
+      tool: "",
+      needs: [], unless: ["flags.drained"], say: "One turn, two, and the great beam stirs. It dips its head, and somewhere far off water begins to fall. In ten minutes the ramp is clear.", sets: ["flags.drained"], clears: [],
+      brings: [], gives: [], removes: [], points: 10, ends: "" },
+    { id: "rules.feed_crab", verbs: ["verbs.give", "verbs.put"], thing: "items.crab",
+      tool: "items.kipper",
+      needs: [], unless: [], say: "The crab takes the kipper between two claws, with great delicacy, and backs away down a crack you would not have thought would hold a cat. The way west is open.", sets: ["flags.crab_fed"], clears: [],
+      brings: [], gives: [], removes: ["items.kipper", "items.crab"], points: 10, ends: "" },
+    { id: "rules.fight_crab", verbs: ["verbs.hit", "verbs.push", "verbs.poke"], thing: "items.crab",
+      tool: "",
+      needs: [], unless: [], say: "The crab considers this. Then it picks you up and puts you down again, very much harder.", sets: [], clears: [],
+      brings: [], gives: [], removes: [], points: 0, ends: "dead" },
+    { id: "rules.whistle_crab", verbs: ["verbs.blow"], thing: "items.whistle",
+      tool: "",
+      needs: [], unless: [], say: "One clear note, and after it, from a long way under the sea, another.", sets: [], clears: [],
+      brings: [], gives: [], removes: [], points: 0, ends: "" },
+    { id: "rules.lay_fire", verbs: ["verbs.put", "verbs.fill"], thing: "items.furnace",
+      tool: "items.driftwood",
+      needs: [], unless: [], say: "You snap the branch over your knee and build the pieces in under the coal.", sets: ["flags.fuel_in"], clears: [],
+      brings: [], gives: [], removes: ["items.driftwood"], points: 0, ends: "" },
+    { id: "rules.light_furnace", verbs: ["verbs.light"], thing: "items.furnace",
+      tool: "items.matches",
+      needs: ["flags.fuel_in"], unless: ["flags.furnace_lit"], say: "One match is enough. The driftwood goes up blue and green, the coal takes, and the draught begins to roar.", sets: ["flags.furnace_lit"], clears: [],
+      brings: [], gives: [], removes: [], points: 5, ends: "" },
+    { id: "rules.furnace_damp", verbs: ["verbs.light"], thing: "items.furnace",
+      tool: "items.matches",
+      needs: [], unless: ["flags.fuel_in"], say: "The damp coal puts out one match after another. It needs dry kindling.", sets: [], clears: [],
+      brings: [], gives: [], removes: [], points: 0, ends: "" },
+    { id: "rules.sand_in_crucible", verbs: ["verbs.put", "verbs.fill"], thing: "items.crucible",
+      tool: "items.sand",
+      needs: [], unless: [], say: "The sand slides into the crucible with a hiss.", sets: ["flags.sand_in"], clears: [],
+      brings: [], gives: [], removes: ["items.sand"], points: 0, ends: "" },
+    { id: "rules.salt_in_crucible", verbs: ["verbs.put", "verbs.fill"], thing: "items.crucible",
+      tool: "items.crystal",
+      needs: [], unless: [], say: "You lower the crystal in. It rings once against the clay.", sets: ["flags.salt_in"], clears: [],
+      brings: [], gives: [], removes: ["items.crystal"], points: 0, ends: "" },
+    { id: "rules.cast_lens", verbs: ["verbs.pull", "verbs.push"], thing: "items.lever",
+      tool: "",
+      needs: ["flags.furnace_lit", "flags.sand_in", "flags.salt_in"], unless: ["flags.lens_cast"], say: "The crucible tips, and a rope of light pours into the mould. You watch it go from white to gold to red to nothing, and then you see that the nothing is glass. A great lens lies in the mould.", sets: ["flags.lens_cast"], clears: [],
+      brings: ["items.lens"], gives: [], removes: [], points: 15, ends: "" },
+    { id: "rules.lever_idle", verbs: ["verbs.pull", "verbs.push"], thing: "items.lever",
+      tool: "",
+      needs: [], unless: [], say: "The crucible tips, finds it has nothing molten to offer, and tips back.", sets: [], clears: [],
+      brings: [], gives: [], removes: [], points: 0, ends: "" },
+    { id: "rules.wind_clock", verbs: ["verbs.turn", "verbs.put"], thing: "items.clockwork",
+      tool: "items.crank",
+      needs: [], unless: ["flags.clock_wound"], say: "Forty turns. The chain climbs back onto the drum, link by link, and the gears begin to tick. Above you something heavy starts to go round.", sets: ["flags.clock_wound"], clears: [],
+      brings: [], gives: [], removes: [], points: 10, ends: "" },
+    { id: "rules.set_lens", verbs: ["verbs.put"], thing: "items.lamp",
+      tool: "items.lens",
+      needs: [], unless: [], say: "The lens settles into the brass ring with a click that you feel in your teeth.", sets: ["flags.lens_set"], clears: [],
+      brings: [], gives: [], removes: ["items.lens"], points: 10, ends: "" },
+    { id: "rules.fill_lamp", verbs: ["verbs.fill", "verbs.oil", "verbs.put"], thing: "items.lamp",
+      tool: "items.oilcan",
+      needs: [], unless: ["flags.lamp_full"], say: "You pour until the tank is full. The can is a good deal lighter.", sets: ["flags.lamp_full"], clears: [],
+      brings: [], gives: [], removes: [], points: 0, ends: "" },
+    { id: "rules.light_lamp", verbs: ["verbs.light"], thing: "items.lamp",
+      tool: "items.matches",
+      needs: ["flags.lamp_full", "flags.lens_set", "flags.clock_wound"], unless: [], say: "The burner takes with a soft thump. The flame stands up, the lens gathers it, and a white beam walks out over the sea, further than you can follow, and comes round again. And again. Far out in the dusk a ship's horn answers, and after it, smaller, the boat that is bringing the old keeper home.", sets: [], clears: [],
+      brings: [], gives: [], removes: [], points: 15, ends: "won" },
+    { id: "rules.lamp_dry", verbs: ["verbs.light"], thing: "items.lamp",
+      tool: "items.matches",
+      needs: [], unless: ["flags.lamp_full"], say: "The tank is dry. The match burns down to your fingers.", sets: [], clears: [],
+      brings: [], gives: [], removes: [], points: 0, ends: "" },
+    { id: "rules.lamp_no_lens", verbs: ["verbs.light"], thing: "items.lamp",
+      tool: "items.matches",
+      needs: [], unless: ["flags.lens_set"], say: "It burns, but without a lens it is only a fire in a high place. You turn it down again.", sets: [], clears: [],
+      brings: [], gives: [], removes: [], points: 0, ends: "" },
+    { id: "rules.lamp_still", verbs: ["verbs.light"], thing: "items.lamp",
+      tool: "items.matches",
+      needs: [], unless: [], say: "It burns, but it stands still, and a light that stands still is some other lighthouse. You turn it down. The clockwork has to run first.", sets: [], clears: [],
+      brings: [], gives: [], removes: [], points: 0, ends: "" },
+  ],
+  verbs: [
+    { id: "verbs.go", words: ["go", "walk", "climb", "run", "head"], free: false, otherwise: "Nothing comes of it." },
+    { id: "verbs.look", words: ["look", "l", "look around"], free: false, otherwise: "Nothing comes of it." },
+    { id: "verbs.examine", words: ["examine", "x", "look at", "look in", "inspect", "read", "search"], free: false, otherwise: "Nothing comes of it." },
+    { id: "verbs.take", words: ["take", "get", "grab", "pick up", "collect"], free: false, otherwise: "Nothing comes of it." },
+    { id: "verbs.drop", words: ["drop", "put down", "leave"], free: false, otherwise: "Nothing comes of it." },
+    { id: "verbs.inventory", words: ["inventory", "i", "inv"], free: false, otherwise: "Nothing comes of it." },
+    { id: "verbs.wait", words: ["wait", "z"], free: false, otherwise: "Nothing comes of it." },
+    { id: "verbs.score", words: ["score"], free: true, otherwise: "Nothing comes of it." },
+    { id: "verbs.help", words: ["help", "hint", "about"], free: true, otherwise: "Nothing comes of it." },
+    { id: "verbs.undo", words: ["undo"], free: true, otherwise: "Nothing comes of it." },
+    { id: "verbs.save", words: ["save"], free: true, otherwise: "Nothing comes of it." },
+    { id: "verbs.restore", words: ["restore", "load"], free: true, otherwise: "Nothing comes of it." },
+    { id: "verbs.restart", words: ["restart"], free: true, otherwise: "Nothing comes of it." },
+    { id: "verbs.quit", words: ["quit", "q", "exit"], free: true, otherwise: "Nothing comes of it." },
+    { id: "verbs.use", words: ["use"], free: false, otherwise: "You'll have to be more exact about how." },
+    { id: "verbs.open", words: ["open", "lift", "raise"], free: false, otherwise: "It isn't something that opens." },
+    { id: "verbs.unlock", words: ["unlock"], free: false, otherwise: "It has no lock." },
+    { id: "verbs.put", words: ["put", "insert", "place", "set", "attach", "fit", "mount", "add"], free: false, otherwise: "It doesn't belong there." },
+    { id: "verbs.oil", words: ["oil", "grease", "lubricate"], free: false, otherwise: "It moves well enough already." },
+    { id: "verbs.fill", words: ["fill", "refill", "pour"], free: false, otherwise: "That won't hold anything." },
+    { id: "verbs.light", words: ["light", "ignite", "burn", "turn on", "kindle"], free: false, otherwise: "It would be a shame to burn that." },
+    { id: "verbs.douse", words: ["douse", "extinguish", "turn off", "put out", "blow out"], free: false, otherwise: "It isn't burning." },
+    { id: "verbs.turn", words: ["turn", "rotate", "spin", "crank", "wind", "wind up"], free: false, otherwise: "It doesn't turn." },
+    { id: "verbs.pull", words: ["pull", "tug", "throw"], free: false, otherwise: "It stays where it is." },
+    { id: "verbs.push", words: ["push", "press", "shove"], free: false, otherwise: "It stays where it is." },
+    { id: "verbs.poke", words: ["poke", "prod", "touch", "tickle"], free: false, otherwise: "You feel no wiser." },
+    { id: "verbs.give", words: ["give", "feed", "offer"], free: false, otherwise: "The offer is not taken up." },
+    { id: "verbs.dig", words: ["dig", "dig up", "scoop"], free: false, otherwise: "That's no place to dig." },
+    { id: "verbs.blow", words: ["blow"], free: false, otherwise: "You are left slightly out of breath." },
+    { id: "verbs.hit", words: ["hit", "attack", "break", "smash", "kick", "kill"], free: false, otherwise: "You are a repairer of things. You keep your temper." },
+  ],
+  directions: [
+    { id: "north", words: ["north", "n"] },
+    { id: "south", words: ["south", "s"] },
+    { id: "east", words: ["east", "e"] },
+    { id: "west", words: ["west", "w"] },
+    { id: "up", words: ["up", "u", "upstairs"] },
+    { id: "down", words: ["down", "d", "downstairs"] },
+  ],
+};
+const MSG = {
+  prompt: "> ",
+  dark: "It is pitch dark. The steps behind you are the only ones you are sure of.",
+  dark_title: "Darkness",
+  fell: "You feel for the next step with your foot, and there isn't one.",
+  here: "There is {item} here.",
+  unknown: "That's not a verb you know.",
+  no_way: "You can't go that way.",
+  go_where: "Which way?",
+  not_here: "You can't see any such thing.",
+  which: "Which do you mean: {item}?",
+  what: "You'll have to say what.",
+  not_held: "You aren't holding the {item}.",
+  need_tool: "You have nothing suitable to do that with.",
+  taken: "Taken.",
+  have: "You already have that.",
+  fixed: "That stays where it is.",
+  nothing: "There is nothing here to take.",
+  dropped: "Dropped.",
+  carrying: "You are carrying:",
+  empty_handed: "You are carrying nothing.",
+  wait: "The sea goes in and out.",
+  score: "You have {score} of {max} points, in {moves} moves.",
+  died: "*** You have died ***",
+  won: "*** The light is lit ***",
+  over: "It's over. You can UNDO, RESTORE or RESTART.",
+  undone: "You take that back.",
+  no_undo: "There is nothing to take back.",
+  saved: "Saved.",
+  save_failed: "It could not be saved.",
+  restored: "Restored.",
+  no_save: "There is no saved game that fits.",
+  bye: "The sea goes on without you.",
+  help: "Type short commands, such as LOOK, EXAMINE DOOR, TAKE SPADE or LIGHT LANTERN WITH MATCHES. Move with NORTH, SOUTH, EAST, WEST, UP and DOWN, or N, S, E, W, U and D. INVENTORY (I) shows what you carry. SAVE, RESTORE, UNDO, RESTART, SCORE and QUIT do what they say. Look closely at things: most of them tell you what they want.",
+};
+const CARRIED = "carried";
+const HEADER = WORLD.id + "-save 1";
+const roomOf = id => WORLD.rooms.find(r => r.id === id);
+const itemOf = id => WORLD.items.find(i => i.id === id);
+
+function newState() {
+  const at = {};
+  for (const i of WORLD.items) at[i.id] = i.start;
+  return { room: WORLD.start, moves: 0, over: "", flags: [], seen: [], touched: [], scored: [], at, undo: "" };
+}
+
+function opening(s) {
+  return WORLD.title + "\n" + WORLD.tagline + "\n\n" + WORLD.intro + "\n\n" + describe(s);
+}
+
+// The state as text, one field on each line. The Blood game writes the same text.
+function snapshot(s) {
+  const places = WORLD.items.map(i => i.id + ":" + s.at[i.id]);
+  return HEADER + "\nroom=" + s.room + "\nmoves=" + s.moves + "\nover=" + s.over + "\nflags=" + s.flags + "\nseen=" + s.seen +
+    "\ntouched=" + s.touched + "\nscored=" + s.scored + "\nat=" + places + "\n";
+}
+
+// Reads a snapshot into `s`. Returns false, and changes nothing, if the text is not one.
+function load(s, text) {
+  const lines = text.split("\n");
+  if (lines[0] !== HEADER) return false;
+  const n = newState();
+  for (const line of lines) {
+    const cut = line.indexOf("=");
+    if (cut < 1) continue;
+    const key = line.slice(0, cut), value = line.slice(cut + 1);
+    const list = value.split(",").filter(x => x);
+    if (key === "room" || key === "over") n[key] = value;
+    if (key === "moves") n.moves = /^[0-9]+$/.test(value) ? Number(value) : 0;
+    if (["flags", "seen", "touched", "scored"].includes(key)) n[key] = list;
+    if (key === "at") for (const pair of list) {
+      const parts = pair.split(":");
+      if (parts.length === 2 && itemOf(parts[0])) n.at[parts[0]] = parts[1];
+    }
+  }
+  if (!roomOf(n.room)) return false;
+  Object.assign(s, n);
+  return true;
+}
+
+function add(list, x) { if (!list.includes(x)) list.push(x); }
+function holds(s, needs, unless) { return needs.every(f => s.flags.includes(f)) && !unless.some(f => s.flags.includes(f)); }
+
+function lit(s) {
+  if (!roomOf(s.room).dark) return true;
+  const at = s.at[WORLD.light];
+  return s.flags.includes(WORLD.lightFlag) && (at === CARRIED || at === s.room);
+}
+
+// In the dark you can only use what you carry.
+function visible(s, id) { return s.at[id] === CARRIED || (s.at[id] === s.room && lit(s)); }
+
+function score(s) {
+  let n = 0;
+  for (const x of [...WORLD.items, ...WORLD.rules]) if (s.scored.includes(x.id)) n += x.points;
+  return n;
+}
+
+function describe(s) {
+  if (!lit(s)) return MSG.dark_title + "\n" + MSG.dark + "\n";
+  add(s.seen, s.room);
+  const r = roomOf(s.room);
+  let out = r.title + "\n" + r.text;
+  for (const e of r.extras) if (holds(s, e.needs, e.unless)) out += " " + e.text;
+  out += "\n";
+  for (const i of WORLD.items) {
+    if (!i.listed || s.at[i.id] !== s.room) continue;
+    out += "\n" + (i.first && !s.touched.includes(i.id) ? i.first : MSG.here.replace("{item}", i.article + " " + i.name)) + "\n";
+  }
+  return out;
+}
+
+// Lowercase words, without punctuation and articles.
+function wordsOf(input) {
+  const clean = input.replace(/[A-Z]/g, c => c.toLowerCase()).replace(/[^a-z0-9]/g, " ");
+  return clean.split(" ").filter(t => t && !WORLD.articles.includes(t));
+}
+
+function direction(word) {
+  const d = WORLD.directions.find(d => d.words.includes(word));
+  return d ? d.id : "";
+}
+
+// The verb with the longest phrase at the start of `t`. `used` is 0 if there is none.
+function findVerb(t) {
+  let best = { verb: null, used: 0 };
+  for (const verb of WORLD.verbs) for (const phrase of verb.words) {
+    const p = phrase.split(" ");
+    if (p.length > best.used && p.every((x, k) => x === t[k])) best = { verb, used: p.length };
+  }
+  return best;
+}
+
+// The thing that the words name: { id } or { why }.
+function findItem(s, words) {
+  const found = WORLD.items.filter(i => visible(s, i.id) && words.every(x => i.words.includes(x)));
+  if (found.length === 1) return { id: found[0].id };
+  if (!found.length) return { why: MSG.not_here + "\n" };
+  return { why: MSG.which.replace("{item}", found.map(i => "the " + i.name).join(" or ")) + "\n" };
+}
+
+function fire(s, r) {
+  for (const f of r.sets) add(s.flags, f);
+  s.flags = s.flags.filter(f => !r.clears.includes(f));
+  for (const i of r.brings) s.at[i] = s.room;
+  for (const i of r.gives) { s.at[i] = CARRIED; add(s.touched, i); }
+  for (const i of r.removes) s.at[i] = "";
+  if (r.points > 0) add(s.scored, r.id);
+  return r.say + "\n" + (r.ends ? finish(s, r.ends) : "");
+}
+
+function finish(s, how) {
+  s.over = how;
+  return "\n" + (how === "won" ? MSG.won : MSG.died) + "\n\n" + scoreLine(s, s.moves + 1) + MSG.over + "\n";
+}
+
+function scoreLine(s, moves) {
+  return MSG.score.replace("{score}", score(s)).replace("{max}", WORLD.maxScore).replace("{moves}", moves) + "\n";
+}
+
+// Tries the rules. `a` is there, `b` can be "". Returns "" if no rule is about this.
+function tryRules(s, verb, a, b) {
+  let toolMissing = false;
+  for (const r of WORLD.rules) {
+    const any = verb === "verbs.use" && (b || !r.tool);
+    if (!any && !r.verbs.includes(verb)) continue;
+    if (!holds(s, r.needs, r.unless)) continue;
+    if (b) {
+      if (!r.tool || !((r.thing === a && r.tool === b) || (r.thing === b && r.tool === a))) continue;
+      if (s.at[r.tool] !== CARRIED) return MSG.not_held.replace("{item}", itemOf(r.tool).name) + "\n";
+    } else {
+      if (r.thing !== a) continue;
+      if (r.tool && s.at[r.tool] !== CARRIED) { toolMissing = true; continue; }
+    }
+    return fire(s, r);
+  }
+  return toolMissing ? MSG.need_tool + "\n" : "";
+}
+
+function go(s, dir) {
+  const wasDark = !lit(s);
+  const e = roomOf(s.room).exits.find(e => e.dir === dir);
+  if (!e) return MSG.no_way + "\n";
+  if (!holds(s, e.needs, [])) return e.blocked + "\n";
+  s.room = e.to;
+  if (wasDark && !lit(s)) return MSG.fell + "\n" + finish(s, "dead");
+  return describe(s);
+}
+
+function take(s, id) {
+  const i = itemOf(id);
+  if (s.at[id] === CARRIED) return MSG.have + "\n";
+  if (i.fixed) return MSG.fixed + "\n";
+  s.at[id] = CARRIED;
+  add(s.touched, id);
+  if (i.points > 0) add(s.scored, id);
+  return MSG.taken + "\n";
+}
+
+function takeAll(s) {
+  let out = "";
+  for (const i of WORLD.items) {
+    if (i.fixed || !visible(s, i.id) || s.at[i.id] === CARRIED) continue;
+    out += i.name + ": " + take(s, i.id);
+  }
+  return out || MSG.nothing + "\n";
+}
+
+function carried(s) { return WORLD.items.filter(i => s.at[i.id] === CARRIED); }
+
+function inventory(s) {
+  const out = carried(s).map(i => "  " + i.article + " " + i.name + "\n").join("");
+  return out ? MSG.carrying + "\n" + out : MSG.empty_handed + "\n";
+}
+
+function examine(s, id) {
+  const i = itemOf(id);
+  const v = i.states.find(v => holds(s, v.needs, v.unless));
+  return (v || i).text + "\n";
+}
+
+// One line from the player. Returns { text, want }, and the page does what `want` says.
+function step(s, input) {
+  const say = text => ({ text: text + "\n", want: "" });
+  const t = wordsOf(input);
+  if (!t.length) return say(MSG.what);
+  const dir = t.length === 1 ? direction(t[0]) : "";
+  const m = findVerb(t);
+  if (!dir && !m.used) return say(MSG.unknown);
+  const verb = dir ? "verbs.go" : m.verb.id;
+  if (!dir && m.verb.free) return freeVerb(s, verb);
+  if (s.over) return say(MSG.over);
+
+  // The words after the verb, in two parts around the first preposition that has a word before it.
+  const first = [], second = [];
+  let split = false;
+  for (const x of t.slice(m.used)) {
+    if (WORLD.prepositions.includes(x)) { if (first.length) split = true; continue; }
+    (split ? second : first).push(x);
+  }
+
+  const before = snapshot(s);
+  let out = "";
+  if (verb === "verbs.go") {
+    const way = dir || (first.length ? direction(first[0]) : "");
+    if (!way) return say(MSG.go_where);
+    out = go(s, way);
+  } else if (verb === "verbs.look" && !first.length) out = describe(s);
+  else if (verb === "verbs.inventory") out = inventory(s);
+  else if (verb === "verbs.wait") out = MSG.wait + "\n";
+  else if (verb === "verbs.take" && first.length === 1 && ["all", "everything"].includes(first[0])) out = takeAll(s);
+  else {
+    if (!first.length) return say(MSG.what);
+    const a = findItem(s, first);
+    if (!a.id) return { text: a.why, want: "" };
+    const b = second.length ? findItem(s, second) : { id: "" };
+    if (b.why) return { text: b.why, want: "" };
+    out = tryRules(s, verb, a.id, b.id);
+    if (!out) {
+      if (verb === "verbs.take") out = take(s, a.id);
+      else if (verb === "verbs.examine" || verb === "verbs.look") out = examine(s, a.id);
+      else if (verb === "verbs.drop") {
+        if (s.at[a.id] === CARRIED) { s.at[a.id] = s.room; out = MSG.dropped + "\n"; }
+        else out = MSG.not_held.replace("{item}", itemOf(a.id).name) + "\n";
+      } else out = m.verb.otherwise + "\n";
+    }
+  }
+  s.undo = before;
+  s.moves += 1;
+  return { text: out, want: "" };
+}
+
+function freeVerb(s, verb) {
+  if (verb === "verbs.score") return { text: scoreLine(s, s.moves), want: "" };
+  if (verb === "verbs.help") return { text: MSG.help + "\n", want: "" };
+  if (verb === "verbs.undo") {
+    if (!load(s, s.undo)) return { text: MSG.no_undo + "\n", want: "" };
+    return { text: MSG.undone + "\n\n" + describe(s), want: "" };
+  }
+  if (verb === "verbs.restart") { Object.assign(s, newState()); return { text: opening(s), want: "" }; }
+  if (verb === "verbs.save") return { text: "", want: "save" };
+  if (verb === "verbs.restore") return { text: "", want: "restore" };
+  return { text: MSG.bye + "\n", want: "quit" };
+}
+
+function restored(s, text) {
+  return load(s, text) ? MSG.restored + "\n\n" + describe(s) : MSG.no_save + "\n";
+}
+</script>
+<script>
+"use strict";
+const AUTO = WORLD.id + ":auto", SAVE = WORLD.id + ":save", KEEP = 300;
+const $id = id => document.getElementById(id);
+const store = {
+  get(key) { try { return localStorage.getItem(key) || ""; } catch { return ""; } },
+  set(key, text) { try { localStorage.setItem(key, text); return true; } catch { return false; } },
+};
+const state = newState();
+const titles = new Set([...WORLD.rooms.map(r => r.title), MSG.dark_title]);
+let log = [];      // [what the player typed, the answer]
+const typed = [];  // for the arrow keys
+let back = 0;
+
+function show([said, text]) {
+  const box = document.createElement("div");
+  const line = (tag, kind, words) => {
+    const e = document.createElement(tag);
+    if (kind) e.className = kind;
+    e.textContent = words;
+    box.append(e);
+  };
+  if (said) line("p", "said", MSG.prompt + said);
+  for (const part of text.split("\n")) {
+    if (!part) continue;
+    if (part === WORLD.title) line("h1", "", part);
+    else line("p", titles.has(part) ? "room" : "", part);
+  }
+  $id("log").append(box);
+  box.scrollIntoView({ block: "nearest" });
+  $id("log").scrollTop = $id("log").scrollHeight;
+}
+
+function svg(tag, attrs, parent, title) {
+  const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (title) svg("title", {}, e).textContent = title;
+  parent.append(e);
+  return e;
+}
+
+// A cut through the island. Rooms appear when you have seen them.
+function draw() {
+  const px = r => 28 + r.x * 48 + 24, py = r => 12 + r.y * 50 + 18;
+  const map = $id("map");
+  map.replaceChildren();
+  svg("path", { class: "sea", d: "M0 138H330V270H0Z" }, map);
+  svg("path", { class: "rock", d: "M6 270L22 146L120 137H290L316 190L322 270Z" }, map);
+  svg("path", { class: "tower", d: "M172 137L178 12H214L220 137" }, map);
+  svg("path", { class: "beam", d: "M196 30L330 4V58Z" }, map);
+  const seen = WORLD.rooms.filter(r => state.seen.includes(r.id));
+  for (const r of seen) for (const e of r.exits) {
+    const to = roomOf(e.to);
+    if (seen.includes(to) && holds(state, e.needs, [])) svg("line", { class: "way", x1: px(r), y1: py(r), x2: px(to), y2: py(to) }, map);
+  }
+  for (const r of seen) {
+    const now = r.id === state.room;
+    svg("rect", { class: now ? "cell now" : "cell", x: px(r) - 15, y: py(r) - 11, width: 30, height: 22, rx: 2 }, map, r.title);
+  }
+}
+
+function refresh() {
+  const seeing = lit(state), here = roomOf(state.room);
+  document.body.classList.toggle("won", state.over === "won");
+  draw();
+  $id("where").textContent = seeing ? here.title : MSG.dark_title;
+  $id("tally").textContent = score(state) + " of " + WORLD.maxScore + " points, " + state.moves + " moves";
+  for (const b of $id("ways").children) b.disabled = !!state.over || (seeing && !here.exits.some(e => e.dir === b.dataset.say));
+  $id("bag").replaceChildren(...carried(state).map(i => {
+    const li = document.createElement("li");
+    li.textContent = i.name;
+    return li;
+  }));
+  $id("carry").hidden = !carried(state).length;
+}
+
+// The game saves itself after each turn. SAVE keeps a second one, for RESTORE.
+function keep() {
+  log = log.slice(-KEEP);
+  store.set(AUTO, JSON.stringify({ now: snapshot(state), undo: state.undo, log }));
+}
+
+function play(input) {
+  const r = step(state, input);
+  let text = r.text;
+  if (r.want === "save") text = (store.set(SAVE, snapshot(state)) ? MSG.saved : MSG.save_failed) + "\n";
+  if (r.want === "restore") text = restored(state, store.get(SAVE));
+  if (wordsOf(input)[0] === "restart") { log = []; $id("log").replaceChildren(); }
+  log.push([input, text]);
+  show([input, text]);
+  refresh();
+  keep();
+}
+
+function resume() {
+  try {
+    const old = JSON.parse(store.get(AUTO));
+    if (!Array.isArray(old.log) || !load(state, old.now)) return false;
+    state.undo = String(old.undo || "");
+    log = old.log;
+    log.forEach(show);
+    return true;
+  } catch { return false; }
+}
+
+for (const d of WORLD.directions) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.dataset.say = d.id;
+  b.textContent = d.id[0].toUpperCase() + d.id.slice(1);
+  $id("ways").append(b);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("button[data-say]");
+  if (b) play(b.dataset.say);
+});
+$id("ask").addEventListener("submit", e => {
+  e.preventDefault();
+  const box = $id("say"), input = box.value.trim();
+  if (!input) return;
+  typed.push(input);
+  back = typed.length;
+  box.value = "";
+  play(input);
+});
+$id("say").addEventListener("keydown", e => {
+  if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+  e.preventDefault();
+  back = Math.max(0, Math.min(typed.length, back + (e.key === "ArrowUp" ? -1 : 1)));
+  e.target.value = typed[back] || "";
+});
+if (!resume()) {
+  log.push(["", opening(state)]);
+  show(log[0]);
+  keep();
+}
+refresh();
+$id("say").focus({ preventScroll: true });
+</script>
+</body>
+</html>
