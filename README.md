@@ -56,6 +56,15 @@ node zork/test/play.js zork/out/game.js < zork/test/below.txt    # plays the lin
 node zork/test/fuzz.js zork/out/game.js                          # random commands, to find crashes
 ```
 
+## Site
+
+Both games are at https://epatel.github.io/xfg-zork_i/. `site/index.html` is the front page.
+
+```sh
+sh site/publish.sh           # builds site/out/
+sh site/publish.sh --push    # also publishes it, on the branch gh-pages
+```
+
 ## License
 
 MIT, see [LICENSE](LICENSE). The model in `zork/` is converted from the source of Zork I, which is Copyright (c) 2025

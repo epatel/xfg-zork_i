@@ -4,3 +4,4 @@ out/
 .DS_Store
 /zork1/
 __pycache__/
+/site/out/

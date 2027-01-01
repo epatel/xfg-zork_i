@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two text adventures: Saltglass and Zork I</title>
+<meta name="description" content="Saltglass and Zork I, to play in the browser. Each game is one static page.">
+<style>
+:root { color-scheme: light dark; --page: #edf1ef; --ink: #1b3039; --soft: #587079; --line: #b4c3c3; --go: #a8352b; }
+@media (prefers-color-scheme: dark) { :root { --page: #13232b; --ink: #dfe9e7; --soft: #8fa6ab; --line: #34505a; --go: #ef8a78; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 19px/1.55 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+main { max-width: 62rem; margin: 0 auto; padding: 2.5rem 1.4rem 3rem; }
+h1 { font-size: 2.1rem; line-height: 1.15; font-weight: 600; margin: 0 0 .5rem; text-wrap: balance; }
+.lead { max-width: 38rem; margin: 0 0 2rem; }
+img { display: block; width: 100%; height: auto; max-height: 24rem; object-fit: cover; border-radius: 3px; }
+.games { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 2rem 3rem; margin: 2rem 0 2.5rem; }
+h2 { font-size: 1.45rem; margin: 0 0 .3rem; font-weight: 600; }
+p { margin: 0 0 .9rem; }
+a { color: var(--go); text-underline-offset: .18em; }
+a:focus-visible { outline: 3px solid var(--go); outline-offset: 3px; }
+.play { display: inline-block; border: 2px solid var(--go); border-radius: 3px; padding: .35rem 1.1rem; text-decoration: none; margin-right: .9rem; }
+.play:hover { background: var(--go); color: var(--page); }
+footer { border-top: 1px solid var(--line); padding-top: 1rem; color: var(--soft); font-size: .88rem; }
+footer p { max-width: 46rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Two text adventures</h1>
+  <p class="lead">Type what you want to do, or tap the buttons. Your game stays in this browser, so you can close the page and go on later.</p>
+  <img src="causeway.jpg" width="1216" height="832" alt="Oil painting of The Causeway, a place in Saltglass">
+  <div class="games">
+    <section>
+      <h2>Saltglass</h2>
+      <p>A new, short game with 16 rooms and 115 points, and a map that fills in as you walk.</p>
+      <p><a class="play" href="saltglass/">Play Saltglass</a></p>
+    </section>
+    <section>
+      <h2>Zork I</h2>
+      <p>The classic, compiled from its published source. Nobody has played this version to the end yet, so expect mistakes.</p>
+      <p><a class="play" href="zork/">Play Zork I</a> <a href="zork/map.html">See the rooms</a> (shows secrets)</p>
+    </section>
+  </div>
+  <footer>
+    <p>Both pages are generated from models by xfg. <a href="https://github.com/epatel/xfg-zork_i">Source on GitHub</a>, MIT license.</p>
+    <p>The Zork I source is Copyright (c) 2025 Microsoft, under the <a href="zork/LICENSE">MIT license</a>. This is an unofficial conversion, and Zork is a trademark of its owner.</p>
+  </footer>
+</main>
+</body>
+</html>
