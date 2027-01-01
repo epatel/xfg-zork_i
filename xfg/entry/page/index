@@ -1,0 +1,47 @@
+%note% The whole game as one static page. It loads nothing else and works from a folder or any web host.
+%file:web/index.html%
+<!DOCTYPE html>
+<!-- Made by xfg. Change the model or the templates in web/, not this file. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$(xml:game.title)</title>
+<meta name="description" content="$(xml:game.tagline)">
+<style>
+%include:web/style%
+</style>
+</head>
+<body>
+<main>
+  <section id="log" aria-live="polite" aria-label="Story"></section>
+  <form id="ask" autocomplete="off">
+    <label for="say">What now?</label>
+    <input id="say" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+  </form>
+  <aside>
+    <svg id="map" viewBox="0 0 330 270" role="img" aria-label="A cut through the island, with the places you have seen"></svg>
+    <div><p id="where"></p><p id="tally"></p></div>
+    <div id="ways"></div>
+    <div id="carry">Carrying<ul id="bag"></ul></div>
+    <div id="tools">
+      <button type="button" data-say="look">Look</button>
+      <button type="button" data-say="undo">Undo</button>
+      <button type="button" data-say="save">Save</button>
+      <button type="button" data-say="restore">Restore</button>
+      <button type="button" data-say="help">Help</button>
+    </div>
+  </aside>
+</main>
+<script id="game">
+"use strict";
+%include:web/world%
+%include:web/engine%
+</script>
+<script>
+"use strict";
+%include:web/page%
+</script>
+</body>
+</html>
+%endfile%

@@ -1,0 +1,641 @@
+# Saltglass, a text adventure. The model holds the world, the puzzles and every sentence. The templates turn it into a
+# terminal game in Blood and a static web page, and the two must answer alike. Start with `rooms`, then `items` and `rules`.
+
+game {
+  title { value = "Saltglass" form-required = "yes" }
+  tagline { value = "An adventure below the light" }
+  id { value = "saltglass" form-pattern = "[a-z]+" form-help = "The package, the save file and the key in localStorage." }
+  intro {
+    value = "For a hundred and nine years the light on Carrow Skerry turned every night. Eleven nights ago it stopped. The harbour board has sent a boat, and the boat has sent you, and now the boat is a smudge going home.
+
+Somebody has to put the light back. Type HELP if you are new to this."
+    form-type = "lines"
+  }
+  start { value = "rooms.shingle" form-kind = "kinds.room" }
+  # A dark room can be seen when this thing is near and its flag is set.
+  light { value = "items.lantern" form-kind = "kinds.item" }
+  light_flag { value = "flags.lantern_lit" form-kind = "kinds.flag" }
+  articles { value = ["the", "a", "an", "my", "some"] }
+  prepositions { value = ["with", "using", "on", "onto", "in", "into", "to", "at", "from", "under"] }
+  max_score { value = "$(calc:$(sum:points,items)+$(sum:points,rules))" form-readonly = "yes" }
+}
+
+kinds {
+  flag { }
+  direction { words { value = [] } }
+  # Without `built_in` a verb does only what the rules say, and otherwise answers with `otherwise`.
+  verb {
+    words { value = [] form-help = "What the player can type. The longest one that fits wins." }
+    built_in { value = false }
+    free { value = false form-help = "true: takes no turn." }
+    otherwise { value = "Nothing comes of it." }
+  }
+  exit {
+    to { form-kind = "kinds.room" form-required = "yes" }
+    needs { value = [] form-kind = "kinds.flag" }
+    blocked { value = "You can't go that way yet." form-help = "Said while a flag in `needs` is missing." }
+  }
+  # A text that applies only while its flags are right.
+  variant {
+    needs { value = [] form-kind = "kinds.flag" }
+    unless { value = [] form-kind = "kinds.flag" }
+    text { form-required = "yes" }
+  }
+  room {
+    title { form-required = "yes" form-unique-in = "rooms" }
+    text { form-required = "yes" }
+    dark { value = false }
+    # The names of the exits are the names in `directions`. The templates stop at any other.
+    exits { form-each = "kinds.exit" }
+    extras { form-each = "kinds.variant" }
+    # Where it is in the cutaway picture on the web page: x to the east, y downwards.
+    x { form-type = "int" form-min = 0 form-max = 5 form-required = "yes" }
+    y { form-type = "int" form-min = 0 form-max = 4 form-required = "yes" }
+  }
+  # Under the island. No daylight.
+  deep_room { isa = "kinds.room" dark { value = true } }
+  # Something to carry. Without `at` it is nowhere until a rule brings it.
+  item {
+    name { form-required = "yes" }
+    a { value = "a" form-choices = "a, an, some, the" }
+    words { value = [] form-help = "All the words for it, adjectives too." }
+    text { form-required = "yes" }
+    first { value = "" form-help = "Its sentence in the room until somebody moves it." }
+    at { form-kind = "kinds.room" }
+    fixed { value = false }
+    listed { value = true }
+    points { value = 0 form-type = "int" form-min = 0 form-help = "For taking it the first time." }
+    states { form-each = "kinds.variant" form-help = "The first that applies replaces `text`." }
+  }
+  # Part of the room. The text of the room mentions it.
+  scenery { isa = "kinds.item" fixed { value = true } listed { value = false } }
+  # Not needed to win, but worth having.
+  treasure { isa = "kinds.item" points { value = 5 } }
+  # The first rule that fits is used, so put the special cases first. `thing` and `using` can be typed in either order.
+  rule {
+    does { value = [] form-kind = "kinds.verb" form-required = "yes" }
+    thing { form-kind = "kinds.item" form-required = "yes" }
+    using { form-kind = "kinds.item" form-help = "Must be carried." }
+    needs { value = [] form-kind = "kinds.flag" }
+    unless { value = [] form-kind = "kinds.flag" }
+    say { form-required = "yes" }
+    sets { value = [] form-kind = "kinds.flag" }
+    clears { value = [] form-kind = "kinds.flag" }
+    brings { value = [] form-kind = "kinds.item" form-help = "To the room." }
+    gives { value = [] form-kind = "kinds.item" form-help = "To the player." }
+    removes { value = [] form-kind = "kinds.item" }
+    points { value = 0 form-type = "int" form-min = 0 }
+    ends { value = "" form-choices = ["", "won", "dead"] }
+  }
+}
+
+flags {
+  anemone_shut { isa = "kinds.flag" }
+  door_open { isa = "kinds.flag" }
+  hatch_oiled { isa = "kinds.flag" }
+  hatch_open { isa = "kinds.flag" }
+  lantern_full { isa = "kinds.flag" }
+  lantern_lit { isa = "kinds.flag" }
+  wheel_on { isa = "kinds.flag" }
+  drained { isa = "kinds.flag" }
+  crab_fed { isa = "kinds.flag" }
+  sand_dug { isa = "kinds.flag" }
+  fuel_in { isa = "kinds.flag" }
+  furnace_lit { isa = "kinds.flag" }
+  sand_in { isa = "kinds.flag" }
+  salt_in { isa = "kinds.flag" }
+  lens_cast { isa = "kinds.flag" }
+  lens_set { isa = "kinds.flag" }
+  lamp_full { isa = "kinds.flag" }
+  clock_wound { isa = "kinds.flag" }
+}
+
+directions {
+  north { isa = "kinds.direction" words { value = ["north", "n"] } }
+  south { isa = "kinds.direction" words { value = ["south", "s"] } }
+  east { isa = "kinds.direction" words { value = ["east", "e"] } }
+  west { isa = "kinds.direction" words { value = ["west", "w"] } }
+  up { isa = "kinds.direction" words { value = ["up", "u", "upstairs"] } }
+  down { isa = "kinds.direction" words { value = ["down", "d", "downstairs"] } }
+}
+
+verbs {
+  go { isa = "kinds.verb" built_in { value = true } words { value = ["go", "walk", "climb", "run", "head"] } }
+  look { isa = "kinds.verb" built_in { value = true } words { value = ["look", "l", "look around"] } }
+  examine { isa = "kinds.verb" built_in { value = true } words { value = ["examine", "x", "look at", "look in", "inspect", "read", "search"] } }
+  take { isa = "kinds.verb" built_in { value = true } words { value = ["take", "get", "grab", "pick up", "collect"] } }
+  drop { isa = "kinds.verb" built_in { value = true } words { value = ["drop", "put down", "leave"] } }
+  inventory { isa = "kinds.verb" built_in { value = true } words { value = ["inventory", "i", "inv"] } }
+  wait { isa = "kinds.verb" built_in { value = true } words { value = ["wait", "z"] } }
+  score { isa = "kinds.verb" built_in { value = true } free { value = true } words { value = ["score"] } }
+  help { isa = "kinds.verb" built_in { value = true } free { value = true } words { value = ["help", "hint", "about"] } }
+  undo { isa = "kinds.verb" built_in { value = true } free { value = true } words { value = ["undo"] } }
+  save { isa = "kinds.verb" built_in { value = true } free { value = true } words { value = ["save"] } }
+  restore { isa = "kinds.verb" built_in { value = true } free { value = true } words { value = ["restore", "load"] } }
+  restart { isa = "kinds.verb" built_in { value = true } free { value = true } words { value = ["restart"] } }
+  quit { isa = "kinds.verb" built_in { value = true } free { value = true } words { value = ["quit", "q", "exit"] } }
+  # Fits every rule that has the two things.
+  use { isa = "kinds.verb" words { value = ["use"] } otherwise { value = "You'll have to be more exact about how." } }
+  open { isa = "kinds.verb" words { value = ["open", "lift", "raise"] } otherwise { value = "It isn't something that opens." } }
+  unlock { isa = "kinds.verb" words { value = ["unlock"] } otherwise { value = "It has no lock." } }
+  put { isa = "kinds.verb" words { value = ["put", "insert", "place", "set", "attach", "fit", "mount", "add"] } otherwise { value = "It doesn't belong there." } }
+  oil { isa = "kinds.verb" words { value = ["oil", "grease", "lubricate"] } otherwise { value = "It moves well enough already." } }
+  fill { isa = "kinds.verb" words { value = ["fill", "refill", "pour"] } otherwise { value = "That won't hold anything." } }
+  light { isa = "kinds.verb" words { value = ["light", "ignite", "burn", "turn on", "kindle"] } otherwise { value = "It would be a shame to burn that." } }
+  douse { isa = "kinds.verb" words { value = ["douse", "extinguish", "turn off", "put out", "blow out"] } otherwise { value = "It isn't burning." } }
+  turn { isa = "kinds.verb" words { value = ["turn", "rotate", "spin", "crank", "wind", "wind up"] } otherwise { value = "It doesn't turn." } }
+  pull { isa = "kinds.verb" words { value = ["pull", "tug", "throw"] } otherwise { value = "It stays where it is." } }
+  push { isa = "kinds.verb" words { value = ["push", "press", "shove"] } otherwise { value = "It stays where it is." } }
+  poke { isa = "kinds.verb" words { value = ["poke", "prod", "touch", "tickle"] } otherwise { value = "You feel no wiser." } }
+  give { isa = "kinds.verb" words { value = ["give", "feed", "offer"] } otherwise { value = "The offer is not taken up." } }
+  dig { isa = "kinds.verb" words { value = ["dig", "dig up", "scoop"] } otherwise { value = "That's no place to dig." } }
+  blow { isa = "kinds.verb" words { value = ["blow"] } otherwise { value = "You are left slightly out of breath." } }
+  hit { isa = "kinds.verb" words { value = ["hit", "attack", "break", "smash", "kick", "kill"] } otherwise { value = "You are a repairer of things. You keep your temper." } }
+}
+
+rooms {
+  shingle {
+    isa = "kinds.room" x { value = 1 } y { value = 2 }
+    title { value = "Shingle Landing" }
+    text { value = "Grey stones, graded by the sea from eggs to loaves. A bank of very white sand lies above the tide line. Rock pools glitter to the west, and a path climbs east towards the lighthouse." }
+    exits { west { to { value = "rooms.pools" } } east { to { value = "rooms.yard" } } }
+    extras { dug { needs { value = ["flags.sand_dug"] } text { value = "There is a neat hole in the sand bank." } } }
+  }
+  pools {
+    isa = "kinds.room" x { value = 0 } y { value = 2 }
+    title { value = "Rock Pools" }
+    text { value = "The tide has left a dozen small, complete worlds here. In the deepest sits an anemone as wide as a dinner plate, the red of sealing wax. The landing is back to the east." }
+    exits { east { to { value = "rooms.shingle" } } }
+  }
+  yard {
+    isa = "kinds.room" x { value = 2 } y { value = 2 }
+    title { value = "Keeper's Yard" }
+    text { value = "The tower goes up and up, white on the weather side and green on the other. Its oak door is to the east. A tarred shed leans to the north, out of the wind, and the path drops west to the landing." }
+    exits {
+      west { to { value = "rooms.shingle" } }
+      north { to { value = "rooms.shed" } }
+      east { to { value = "rooms.hall" } needs { value = ["flags.door_open"] } blocked { value = "The oak door is locked, and was built with storms in mind." } }
+    }
+    extras { open { needs { value = ["flags.door_open"] } text { value = "The door stands open." } } }
+  }
+  shed {
+    isa = "kinds.room" x { value = 2 } y { value = 1 }
+    title { value = "Tarred Shed" }
+    text { value = "Coils of rope, a workbench, and the outline of every tool painted on the wall behind it. Most of the outlines are empty. The yard is south." }
+    exits { south { to { value = "rooms.yard" } } }
+  }
+  hall {
+    isa = "kinds.room" x { value = 3 } y { value = 2 }
+    title { value = "Foot of the Tower" }
+    text { value = "A round room with a round echo. Iron steps wind up the wall. An archway leads east to the keeper's kitchen, the yard is west, and in the middle of the floor is an iron hatch." }
+    exits {
+      west { to { value = "rooms.yard" } }
+      east { to { value = "rooms.kitchen" } }
+      up { to { value = "rooms.landing" } }
+      down { to { value = "rooms.stair" } needs { value = ["flags.hatch_open"] } blocked { value = "The iron hatch is shut." } }
+    }
+    extras { open { needs { value = ["flags.hatch_open"] } text { value = "The hatch is open, and cold air leans out of it." } } }
+  }
+  kitchen {
+    isa = "kinds.room" x { value = 4 } y { value = 2 }
+    title { value = "Kitchen" }
+    text { value = "One chair, one cup, one plate, all washed. Whoever lived here did not leave in a hurry. The tower is back to the west." }
+    exits { west { to { value = "rooms.hall" } } }
+  }
+  landing {
+    isa = "kinds.room" x { value = 3 } y { value = 1 }
+    title { value = "Clockwork Landing" }
+    text { value = "Halfway up, the stair makes room for a machine: a drum, a chain and a train of brass gears taller than you are. It turns the light, when there is a light. The steps go on up, and back down." }
+    exits { up { to { value = "rooms.lamproom" } } down { to { value = "rooms.hall" } } }
+    extras { wound { needs { value = ["flags.clock_wound"] } text { value = "The gears tick round, unhurried." } } }
+  }
+  lamproom {
+    isa = "kinds.room" x { value = 3 } y { value = 0 }
+    title { value = "Lamp Room" }
+    text { value = "Glass all around, and sea all around the glass. The great lamp stands in the middle on its turntable. A low door opens east onto the gallery. The steps go down." }
+    exits { down { to { value = "rooms.landing" } } east { to { value = "rooms.gallery" } } }
+    extras {
+      empty { unless { value = ["flags.lens_set"] } text { value = "Where its lens should be there is an empty brass ring." } }
+      set { needs { value = ["flags.lens_set"] } text { value = "The new lens sits in its ring and bends the whole horizon upside down." } }
+    }
+  }
+  gallery {
+    isa = "kinds.room" x { value = 4 } y { value = 0 }
+    title { value = "Gallery" }
+    text { value = "A narrow iron walk, a rail, and a great deal of air. From here you can see what a ship would see of you, which is nothing. The lamp room is west." }
+    exits { west { to { value = "rooms.lamproom" } } }
+  }
+  stair {
+    isa = "kinds.deep_room" x { value = 3 } y { value = 3 }
+    title { value = "Under the Hatch" }
+    text { value = "Steps cut into the rock, worn hollow in the middle. Here and there one is missing altogether. They lead up to the hatch, and a passage runs east towards a smell of old grease." }
+    exits { up { to { value = "rooms.hall" } } east { to { value = "rooms.pumps" } } }
+  }
+  pumps {
+    isa = "kinds.deep_room" x { value = 4 } y { value = 3 }
+    title { value = "Pump Room" }
+    text { value = "A beam pump fills the cave like a sleeping animal. The passage goes back west, and a ramp goes down." }
+    exits {
+      west { to { value = "rooms.stair" } }
+      down { to { value = "rooms.works" } needs { value = ["flags.drained"] } blocked { value = "Three steps down the ramp there is black water, and it is very cold." } }
+    }
+    extras {
+      bare { unless { value = ["flags.wheel_on"] } text { value = "A bare iron spindle sticks out of the pump's valve chest." } }
+      fitted { needs { value = ["flags.wheel_on"] } text { value = "The red wheel is on the pump's valve spindle." } }
+      wet { unless { value = ["flags.drained"] } text { value = "The ramp is flooded almost to the top." } }
+      dry { needs { value = ["flags.drained"] } text { value = "The pump nods slowly, and the ramp is wet but clear." } }
+    }
+  }
+  works {
+    isa = "kinds.deep_room" x { value = 4 } y { value = 4 }
+    title { value = "Glassworks" }
+    text { value = "So this is where the lenses came from. A brick furnace squats against the rock with a crucible in its crown, and an iron lever beside it tips the crucible into a round mould. The ramp leads up, a tiled door is east, and a low tunnel goes west." }
+    exits { up { to { value = "rooms.pumps" } } east { to { value = "rooms.office" } } west { to { value = "rooms.gullet" } } }
+    extras { fire { needs { value = ["flags.furnace_lit"] } text { value = "The furnace roars, and the walls sweat." } } }
+  }
+  office {
+    isa = "kinds.deep_room" x { value = 5 } y { value = 4 }
+    title { value = "Foreman's Office" }
+    text { value = "White tiles, a sloping desk and a row of pegs with nobody's coats. The water stood to the ceiling here, and it has left a skin of salt on everything. The glassworks is west." }
+    exits { west { to { value = "rooms.works" } } }
+  }
+  gullet {
+    isa = "kinds.deep_room" x { value = 3 } y { value = 4 }
+    title { value = "The Gullet" }
+    text { value = "The tunnel narrows until you have to walk with your shoulders turned. East is the glassworks. To the west something sparkles." }
+    exits {
+      east { to { value = "rooms.works" } }
+      west { to { value = "rooms.vault" } needs { value = ["flags.crab_fed"] } blocked { value = "The crab raises one claw, slowly, the way a policeman would." } }
+    }
+  }
+  vault {
+    isa = "kinds.deep_room" x { value = 2 } y { value = 4 }
+    title { value = "Salt Vault" }
+    text { value = "Your light goes into the walls and comes back from everywhere. The whole chamber is salt, clear as water, grown in cubes from the size of dice to the size of wardrobes. Openings lead east and west." }
+    exits { east { to { value = "rooms.gullet" } } west { to { value = "rooms.cave" } } }
+  }
+  cave {
+    isa = "kinds.deep_room" x { value = 1 } y { value = 4 }
+    title { value = "Sea Cave" }
+    text { value = "The sea breathes in and out through a slot in the rock. A chimney of wedged boulders climbs up towards the landing. You could get up that way, but the last drop means nobody could come down it. The vault is east." }
+    exits { east { to { value = "rooms.vault" } } up { to { value = "rooms.shingle" } } }
+  }
+}
+
+items {
+  driftwood {
+    isa = "kinds.item" name { value = "driftwood branch" } words { value = ["driftwood", "branch", "stick", "wood"] } at { value = "rooms.shingle" }
+    text { value = "As long as your arm, bone dry and silver with age. It would burn like paper." }
+    first { value = "A branch of driftwood lies across the stones." }
+  }
+  sandbank {
+    isa = "kinds.scenery" name { value = "sand bank" } words { value = ["sand", "bank"] } at { value = "rooms.shingle" }
+    text { value = "Fine, white and clean. Somebody has carried it off by the bucket, years ago; the old cuts still show." }
+  }
+  anemone {
+    isa = "kinds.scenery" name { value = "anemone" } a { value = "an" } words { value = ["anemone", "red"] } at { value = "rooms.pools" }
+    text { value = "Its arms wave in no current at all. Among them, held quite firmly, is an iron key." }
+    states { shut { needs { value = ["flags.anemone_shut"] } text { value = "It has closed up like a fist and is not receiving visitors." } } }
+  }
+  key {
+    isa = "kinds.item" name { value = "iron key" } a { value = "an" } words { value = ["iron", "key"] }
+    text { value = "Heavy, plain and only a little digested." }
+  }
+  door {
+    isa = "kinds.scenery" name { value = "oak door" } a { value = "an" } words { value = ["oak", "door", "lock"] } at { value = "rooms.yard" }
+    text { value = "Four inches of oak, and an iron lock that the salt has somehow spared." }
+    states { open { needs { value = ["flags.door_open"] } text { value = "Open, and showing no sign of closing again." } } }
+  }
+  oilcan {
+    isa = "kinds.item" name { value = "oil can" } a { value = "an" } words { value = ["oil", "can", "oilcan"] } at { value = "rooms.shed" }
+    text { value = "A gallon can of whale-free lamp oil, it says, with a long spout. It is nearly full." }
+    first { value = "An oil can stands on the workbench." }
+  }
+  spade {
+    isa = "kinds.item" name { value = "spade" } words { value = ["spade", "shovel"] } at { value = "rooms.shed" }
+    text { value = "Short in the handle and broad in the blade. White grains cling to it." }
+    first { value = "A spade hangs in the one outline that is still filled." }
+  }
+  hatch {
+    isa = "kinds.scenery" name { value = "iron hatch" } a { value = "an" } words { value = ["iron", "hatch", "hinges", "trapdoor"] } at { value = "rooms.hall" }
+    text { value = "An iron plate with a ring in it. The hinges are one solid piece of rust." }
+    states {
+      open { needs { value = ["flags.hatch_open"] } text { value = "It leans back on its hinges over a dark stair." } }
+      oiled { needs { value = ["flags.hatch_oiled"] } text { value = "The hinges are black and dripping with oil." } }
+    }
+  }
+  lantern {
+    isa = "kinds.item" name { value = "storm lantern" } words { value = ["storm", "lantern"] } at { value = "rooms.hall" }
+    text { value = "Brass and thick glass, made to be dropped. It is quite empty." }
+    first { value = "A storm lantern hangs by the door." }
+    states {
+      lit { needs { value = ["flags.lantern_lit"] } text { value = "It burns with a small, steady, yellow flame." } }
+      full { needs { value = ["flags.lantern_full"] } text { value = "Brass and thick glass, full of oil." } }
+    }
+  }
+  matches {
+    isa = "kinds.item" name { value = "tin of matches" } words { value = ["tin", "matches", "match"] } at { value = "rooms.kitchen" }
+    text { value = "Dry, and more of them than you will ever need." }
+    first { value = "A tin of matches sits by the stove." }
+  }
+  kipper {
+    isa = "kinds.item" name { value = "kipper" } words { value = ["kipper", "fish"] } at { value = "rooms.kitchen" }
+    text { value = "It has been smoked until no further harm could come to it." }
+    first { value = "A single kipper hangs from a hook." }
+  }
+  logbook {
+    isa = "kinds.item" name { value = "logbook" } words { value = ["logbook", "log", "book"] } at { value = "rooms.kitchen" }
+    text { value = "The last page reads: \"Lens cracked in the frost. Cannot send for another, as they were only ever made HERE. Three parts white sand, one part vault salt, and a fierce heat. But the works are drowned and I am too old for the pump. Have gone to fetch somebody. Left the key with the red lady in the pools, who is ticklish.\"" }
+    first { value = "The keeper's logbook lies open on the table." }
+  }
+  clockwork {
+    isa = "kinds.scenery" name { value = "clockwork" } a { value = "the" } words { value = ["clockwork", "clock", "gears", "drum", "chain", "machine"] } at { value = "rooms.landing" }
+    text { value = "The chain has run right off the drum. There is a square hole where a crank would go." }
+    states { wound { needs { value = ["flags.clock_wound"] } text { value = "Wound tight, and ticking." } } }
+  }
+  wheel {
+    isa = "kinds.item" name { value = "valve wheel" } words { value = ["valve", "wheel"] } at { value = "rooms.landing" }
+    text { value = "A red iron wheel with a square hub. It belongs to something bigger." }
+    first { value = "A red valve wheel is propping up one corner of the machine, for no good reason." }
+  }
+  lamp {
+    isa = "kinds.scenery" name { value = "great lamp" } words { value = ["great", "lamp", "ring", "burner"] } at { value = "rooms.lamproom" }
+    text { value = "A burner as big as a bucket, an oil tank, and a brass ring to hold the lens." }
+  }
+  feather {
+    isa = "kinds.treasure" name { value = "white feather" } words { value = ["white", "feather"] } at { value = "rooms.gallery" }
+    text { value = "Longer than your forearm. You would like to meet the bird, from a distance." }
+    first { value = "A long white feather is caught in the rail." }
+  }
+  pump {
+    isa = "kinds.scenery" name { value = "beam pump" } words { value = ["beam", "pump", "spindle", "chest"] } at { value = "rooms.pumps" }
+    text { value = "It runs on the fall of the tide, so it has been ready all this time. The valve spindle is square and has nothing on it." }
+    states {
+      going { needs { value = ["flags.drained"] } text { value = "Up, pause, down. It could do this for another hundred years." } }
+      fitted { needs { value = ["flags.wheel_on"] } text { value = "The red wheel sits on the valve spindle as if it had never been away." } }
+    }
+  }
+  # The valve wheel after it is on the pump.
+  fitted_wheel {
+    isa = "kinds.scenery" name { value = "red wheel" } words { value = ["red", "valve", "wheel"] }
+    text { value = "It is on the spindle, and wants turning." }
+  }
+  water {
+    isa = "kinds.scenery" name { value = "black water" } words { value = ["black", "water", "ramp"] } at { value = "rooms.pumps" }
+    text { value = "You can see the ramp going on down into it for a yard or so." }
+    states { gone { needs { value = ["flags.drained"] } text { value = "Only puddles are left." } } }
+  }
+  furnace {
+    isa = "kinds.scenery" name { value = "brick furnace" } words { value = ["brick", "furnace", "grate"] } at { value = "rooms.works" }
+    text { value = "The draught still pulls; you can feel it on your hand. The coal is damp and needs something dry under it." }
+    states {
+      lit { needs { value = ["flags.furnace_lit"] } text { value = "White at the heart. You don't look for long." } }
+      laid { needs { value = ["flags.fuel_in"] } text { value = "Driftwood under coal: a fire waiting for a match." } }
+    }
+  }
+  crucible {
+    isa = "kinds.scenery" name { value = "crucible" } words { value = ["crucible", "pot", "crown"] } at { value = "rooms.works" }
+    text { value = "A clay pot, big enough for one lens and no more. It is empty." }
+    states {
+      done { needs { value = ["flags.lens_cast"] } text { value = "Scraped clean by its last pour." } }
+      both { needs { value = ["flags.sand_in", "flags.salt_in"] } text { value = "Sand and salt, ready to become something better." } }
+      sand { needs { value = ["flags.sand_in"] } text { value = "There is white sand in it, and room for something more." } }
+      salt { needs { value = ["flags.salt_in"] } text { value = "There is a salt crystal in it, and room for something more." } }
+    }
+  }
+  lever {
+    isa = "kinds.scenery" name { value = "iron lever" } a { value = "an" } words { value = ["iron", "lever", "mould", "mold"] } at { value = "rooms.works" }
+    text { value = "Pull it, and the crucible tips into the mould." }
+  }
+  crank {
+    isa = "kinds.item" name { value = "brass crank" } words { value = ["brass", "crank", "handle"] } at { value = "rooms.office" }
+    text { value = "A cranked handle with a square end, stamped UPSTAIRS." }
+    first { value = "A brass crank lies on the desk." }
+  }
+  heron {
+    isa = "kinds.treasure" name { value = "glass heron" } words { value = ["glass", "heron", "bird"] } at { value = "rooms.office" }
+    text { value = "Blown in one breath by somebody who had watched a lot of herons." }
+    first { value = "On the highest shelf, quite unharmed, stands a small glass heron." }
+  }
+  crab {
+    isa = "kinds.item" fixed { value = true } name { value = "pale crab" } words { value = ["pale", "crab"] } at { value = "rooms.gullet" }
+    text { value = "White, blind and about the size of a sofa. Its feelers turn towards your pockets." }
+    first { value = "A pale crab the size of a sofa is wedged across the way west." }
+  }
+  crystal {
+    isa = "kinds.item" name { value = "salt crystal" } words { value = ["salt", "crystal", "cube"] } at { value = "rooms.vault" }
+    text { value = "A perfect cube, and so clear that you find its edges by touch." }
+    first { value = "One loose salt crystal, the size of a loaf, has fallen from the wall." }
+  }
+  whistle {
+    isa = "kinds.treasure" name { value = "silver whistle" } words { value = ["silver", "whistle"] } at { value = "rooms.cave" }
+    text { value = "A bosun's whistle, engraved: CARROW, SECOND BOAT." }
+    first { value = "Something silver winks in the wet gravel: a whistle." }
+  }
+  sand {
+    isa = "kinds.item" name { value = "heap of sand" } words { value = ["heap", "sand", "white"] }
+    text { value = "White sand, tied up in your handkerchief." }
+  }
+  lens {
+    isa = "kinds.item" name { value = "great lens" } words { value = ["great", "lens"] }
+    text { value = "Still warm. Everything seen through it looks closer, and slightly better than it is." }
+  }
+}
+
+rules {
+  key_held {
+    isa = "kinds.rule" does { value = ["verbs.take", "verbs.poke", "verbs.pull"] } thing { value = "items.anemone" } unless { value = ["flags.anemone_shut"] }
+    using { value = "items.driftwood" }
+    say { value = "You draw the tip of the branch along its arms. The anemone shudders, lets go of everything it owns and snaps shut. An iron key settles on the stones." }
+    sets { value = ["flags.anemone_shut"] } brings { value = ["items.key"] } points { value = 5 }
+  }
+  anemone_stings {
+    isa = "kinds.rule" does { value = ["verbs.take", "verbs.poke", "verbs.pull"] } thing { value = "items.anemone" } unless { value = ["flags.anemone_shut"] }
+    say { value = "It stings like a slammed drawer. You want something longer than a finger for this." }
+  }
+  unlock_door {
+    isa = "kinds.rule" does { value = ["verbs.unlock", "verbs.open", "verbs.put", "verbs.turn"] } thing { value = "items.door" } using { value = "items.key" } unless { value = ["flags.door_open"] }
+    say { value = "The key turns as if it had been oiled yesterday. The door swings in." }
+    sets { value = ["flags.door_open"] } points { value = 5 }
+  }
+  door_locked {
+    isa = "kinds.rule" does { value = ["verbs.open", "verbs.push", "verbs.pull"] } thing { value = "items.door" } unless { value = ["flags.door_open"] }
+    say { value = "Locked." }
+  }
+  dig_sand {
+    isa = "kinds.rule" does { value = ["verbs.dig", "verbs.take"] } thing { value = "items.sandbank" } using { value = "items.spade" } unless { value = ["flags.sand_dug"] }
+    say { value = "You dig down to where it is cleanest, and tie a good heap of it into your handkerchief." }
+    sets { value = ["flags.sand_dug"] } gives { value = ["items.sand"] } points { value = 5 }
+  }
+  sand_enough {
+    isa = "kinds.rule" does { value = ["verbs.dig", "verbs.take"] } thing { value = "items.sandbank" } needs { value = ["flags.sand_dug"] }
+    say { value = "You have had as much as your handkerchief will hold." }
+  }
+  sand_slips {
+    isa = "kinds.rule" does { value = ["verbs.dig", "verbs.take"] } thing { value = "items.sandbank" }
+    say { value = "It runs out between your fingers. The clean sand is further down." }
+  }
+  fill_lantern {
+    isa = "kinds.rule" does { value = ["verbs.fill", "verbs.oil", "verbs.put"] } thing { value = "items.lantern" } using { value = "items.oilcan" } unless { value = ["flags.lantern_full"] }
+    say { value = "The lantern drinks a pint and looks better for it." }
+    sets { value = ["flags.lantern_full"] }
+  }
+  light_lantern {
+    isa = "kinds.rule" does { value = ["verbs.light"] } thing { value = "items.lantern" } using { value = "items.matches" } needs { value = ["flags.lantern_full"] } unless { value = ["flags.lantern_lit"] }
+    say { value = "The wick catches. A small yellow room opens up around you." }
+    sets { value = ["flags.lantern_lit"] } points { value = 5 }
+  }
+  lantern_empty {
+    isa = "kinds.rule" does { value = ["verbs.light"] } thing { value = "items.lantern" } using { value = "items.matches" } unless { value = ["flags.lantern_full"] }
+    say { value = "The wick glows, smokes and goes out. There is no oil in it." }
+  }
+  lantern_lit_already {
+    isa = "kinds.rule" does { value = ["verbs.light"] } thing { value = "items.lantern" } needs { value = ["flags.lantern_lit"] }
+    say { value = "It is already lit." }
+  }
+  douse_lantern {
+    isa = "kinds.rule" does { value = ["verbs.douse"] } thing { value = "items.lantern" } needs { value = ["flags.lantern_lit"] }
+    say { value = "You turn down the wick, and the flame goes." }
+    clears { value = ["flags.lantern_lit"] }
+  }
+  oil_hatch {
+    isa = "kinds.rule" does { value = ["verbs.oil", "verbs.put", "verbs.fill"] } thing { value = "items.hatch" } using { value = "items.oilcan" } unless { value = ["flags.hatch_oiled"] }
+    say { value = "You flood the hinges and wait. Something inside the rust says tick." }
+    sets { value = ["flags.hatch_oiled"] }
+  }
+  open_hatch {
+    isa = "kinds.rule" does { value = ["verbs.open", "verbs.pull"] } thing { value = "items.hatch" } needs { value = ["flags.hatch_oiled"] } unless { value = ["flags.hatch_open"] }
+    say { value = "The hatch comes up with a long, low complaint. Below it, steps go down into the dark." }
+    sets { value = ["flags.hatch_open"] } points { value = 5 }
+  }
+  hatch_stuck {
+    isa = "kinds.rule" does { value = ["verbs.open", "verbs.pull"] } thing { value = "items.hatch" } unless { value = ["flags.hatch_open"] }
+    say { value = "You heave until you see stars. The hinges are rusted solid." }
+  }
+  fit_wheel {
+    isa = "kinds.rule" does { value = ["verbs.put"] } thing { value = "items.pump" } using { value = "items.wheel" }
+    say { value = "The square hub slides home on the spindle." }
+    sets { value = ["flags.wheel_on"] } removes { value = ["items.wheel"] } brings { value = ["items.fitted_wheel"] }
+  }
+  turn_wheel {
+    isa = "kinds.rule" does { value = ["verbs.turn", "verbs.open", "verbs.push", "verbs.pull"] } thing { value = "items.fitted_wheel" } unless { value = ["flags.drained"] }
+    say { value = "One turn, two, and the great beam stirs. It dips its head, and somewhere far off water begins to fall. In ten minutes the ramp is clear." }
+    sets { value = ["flags.drained"] } points { value = 10 }
+  }
+  feed_crab {
+    isa = "kinds.rule" does { value = ["verbs.give", "verbs.put"] } thing { value = "items.crab" } using { value = "items.kipper" }
+    say { value = "The crab takes the kipper between two claws, with great delicacy, and backs away down a crack you would not have thought would hold a cat. The way west is open." }
+    sets { value = ["flags.crab_fed"] } removes { value = ["items.kipper", "items.crab"] } points { value = 10 }
+  }
+  fight_crab {
+    isa = "kinds.rule" does { value = ["verbs.hit", "verbs.push", "verbs.poke"] } thing { value = "items.crab" }
+    say { value = "The crab considers this. Then it picks you up and puts you down again, very much harder." }
+    ends { value = "dead" }
+  }
+  whistle_crab {
+    isa = "kinds.rule" does { value = ["verbs.blow"] } thing { value = "items.whistle" }
+    say { value = "One clear note, and after it, from a long way under the sea, another." }
+  }
+  lay_fire {
+    isa = "kinds.rule" does { value = ["verbs.put", "verbs.fill"] } thing { value = "items.furnace" } using { value = "items.driftwood" }
+    say { value = "You snap the branch over your knee and build the pieces in under the coal." }
+    sets { value = ["flags.fuel_in"] } removes { value = ["items.driftwood"] }
+  }
+  light_furnace {
+    isa = "kinds.rule" does { value = ["verbs.light"] } thing { value = "items.furnace" } using { value = "items.matches" } needs { value = ["flags.fuel_in"] } unless { value = ["flags.furnace_lit"] }
+    say { value = "One match is enough. The driftwood goes up blue and green, the coal takes, and the draught begins to roar." }
+    sets { value = ["flags.furnace_lit"] } points { value = 5 }
+  }
+  furnace_damp {
+    isa = "kinds.rule" does { value = ["verbs.light"] } thing { value = "items.furnace" } using { value = "items.matches" } unless { value = ["flags.fuel_in"] }
+    say { value = "The damp coal puts out one match after another. It needs dry kindling." }
+  }
+  sand_in_crucible {
+    isa = "kinds.rule" does { value = ["verbs.put", "verbs.fill"] } thing { value = "items.crucible" } using { value = "items.sand" }
+    say { value = "The sand slides into the crucible with a hiss." }
+    sets { value = ["flags.sand_in"] } removes { value = ["items.sand"] }
+  }
+  salt_in_crucible {
+    isa = "kinds.rule" does { value = ["verbs.put", "verbs.fill"] } thing { value = "items.crucible" } using { value = "items.crystal" }
+    say { value = "You lower the crystal in. It rings once against the clay." }
+    sets { value = ["flags.salt_in"] } removes { value = ["items.crystal"] }
+  }
+  cast_lens {
+    isa = "kinds.rule" does { value = ["verbs.pull", "verbs.push"] } thing { value = "items.lever" } needs { value = ["flags.furnace_lit", "flags.sand_in", "flags.salt_in"] } unless { value = ["flags.lens_cast"] }
+    say { value = "The crucible tips, and a rope of light pours into the mould. You watch it go from white to gold to red to nothing, and then you see that the nothing is glass. A great lens lies in the mould." }
+    sets { value = ["flags.lens_cast"] } brings { value = ["items.lens"] } points { value = 15 }
+  }
+  lever_idle {
+    isa = "kinds.rule" does { value = ["verbs.pull", "verbs.push"] } thing { value = "items.lever" }
+    say { value = "The crucible tips, finds it has nothing molten to offer, and tips back." }
+  }
+  wind_clock {
+    isa = "kinds.rule" does { value = ["verbs.turn", "verbs.put"] } thing { value = "items.clockwork" } using { value = "items.crank" } unless { value = ["flags.clock_wound"] }
+    say { value = "Forty turns. The chain climbs back onto the drum, link by link, and the gears begin to tick. Above you something heavy starts to go round." }
+    sets { value = ["flags.clock_wound"] } points { value = 10 }
+  }
+  set_lens {
+    isa = "kinds.rule" does { value = ["verbs.put"] } thing { value = "items.lamp" } using { value = "items.lens" }
+    say { value = "The lens settles into the brass ring with a click that you feel in your teeth." }
+    sets { value = ["flags.lens_set"] } removes { value = ["items.lens"] } points { value = 10 }
+  }
+  fill_lamp {
+    isa = "kinds.rule" does { value = ["verbs.fill", "verbs.oil", "verbs.put"] } thing { value = "items.lamp" } using { value = "items.oilcan" } unless { value = ["flags.lamp_full"] }
+    say { value = "You pour until the tank is full. The can is a good deal lighter." }
+    sets { value = ["flags.lamp_full"] }
+  }
+  light_lamp {
+    isa = "kinds.rule" does { value = ["verbs.light"] } thing { value = "items.lamp" } using { value = "items.matches" } needs { value = ["flags.lamp_full", "flags.lens_set", "flags.clock_wound"] }
+    say { value = "The burner takes with a soft thump. The flame stands up, the lens gathers it, and a white beam walks out over the sea, further than you can follow, and comes round again. And again. Far out in the dusk a ship's horn answers, and after it, smaller, the boat that is bringing the old keeper home." }
+    points { value = 15 } ends { value = "won" }
+  }
+  lamp_dry {
+    isa = "kinds.rule" does { value = ["verbs.light"] } thing { value = "items.lamp" } using { value = "items.matches" } unless { value = ["flags.lamp_full"] }
+    say { value = "The tank is dry. The match burns down to your fingers." }
+  }
+  lamp_no_lens {
+    isa = "kinds.rule" does { value = ["verbs.light"] } thing { value = "items.lamp" } using { value = "items.matches" } unless { value = ["flags.lens_set"] }
+    say { value = "It burns, but without a lens it is only a fire in a high place. You turn it down again." }
+  }
+  lamp_still {
+    isa = "kinds.rule" does { value = ["verbs.light"] } thing { value = "items.lamp" } using { value = "items.matches" }
+    say { value = "It burns, but it stands still, and a light that stands still is some other lighthouse. You turn it down. The clockwork has to run first." }
+  }
+}
+
+# What the two engines say themselves. {item} is the name of a thing.
+messages {
+  prompt { value = "> " }
+  dark { value = "It is pitch dark. The steps behind you are the only ones you are sure of." }
+  dark_title { value = "Darkness" }
+  fell { value = "You feel for the next step with your foot, and there isn't one." }
+  here { value = "There is {item} here." }
+  unknown { value = "That's not a verb you know." }
+  no_way { value = "You can't go that way." }
+  go_where { value = "Which way?" }
+  not_here { value = "You can't see any such thing." }
+  which { value = "Which do you mean: {item}?" }
+  what { value = "You'll have to say what." }
+  not_held { value = "You aren't holding the {item}." }
+  need_tool { value = "You have nothing suitable to do that with." }
+  taken { value = "Taken." }
+  have { value = "You already have that." }
+  fixed { value = "That stays where it is." }
+  nothing { value = "There is nothing here to take." }
+  dropped { value = "Dropped." }
+  carrying { value = "You are carrying:" }
+  empty_handed { value = "You are carrying nothing." }
+  wait { value = "The sea goes in and out." }
+  score { value = "You have {score} of {max} points, in {moves} moves." }
+  died { value = "*** You have died ***" }
+  won { value = "*** The light is lit ***" }
+  over { value = "It's over. You can UNDO, RESTORE or RESTART." }
+  undone { value = "You take that back." }
+  no_undo { value = "There is nothing to take back." }
+  saved { value = "Saved." }
+  save_failed { value = "It could not be saved." }
+  restored { value = "Restored." }
+  no_save { value = "There is no saved game that fits." }
+  bye { value = "The sea goes on without you." }
+  help { value = "Type short commands, such as LOOK, EXAMINE DOOR, TAKE SPADE or LIGHT LANTERN WITH MATCHES. Move with NORTH, SOUTH, EAST, WEST, UP and DOWN, or N, S, E, W, U and D. INVENTORY (I) shows what you carry. SAVE, RESTORE, UNDO, RESTART, SCORE and QUIT do what they say. Look closely at things: most of them tell you what they want." form-type = "lines" }
+}

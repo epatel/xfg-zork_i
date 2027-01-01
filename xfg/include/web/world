@@ -1,0 +1,66 @@
+%answers%
+%note% The world as JavaScript data, from the same model as blood/world.
+const WORLD = {
+  id: $(json:game.id), title: $(json:game.title), tagline: $(json:game.tagline),
+  intro: $(json:game.intro),
+  start: $(json:game.start), light: $(json:game.light), lightFlag: $(json:game.light_flag), maxScore: $(game.max_score),
+  articles: $(json:game.articles), prepositions: $(json:game.prepositions),
+  rooms: [
+%block:rooms%
+    { id: "$(this#path)", x: $(x), y: $(y), dark: $(dark), title: $(json:title), text: $(json:text),
+      exits: [
+%block:this.exits%
+        { dir: "$(item:$(index:$(this#name),directions),directions)", to: $(json:to), needs: $(json:needs), blocked: $(json:blocked) },
+%endblock%
+      ],
+      extras: [
+%block:this.extras%
+%include:web/variant%
+%endblock%
+      ] },
+%endblock%
+  ],
+  items: [
+%block:items%
+    { id: "$(this#path)", name: $(json:this.name), article: $(json:a), words: $(json:words), text: $(json:text), first: $(json:first),
+%ifdef:this.at#value%
+      start: $(json:this.at),
+%else%
+      start: "",
+%endif%
+      fixed: $(fixed), listed: $(listed), points: $(points),
+      states: [
+%block:this.states%
+%include:web/variant%
+%endblock%
+      ] },
+%endblock%
+  ],
+  rules: [
+%block:rules%
+    { id: "$(this#path)", verbs: $(json:does), thing: $(json:thing),
+%ifdef:this.using#value%
+      tool: $(json:this.using),
+%else%
+      tool: "",
+%endif%
+      needs: $(json:needs), unless: $(json:unless), say: $(json:say), sets: $(json:sets), clears: $(json:clears),
+      brings: $(json:brings), gives: $(json:gives), removes: $(json:removes), points: $(points), ends: $(json:ends) },
+%endblock%
+  ],
+  verbs: [
+%block:verbs%
+    { id: "$(this#path)", words: $(json:words), free: $(free), otherwise: $(json:otherwise) },
+%endblock%
+  ],
+  directions: [
+%block:directions%
+    { id: "$(this#name)", words: $(json:words) },
+%endblock%
+  ],
+};
+const MSG = {
+%block:messages%
+  $(this#name): $(json:this),
+%endblock%
+};

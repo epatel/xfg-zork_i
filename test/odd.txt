@@ -1,0 +1,79 @@
+
+xyzzy
+take
+take the moon
+go
+go sideways
+go up
+north
+i
+drop driftwood
+get driftwood
+drop driftwood
+look
+take all
+take all
+undo
+undo
+undo
+save
+e
+restore
+i
+put driftwood in sand
+give driftwood to sand
+use driftwood
+douse driftwood
+TAKE, THE DRIFTWOOD!
+wait
+w
+take key
+take anemone
+take anemone with driftwood
+x key
+take iron
+examine red
+e
+e
+n
+take spade
+take oil
+s
+unlock door
+w
+w
+take key
+e
+e
+use key on door
+e
+take lantern
+drop oil
+fill lantern with oil
+take oil
+fill lantern
+oil hatch
+lift hatch
+d
+look
+take lantern
+e
+undo
+u
+e
+get matches
+w
+turn on lantern
+light lantern
+d
+turn off lantern
+x steps
+light lantern
+e
+x water
+d
+take pump
+undo
+restart
+score
+quit

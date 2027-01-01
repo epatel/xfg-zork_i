@@ -1,0 +1,2 @@
+%answers%
+            Variant { needs: $(blood:needs), unless: $(blood:unless), text: $(blood:text) },

@@ -1,0 +1,138 @@
+%answers%
+%note% The page around the engine: the log, the cutaway picture, the buttons, and localStorage.
+const AUTO = WORLD.id + ":auto", SAVE = WORLD.id + ":save", KEEP = 300;
+const $id = id => document.getElementById(id);
+const store = {
+  get(key) { try { return localStorage.getItem(key) || ""; } catch { return ""; } },
+  set(key, text) { try { localStorage.setItem(key, text); return true; } catch { return false; } },
+};
+const state = newState();
+const titles = new Set([...WORLD.rooms.map(r => r.title), MSG.dark_title]);
+let log = [];      // [what the player typed, the answer]
+const typed = [];  // for the arrow keys
+let back = 0;
+
+function show([said, text]) {
+  const box = document.createElement("div");
+  const line = (tag, kind, words) => {
+    const e = document.createElement(tag);
+    if (kind) e.className = kind;
+    e.textContent = words;
+    box.append(e);
+  };
+  if (said) line("p", "said", MSG.prompt + said);
+  for (const part of text.split("\n")) {
+    if (!part) continue;
+    if (part === WORLD.title) line("h1", "", part);
+    else line("p", titles.has(part) ? "room" : "", part);
+  }
+  $id("log").append(box);
+  box.scrollIntoView({ block: "nearest" });
+  $id("log").scrollTop = $id("log").scrollHeight;
+}
+
+function svg(tag, attrs, parent, title) {
+  const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (title) svg("title", {}, e).textContent = title;
+  parent.append(e);
+  return e;
+}
+
+// A cut through the island. Rooms appear when you have seen them.
+function draw() {
+  const px = r => 28 + r.x * 48 + 24, py = r => 12 + r.y * 50 + 18;
+  const map = $id("map");
+  map.replaceChildren();
+  svg("path", { class: "sea", d: "M0 138H330V270H0Z" }, map);
+  svg("path", { class: "rock", d: "M6 270L22 146L120 137H290L316 190L322 270Z" }, map);
+  svg("path", { class: "tower", d: "M172 137L178 12H214L220 137" }, map);
+  svg("path", { class: "beam", d: "M196 30L330 4V58Z" }, map);
+  const seen = WORLD.rooms.filter(r => state.seen.includes(r.id));
+  for (const r of seen) for (const e of r.exits) {
+    const to = roomOf(e.to);
+    if (seen.includes(to) && holds(state, e.needs, [])) svg("line", { class: "way", x1: px(r), y1: py(r), x2: px(to), y2: py(to) }, map);
+  }
+  for (const r of seen) {
+    const now = r.id === state.room;
+    svg("rect", { class: now ? "cell now" : "cell", x: px(r) - 15, y: py(r) - 11, width: 30, height: 22, rx: 2 }, map, r.title);
+  }
+}
+
+function refresh() {
+  const seeing = lit(state), here = roomOf(state.room);
+  document.body.classList.toggle("won", state.over === "won");
+  draw();
+  $id("where").textContent = seeing ? here.title : MSG.dark_title;
+  $id("tally").textContent = score(state) + " of " + WORLD.maxScore + " points, " + state.moves + " moves";
+  for (const b of $id("ways").children) b.disabled = !!state.over || (seeing && !here.exits.some(e => e.dir === b.dataset.say));
+  $id("bag").replaceChildren(...carried(state).map(i => {
+    const li = document.createElement("li");
+    li.textContent = i.name;
+    return li;
+  }));
+  $id("carry").hidden = !carried(state).length;
+}
+
+// The game saves itself after each turn. SAVE keeps a second one, for RESTORE.
+function keep() {
+  log = log.slice(-KEEP);
+  store.set(AUTO, JSON.stringify({ now: snapshot(state), undo: state.undo, log }));
+}
+
+function play(input) {
+  const r = step(state, input);
+  let text = r.text;
+  if (r.want === "save") text = (store.set(SAVE, snapshot(state)) ? MSG.saved : MSG.save_failed) + "\n";
+  if (r.want === "restore") text = restored(state, store.get(SAVE));
+  if (wordsOf(input)[0] === "restart") { log = []; $id("log").replaceChildren(); }
+  log.push([input, text]);
+  show([input, text]);
+  refresh();
+  keep();
+}
+
+function resume() {
+  try {
+    const old = JSON.parse(store.get(AUTO));
+    if (!Array.isArray(old.log) || !load(state, old.now)) return false;
+    state.undo = String(old.undo || "");
+    log = old.log;
+    log.forEach(show);
+    return true;
+  } catch { return false; }
+}
+
+for (const d of WORLD.directions) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.dataset.say = d.id;
+  b.textContent = d.id[0].toUpperCase() + d.id.slice(1);
+  $id("ways").append(b);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("button[data-say]");
+  if (b) play(b.dataset.say);
+});
+$id("ask").addEventListener("submit", e => {
+  e.preventDefault();
+  const box = $id("say"), input = box.value.trim();
+  if (!input) return;
+  typed.push(input);
+  back = typed.length;
+  box.value = "";
+  play(input);
+});
+$id("say").addEventListener("keydown", e => {
+  if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+  e.preventDefault();
+  back = Math.max(0, Math.min(typed.length, back + (e.key === "ArrowUp" ? -1 : 1)));
+  e.target.value = typed[back] || "";
+});
+if (!resume()) {
+  log.push(["", opening(state)]);
+  show(log[0]);
+  keep();
+}
+refresh();
+$id("say").focus({ preventScroll: true });

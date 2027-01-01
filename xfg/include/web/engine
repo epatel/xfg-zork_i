@@ -1,0 +1,255 @@
+%answers%
+%note% The rules of play in JavaScript. entry/blood/engine is the same in Blood: change both. test.sh compares them.
+const CARRIED = "carried";
+const HEADER = WORLD.id + "-save 1";
+const roomOf = id => WORLD.rooms.find(r => r.id === id);
+const itemOf = id => WORLD.items.find(i => i.id === id);
+
+function newState() {
+  const at = {};
+  for (const i of WORLD.items) at[i.id] = i.start;
+  return { room: WORLD.start, moves: 0, over: "", flags: [], seen: [], touched: [], scored: [], at, undo: "" };
+}
+
+function opening(s) {
+  return WORLD.title + "\n" + WORLD.tagline + "\n\n" + WORLD.intro + "\n\n" + describe(s);
+}
+
+// The state as text, one field on each line. The Blood game writes the same text.
+function snapshot(s) {
+  const places = WORLD.items.map(i => i.id + ":" + s.at[i.id]);
+  return HEADER + "\nroom=" + s.room + "\nmoves=" + s.moves + "\nover=" + s.over + "\nflags=" + s.flags + "\nseen=" + s.seen +
+    "\ntouched=" + s.touched + "\nscored=" + s.scored + "\nat=" + places + "\n";
+}
+
+// Reads a snapshot into `s`. Returns false, and changes nothing, if the text is not one.
+function load(s, text) {
+  const lines = text.split("\n");
+  if (lines[0] !== HEADER) return false;
+  const n = newState();
+  for (const line of lines) {
+    const cut = line.indexOf("=");
+    if (cut < 1) continue;
+    const key = line.slice(0, cut), value = line.slice(cut + 1);
+    const list = value.split(",").filter(x => x);
+    if (key === "room" || key === "over") n[key] = value;
+    if (key === "moves") n.moves = /^[0-9]+$/.test(value) ? Number(value) : 0;
+    if (["flags", "seen", "touched", "scored"].includes(key)) n[key] = list;
+    if (key === "at") for (const pair of list) {
+      const parts = pair.split(":");
+      if (parts.length === 2 && itemOf(parts[0])) n.at[parts[0]] = parts[1];
+    }
+  }
+  if (!roomOf(n.room)) return false;
+  Object.assign(s, n);
+  return true;
+}
+
+function add(list, x) { if (!list.includes(x)) list.push(x); }
+function holds(s, needs, unless) { return needs.every(f => s.flags.includes(f)) && !unless.some(f => s.flags.includes(f)); }
+
+function lit(s) {
+  if (!roomOf(s.room).dark) return true;
+  const at = s.at[WORLD.light];
+  return s.flags.includes(WORLD.lightFlag) && (at === CARRIED || at === s.room);
+}
+
+// In the dark you can only use what you carry.
+function visible(s, id) { return s.at[id] === CARRIED || (s.at[id] === s.room && lit(s)); }
+
+function score(s) {
+  let n = 0;
+  for (const x of [...WORLD.items, ...WORLD.rules]) if (s.scored.includes(x.id)) n += x.points;
+  return n;
+}
+
+function describe(s) {
+  if (!lit(s)) return MSG.dark_title + "\n" + MSG.dark + "\n";
+  add(s.seen, s.room);
+  const r = roomOf(s.room);
+  let out = r.title + "\n" + r.text;
+  for (const e of r.extras) if (holds(s, e.needs, e.unless)) out += " " + e.text;
+  out += "\n";
+  for (const i of WORLD.items) {
+    if (!i.listed || s.at[i.id] !== s.room) continue;
+    out += "\n" + (i.first && !s.touched.includes(i.id) ? i.first : MSG.here.replace("{item}", i.article + " " + i.name)) + "\n";
+  }
+  return out;
+}
+
+// Lowercase words, without punctuation and articles.
+function wordsOf(input) {
+  const clean = input.replace(/[A-Z]/g, c => c.toLowerCase()).replace(/[^a-z0-9]/g, " ");
+  return clean.split(" ").filter(t => t && !WORLD.articles.includes(t));
+}
+
+function direction(word) {
+  const d = WORLD.directions.find(d => d.words.includes(word));
+  return d ? d.id : "";
+}
+
+// The verb with the longest phrase at the start of `t`. `used` is 0 if there is none.
+function findVerb(t) {
+  let best = { verb: null, used: 0 };
+  for (const verb of WORLD.verbs) for (const phrase of verb.words) {
+    const p = phrase.split(" ");
+    if (p.length > best.used && p.every((x, k) => x === t[k])) best = { verb, used: p.length };
+  }
+  return best;
+}
+
+// The thing that the words name: { id } or { why }.
+function findItem(s, words) {
+  const found = WORLD.items.filter(i => visible(s, i.id) && words.every(x => i.words.includes(x)));
+  if (found.length === 1) return { id: found[0].id };
+  if (!found.length) return { why: MSG.not_here + "\n" };
+  return { why: MSG.which.replace("{item}", found.map(i => "the " + i.name).join(" or ")) + "\n" };
+}
+
+function fire(s, r) {
+  for (const f of r.sets) add(s.flags, f);
+  s.flags = s.flags.filter(f => !r.clears.includes(f));
+  for (const i of r.brings) s.at[i] = s.room;
+  for (const i of r.gives) { s.at[i] = CARRIED; add(s.touched, i); }
+  for (const i of r.removes) s.at[i] = "";
+  if (r.points > 0) add(s.scored, r.id);
+  return r.say + "\n" + (r.ends ? finish(s, r.ends) : "");
+}
+
+function finish(s, how) {
+  s.over = how;
+  return "\n" + (how === "won" ? MSG.won : MSG.died) + "\n\n" + scoreLine(s, s.moves + 1) + MSG.over + "\n";
+}
+
+function scoreLine(s, moves) {
+  return MSG.score.replace("{score}", score(s)).replace("{max}", WORLD.maxScore).replace("{moves}", moves) + "\n";
+}
+
+// Tries the rules. `a` is there, `b` can be "". Returns "" if no rule is about this.
+function tryRules(s, verb, a, b) {
+  let toolMissing = false;
+  for (const r of WORLD.rules) {
+    const any = verb === "verbs.use" && (b || !r.tool);
+    if (!any && !r.verbs.includes(verb)) continue;
+    if (!holds(s, r.needs, r.unless)) continue;
+    if (b) {
+      if (!r.tool || !((r.thing === a && r.tool === b) || (r.thing === b && r.tool === a))) continue;
+      if (s.at[r.tool] !== CARRIED) return MSG.not_held.replace("{item}", itemOf(r.tool).name) + "\n";
+    } else {
+      if (r.thing !== a) continue;
+      if (r.tool && s.at[r.tool] !== CARRIED) { toolMissing = true; continue; }
+    }
+    return fire(s, r);
+  }
+  return toolMissing ? MSG.need_tool + "\n" : "";
+}
+
+function go(s, dir) {
+  const wasDark = !lit(s);
+  const e = roomOf(s.room).exits.find(e => e.dir === dir);
+  if (!e) return MSG.no_way + "\n";
+  if (!holds(s, e.needs, [])) return e.blocked + "\n";
+  s.room = e.to;
+  if (wasDark && !lit(s)) return MSG.fell + "\n" + finish(s, "dead");
+  return describe(s);
+}
+
+function take(s, id) {
+  const i = itemOf(id);
+  if (s.at[id] === CARRIED) return MSG.have + "\n";
+  if (i.fixed) return MSG.fixed + "\n";
+  s.at[id] = CARRIED;
+  add(s.touched, id);
+  if (i.points > 0) add(s.scored, id);
+  return MSG.taken + "\n";
+}
+
+function takeAll(s) {
+  let out = "";
+  for (const i of WORLD.items) {
+    if (i.fixed || !visible(s, i.id) || s.at[i.id] === CARRIED) continue;
+    out += i.name + ": " + take(s, i.id);
+  }
+  return out || MSG.nothing + "\n";
+}
+
+function carried(s) { return WORLD.items.filter(i => s.at[i.id] === CARRIED); }
+
+function inventory(s) {
+  const out = carried(s).map(i => "  " + i.article + " " + i.name + "\n").join("");
+  return out ? MSG.carrying + "\n" + out : MSG.empty_handed + "\n";
+}
+
+function examine(s, id) {
+  const i = itemOf(id);
+  const v = i.states.find(v => holds(s, v.needs, v.unless));
+  return (v || i).text + "\n";
+}
+
+// One line from the player. Returns { text, want }, and the page does what `want` says.
+function step(s, input) {
+  const say = text => ({ text: text + "\n", want: "" });
+  const t = wordsOf(input);
+  if (!t.length) return say(MSG.what);
+  const dir = t.length === 1 ? direction(t[0]) : "";
+  const m = findVerb(t);
+  if (!dir && !m.used) return say(MSG.unknown);
+  const verb = dir ? "verbs.go" : m.verb.id;
+  if (!dir && m.verb.free) return freeVerb(s, verb);
+  if (s.over) return say(MSG.over);
+
+  // The words after the verb, in two parts around the first preposition that has a word before it.
+  const first = [], second = [];
+  let split = false;
+  for (const x of t.slice(m.used)) {
+    if (WORLD.prepositions.includes(x)) { if (first.length) split = true; continue; }
+    (split ? second : first).push(x);
+  }
+
+  const before = snapshot(s);
+  let out = "";
+  if (verb === "verbs.go") {
+    const way = dir || (first.length ? direction(first[0]) : "");
+    if (!way) return say(MSG.go_where);
+    out = go(s, way);
+  } else if (verb === "verbs.look" && !first.length) out = describe(s);
+  else if (verb === "verbs.inventory") out = inventory(s);
+  else if (verb === "verbs.wait") out = MSG.wait + "\n";
+  else if (verb === "verbs.take" && first.length === 1 && ["all", "everything"].includes(first[0])) out = takeAll(s);
+  else {
+    if (!first.length) return say(MSG.what);
+    const a = findItem(s, first);
+    if (!a.id) return { text: a.why, want: "" };
+    const b = second.length ? findItem(s, second) : { id: "" };
+    if (b.why) return { text: b.why, want: "" };
+    out = tryRules(s, verb, a.id, b.id);
+    if (!out) {
+      if (verb === "verbs.take") out = take(s, a.id);
+      else if (verb === "verbs.examine" || verb === "verbs.look") out = examine(s, a.id);
+      else if (verb === "verbs.drop") {
+        if (s.at[a.id] === CARRIED) { s.at[a.id] = s.room; out = MSG.dropped + "\n"; }
+        else out = MSG.not_held.replace("{item}", itemOf(a.id).name) + "\n";
+      } else out = m.verb.otherwise + "\n";
+    }
+  }
+  s.undo = before;
+  s.moves += 1;
+  return { text: out, want: "" };
+}
+
+function freeVerb(s, verb) {
+  if (verb === "verbs.score") return { text: scoreLine(s, s.moves), want: "" };
+  if (verb === "verbs.help") return { text: MSG.help + "\n", want: "" };
+  if (verb === "verbs.undo") {
+    if (!load(s, s.undo)) return { text: MSG.no_undo + "\n", want: "" };
+    return { text: MSG.undone + "\n\n" + describe(s), want: "" };
+  }
+  if (verb === "verbs.restart") { Object.assign(s, newState()); return { text: opening(s), want: "" }; }
+  if (verb === "verbs.save") return { text: "", want: "save" };
+  if (verb === "verbs.restore") return { text: "", want: "restore" };
+  return { text: MSG.bye + "\n", want: "quit" };
+}
+
+function restored(s, text) {
+  return load(s, text) ? MSG.restored + "\n\n" + describe(s) : MSG.no_save + "\n";
+}

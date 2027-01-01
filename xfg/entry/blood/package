@@ -1,0 +1,6 @@
+%file:blood/package.blood%
+Package {
+    name: $(blood:game.id)
+    entry: "$(game.id).main"
+}
+%endfile%

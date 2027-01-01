@@ -1,0 +1,4 @@
+restore
+take driftwood
+look
+help

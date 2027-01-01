@@ -1,0 +1,168 @@
+%note% The world as Blood data. Everything here comes from the model; the engine in src/engine.blood reads it.
+%file:blood/src/world.blood%
+// Made by xfg. Change the model, not this file.
+namespace $(game.id).world
+
+pub struct Exit { dir: str, to: str, needs: Vec<str>, blocked: str }
+pub struct Variant { needs: Vec<str>, unless: Vec<str>, text: str }
+pub struct Room { id: str, title: str, text: str, dark: bool, exits: Vec<Exit>, extras: Vec<Variant> }
+pub struct Item {
+    id: str
+    name: str
+    article: str
+    words: Vec<str>
+    text: str
+    first: str
+    start: str
+    fixed: bool
+    listed: bool
+    points: u64
+    states: Vec<Variant>
+}
+pub struct Rule {
+    id: str
+    verbs: Vec<str>
+    thing: str
+    tool: str
+    needs: Vec<str>
+    unless: Vec<str>
+    say: str
+    sets: Vec<str>
+    clears: Vec<str>
+    brings: Vec<str>
+    gives: Vec<str>
+    removes: Vec<str>
+    points: u64
+    ends: str
+}
+pub struct Verb { id: str, words: Vec<str>, built_in: bool, free: bool, otherwise: str }
+pub struct Direction { id: str, words: Vec<str> }
+pub struct World {
+    rooms: Vec<Room>
+    items: Vec<Item>
+    rules: Vec<Rule>
+    verbs: Vec<Verb>
+    directions: Vec<Direction>
+    articles: Vec<str>
+    prepositions: Vec<str>
+}
+
+pub const ID: str = $(blood:game.id)
+pub const TITLE: str = $(blood:game.title)
+pub const TAGLINE: str = $(blood:game.tagline)
+pub const INTRO: str = $(blood:game.intro)
+pub const START: str = $(blood:game.start)
+pub const LIGHT: str = $(blood:game.light)
+pub const LIGHT_FLAG: str = $(blood:game.light_flag)
+pub const MAX_SCORE: u64 = $(game.max_score)
+
+%block:messages%
+pub const MSG_$(this#name): str = $(blood:this)
+%endblock%
+
+pub fn load() -> World {
+    World {
+        rooms: rooms()
+        items: items()
+        rules: rules()
+        verbs: verbs()
+        directions: directions()
+        articles: $(blood:game.articles)
+        prepositions: $(blood:game.prepositions)
+    }
+}
+
+priv fn rooms() -> Vec<Room> {
+    let out: Vec<Room> = []
+%block:rooms%
+    out.push(Room {
+        id: "$(this#path)"
+        title: $(blood:title)
+        text: $(blood:text)
+        dark: $(dark)
+        exits: [
+%block:this.exits%
+            Exit { dir: "$(item:$(index:$(this#name),directions),directions)", to: $(blood:to), needs: $(blood:needs), blocked: $(blood:blocked) },
+%endblock%
+        ]
+        extras: [
+%block:this.extras%
+%include:blood/variant%
+%endblock%
+        ]
+    })
+%endblock%
+    out
+}
+
+priv fn items() -> Vec<Item> {
+    let out: Vec<Item> = []
+%block:items%
+    out.push(Item {
+        id: "$(this#path)"
+        name: $(blood:this.name)
+        article: $(blood:a)
+        words: $(blood:words)
+        text: $(blood:text)
+        first: $(blood:first)
+%ifdef:this.at#value%
+        start: $(blood:this.at)
+%else%
+        start: ""
+%endif%
+        fixed: $(fixed)
+        listed: $(listed)
+        points: $(points)
+        states: [
+%block:this.states%
+%include:blood/variant%
+%endblock%
+        ]
+    })
+%endblock%
+    out
+}
+
+priv fn rules() -> Vec<Rule> {
+    let out: Vec<Rule> = []
+%block:rules%
+    out.push(Rule {
+        id: "$(this#path)"
+        verbs: $(blood:does)
+        thing: $(blood:thing)
+%ifdef:this.using#value%
+        tool: $(blood:this.using)
+%else%
+        tool: ""
+%endif%
+        needs: $(blood:needs)
+        unless: $(blood:unless)
+        say: $(blood:say)
+        sets: $(blood:sets)
+        clears: $(blood:clears)
+        brings: $(blood:brings)
+        gives: $(blood:gives)
+        removes: $(blood:removes)
+        points: $(points)
+        ends: $(blood:ends)
+    })
+%endblock%
+    out
+}
+
+priv fn verbs() -> Vec<Verb> {
+    [
+%block:verbs%
+        Verb { id: "$(this#path)", words: $(blood:words), built_in: $(built_in), free: $(free), otherwise: $(blood:otherwise) },
+%endblock%
+    ]
+}
+
+priv fn directions() -> Vec<Direction> {
+    [
+%block:directions%
+        Direction { id: "$(this#name)", words: $(blood:words) },
+%endblock%
+    ]
+}
+%endfile%

@@ -1,0 +1,87 @@
+take driftwood
+x sand
+dig sand
+e
+open door
+n
+take all
+i
+s
+w
+w
+x anemone
+poke anemone
+poke anemone with the driftwood
+take key
+e
+dig sand with spade
+dig sand
+e
+unlock door with key
+e
+take lantern
+light lantern
+open hatch
+e
+read logbook
+take matches
+take kipper
+w
+light lantern with matches
+fill lantern with oil
+light lantern
+oil hatch
+open hatch
+u
+take wheel
+turn clockwork
+u
+light lamp
+e
+take feather
+w
+d
+d
+d
+e
+d
+turn pump
+put wheel on spindle
+turn wheel
+d
+pull lever
+light furnace
+put driftwood in furnace
+light furnace
+e
+take all
+w
+w
+w
+give kipper to crab
+w
+take crystal
+w
+take whistle
+blow whistle
+e
+e
+e
+put sand in crucible
+x crucible
+put crystal in crucible
+pull lever
+take lens
+u
+w
+u
+u
+use crank on clockwork
+u
+put lens in lamp
+light lamp
+use oil can on lamp
+save
+light lamp with matches
+score
+look

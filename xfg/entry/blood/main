@@ -1,0 +1,73 @@
+%note% The terminal: reads lines, prints answers, and keeps the saved game in a file in the current folder.
+%set:W=$(game.id).world%
+%set:E=$(game.id).engine%
+%file:blood/src/main.blood%
+// Made by xfg. Change the template blood/main, not this file.
+namespace $(game.id)
+
+const SAVE_FILE: str = "$(game.id).save"
+
+pub fn main() -> () fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let w = $(W).load()
+        let s = $(E).new_state(w)
+        put($(E).opening(w, mut s))?
+        let pending = std.bytes.Bytes.new()
+        let on = true
+        while on {
+            put("\n${$(W).MSG_prompt}")?
+            let line = read_line(mut pending)?
+            if line is .Some(text) {
+                let r = $(E).step(w, mut s, text)
+                put(r.text)?
+                if r.want == "save" { put(save(s))? }
+                if r.want == "restore" {
+                    let saved = std.sys.Fs.read_text(SAVE_FILE) ?? ""
+                    put($(E).restored(w, mut s, saved))?
+                }
+                if r.want == "quit" { on = false }
+            } else {
+                put("\n")?
+                on = false
+            }
+        }
+    }
+}
+
+priv fn put(text: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out(text)?
+}
+
+priv fn save(s: $(E).State) -> str needs { std.sys.Fs } {
+    try {
+        std.sys.write_text(SAVE_FILE, $(E).snapshot(s))?
+        "${$(W).MSG_saved}\n"
+    } catch {
+        std.sys.IoError { .. } => "${$(W).MSG_save_failed}\n"
+    }
+}
+
+/// The next line, without its end. None at the end of the input.
+priv fn read_line(mut pending: std.bytes.Bytes) -> Option<str> needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let ended = false
+    loop {
+        let n = pending.len()
+        let cut = n
+        for i in 0..n {
+            if pending.view_of()[i] == '\n' {
+                cut = i
+                break
+            }
+        }
+        if cut < n || (ended && n > 0) {
+            let line = std.text.from_utf8_slice(pending.view_of()[0..cut]) ?? ""
+            let rest = std.bytes.Bytes.new()
+            if cut + 1 < n { rest.push_bytes(pending.view_of()[cut + 1..n]) }
+            pending = move rest
+            return .Some(line)
+        }
+        if ended { return .None }
+        if std.sys.Stdio.read_in(mut pending)? == 0 { ended = true }
+    }
+}
+%endfile%
