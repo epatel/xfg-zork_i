@@ -27,11 +27,41 @@ flowchart LR
 | `saltglass/` | All of Saltglass: model, templates, paintings and tests |
 | `zork/` | All of Zork I: converter, templates, hints, paintings and tests |
 | `site/` | The front page of the website |
+| `docs/` | The pictures of the editor below |
 
 Each game writes its result to its own `out/`. Never edit that: it is made again each time.
 
 You need [Blood](https://github.com/anomalyco/blood) for both games, and a copy of blood-xfg beside this repo, in
 `../blood-xfg`. The first time, `xfg.sh` builds xfg from it. Run all commands from the top folder.
+
+## The games in xfg
+
+xfg has an editor for the browser. These are the rock pools of Saltglass in it. A text that you change here changes in both
+the web page and the terminal game:
+
+<picture>
+  <source srcset="docs/xfg-saltglass-dark.png" media="(prefers-color-scheme: dark)">
+  <img src="docs/xfg-saltglass-light.png" width="810" alt="The node pools of Saltglass in the xfg editor, with its title, its text and its place on the map.">
+</picture>
+
+And this is the troll's room of Zork I, as `convert.py` put it in the model:
+
+<picture>
+  <source srcset="docs/xfg-zork-dark.png" media="(prefers-color-scheme: dark)">
+  <img src="docs/xfg-zork-light.png" width="810" alt="The node troll-room of Zork I in the xfg editor, with its title, its text, and that it is dark.">
+</picture>
+
+To open a game in the editor yourself (for Zork I, write `zork` for `saltglass`):
+
+```sh
+xfg=$(sh xfg.sh)
+(cd ../blood-xfg && blood build xfg.web.main -o xfg-web)
+export XFG_DB=.tools/saltglass.db
+$xfg init && $xfg import saltglass/xfg
+../blood-xfg/xfg-web         # then open http://localhost:8391/
+```
+
+This is a copy of the model. What you change in it does not change the files in `saltglass/xfg/`.
 
 ## Saltglass
 
