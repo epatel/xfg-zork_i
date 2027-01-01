@@ -70,6 +70,7 @@ svg .beam { fill: var(--lamp); opacity: 0; }
     <div id="carry">Carrying<ul id="bag"></ul></div>
     <div id="tools">
       <button type="button" data-say="look">Look</button>
+      <button type="button" data-say="hint">Hint</button>
       <button type="button" data-say="undo">Undo</button>
       <button type="button" data-say="save">Save</button>
       <button type="button" data-say="restore">Restore</button>
@@ -93,6 +94,14 @@ const WORLD = {
       extras: [
         { needs: ["flags.sand_dug"], unless: [], text: "There is a neat hole in the sand bank." },
       ],
+      hints: [
+        { needs: [], unless: ["flags.anemone_shut"], has: [], lacks: ["items.driftwood"], text: "TAKE DRIFTWOOD. It is longer than a finger, and that will matter soon." },
+        { needs: [], unless: ["flags.fuel_in"], has: [], lacks: ["items.driftwood"], text: "TAKE DRIFTWOOD. Something further on will want dry kindling." },
+        { needs: [], unless: ["flags.door_open"], has: [], lacks: [], text: "The tower is locked. West, in the rock pools, somebody is holding the key." },
+        { needs: [], unless: ["flags.sand_dug"], has: ["items.spade"], lacks: [], text: "The spade is for this. DIG SAND, from low down where it is clean." },
+        { needs: [], unless: ["flags.sand_dug"], has: [], lacks: [], text: "This sand is very white, and somebody used to want it. The shed north of the yard has a spade." },
+        { needs: [], unless: [], has: [], lacks: [], text: "The beach has nothing more for you. Go EAST." },
+      ],
       paintings: [
       ] },
     { id: "rooms.pools", x: 0, y: 2, behind: false, dark: false, title: "Rock Pools", text: "The tide has left a dozen small, complete worlds here. In the deepest sits an anemone as wide as a dinner plate, the red of sealing wax. The landing is back to the east.",
@@ -100,6 +109,12 @@ const WORLD = {
         { dir: "east", to: "rooms.shingle", needs: [], blocked: "You can't go that way yet." },
       ],
       extras: [
+      ],
+      hints: [
+        { needs: [], unless: ["flags.anemone_shut"], has: [], lacks: ["items.driftwood"], text: "EXAMINE ANEMONE. It stings, so bring something longer than a finger. There is driftwood on the landing." },
+        { needs: [], unless: ["flags.anemone_shut"], has: [], lacks: [], text: "The red lady is ticklish. TOUCH ANEMONE WITH DRIFTWOOD." },
+        { needs: [], unless: ["flags.door_open"], has: [], lacks: ["items.key"], text: "The anemone has let go of the key. TAKE KEY." },
+        { needs: [], unless: [], has: [], lacks: [], text: "The pools have nothing more for you. Go EAST." },
       ],
       paintings: [
       ] },
@@ -112,6 +127,13 @@ const WORLD = {
       extras: [
         { needs: ["flags.door_open"], unless: [], text: "The door stands open." },
       ],
+      hints: [
+        { needs: [], unless: ["flags.door_open"], has: [], lacks: ["items.key"], text: "The door wants its key. Somebody in the rock pools, west of the landing, is holding it." },
+        { needs: [], unless: ["flags.door_open"], has: [], lacks: [], text: "UNLOCK DOOR WITH KEY." },
+        { needs: [], unless: ["flags.lamp_full"], has: [], lacks: ["items.oilcan"], text: "Look in the shed first, to the NORTH. Everything in the tower is dry." },
+        { needs: [], unless: ["flags.sand_dug"], has: [], lacks: ["items.spade"], text: "There is a spade in the shed, to the NORTH. You will want it on the beach." },
+        { needs: [], unless: [], has: [], lacks: [], text: "The tower is open. Go EAST." },
+      ],
       paintings: [
       ] },
     { id: "rooms.shed", x: 2, y: 2, behind: true, dark: false, title: "Tarred Shed", text: "Coils of rope, a workbench, and the outline of every tool painted on the wall behind it. Most of the outlines are empty. The yard is south.",
@@ -119,6 +141,11 @@ const WORLD = {
         { dir: "south", to: "rooms.yard", needs: [], blocked: "You can't go that way yet." },
       ],
       extras: [
+      ],
+      hints: [
+        { needs: [], unless: ["flags.lamp_full"], has: [], lacks: ["items.oilcan"], text: "TAKE OIL CAN. Three things in the tower are thirsty." },
+        { needs: [], unless: ["flags.sand_dug"], has: [], lacks: ["items.spade"], text: "TAKE SPADE. The white grains on it are from the beach." },
+        { needs: [], unless: [], has: [], lacks: [], text: "The shed has nothing more for you. Go SOUTH." },
       ],
       paintings: [
       ] },
@@ -132,6 +159,22 @@ const WORLD = {
       extras: [
         { needs: ["flags.hatch_open"], unless: [], text: "The hatch is open, and cold air leans out of it." },
       ],
+      hints: [
+        { needs: [], unless: ["flags.lens_cast"], has: [], lacks: ["items.lantern"], text: "TAKE LANTERN. There is no daylight under the hatch." },
+        { needs: [], unless: ["flags.lamp_full"], has: [], lacks: ["items.oilcan"], text: "The lantern is empty and the hatch is rusty. There is oil in the shed, north of the yard." },
+        { needs: [], unless: ["flags.lantern_full"], has: [], lacks: [], text: "FILL LANTERN WITH OIL." },
+        { needs: [], unless: [], has: [], lacks: ["items.matches"], text: "You need matches. Try the kitchen, to the EAST." },
+        { needs: [], unless: ["flags.crab_fed"], has: [], lacks: ["items.kipper"], text: "There is a kipper in the kitchen, to the EAST. Somebody below is hungry." },
+        { needs: [], unless: ["flags.wheel_on"], has: [], lacks: ["items.wheel"], text: "Before you go down, look UP on the landing. There is a red wheel that belongs below." },
+        { needs: [], unless: ["flags.hatch_oiled"], has: [], lacks: [], text: "The hinges are one piece of rust. OIL HATCH." },
+        { needs: [], unless: ["flags.hatch_open"], has: [], lacks: [], text: "OPEN HATCH." },
+        { needs: [], unless: ["flags.sand_dug"], has: [], lacks: [], text: "One more thing from outside: white sand from the beach. Dig for it with the spade." },
+        { needs: [], unless: ["flags.lantern_lit", "flags.lens_cast"], has: [], lacks: [], text: "LIGHT LANTERN WITH MATCHES, before you go down." },
+        { needs: [], unless: ["flags.lens_cast"], has: [], lacks: [], text: "Your work is below now. Go DOWN." },
+        { needs: [], unless: ["flags.lens_set"], has: [], lacks: ["items.lens"], text: "Your new lens is still below. Go DOWN, with a light." },
+        { needs: [], unless: ["flags.clock_wound"], has: [], lacks: ["items.crank"], text: "The clockwork still wants its crank. It is below, in the office beside the glassworks." },
+        { needs: [], unless: [], has: [], lacks: [], text: "You have what the light needs. Go UP." },
+      ],
       paintings: [
         { needs: ["flags.hatch_open"], name: "hall-open" },
       ] },
@@ -140,6 +183,12 @@ const WORLD = {
         { dir: "west", to: "rooms.hall", needs: [], blocked: "You can't go that way yet." },
       ],
       extras: [
+      ],
+      hints: [
+        { needs: [], unless: ["flags.lens_cast"], has: [], lacks: ["items.matches"], text: "READ LOGBOOK, and then TAKE MATCHES. The keeper knew how to make a lens." },
+        { needs: [], unless: [], has: [], lacks: ["items.matches"], text: "TAKE MATCHES." },
+        { needs: [], unless: ["flags.crab_fed"], has: [], lacks: ["items.kipper"], text: "TAKE KIPPER. Not for you: somebody below is hungry." },
+        { needs: [], unless: [], has: [], lacks: [], text: "The recipe for a lens is in the logbook. Otherwise you are done here. Go WEST." },
       ],
       paintings: [
       ] },
@@ -150,6 +199,13 @@ const WORLD = {
       ],
       extras: [
         { needs: ["flags.clock_wound"], unless: [], text: "The gears tick round, unhurried." },
+      ],
+      hints: [
+        { needs: [], unless: ["flags.wheel_on"], has: [], lacks: ["items.wheel"], text: "TAKE WHEEL. It does nothing here, but far below a pump is missing it." },
+        { needs: [], unless: ["flags.clock_wound"], has: ["items.crank"], lacks: [], text: "The crank fits the square hole. TURN CLOCKWORK WITH CRANK." },
+        { needs: [], unless: ["flags.clock_wound"], has: [], lacks: [], text: "The clockwork wants its crank. Look for it far below, in an office." },
+        { needs: [], unless: ["flags.lens_set"], has: [], lacks: ["items.lens"], text: "The gears are turning. What the lamp still needs is a lens, and that is made far below." },
+        { needs: [], unless: [], has: [], lacks: [], text: "The gears are turning. Go UP." },
       ],
       paintings: [
       ] },
@@ -162,6 +218,16 @@ const WORLD = {
         { needs: [], unless: ["flags.lens_set"], text: "Where its lens should be there is an empty brass ring." },
         { needs: ["flags.lens_set"], unless: [], text: "The new lens sits in its ring and bends the whole horizon upside down." },
       ],
+      hints: [
+        { needs: [], unless: ["flags.lens_cast"], has: [], lacks: [], text: "Nobody sells a lens like that. The logbook in the kitchen says how to make one." },
+        { needs: [], unless: ["flags.lens_set"], has: [], lacks: ["items.lens"], text: "You have made a lens. Go and fetch it." },
+        { needs: [], unless: ["flags.lens_set"], has: [], lacks: [], text: "PUT LENS IN LAMP." },
+        { needs: [], unless: ["flags.lamp_full"], has: [], lacks: ["items.oilcan"], text: "The tank is dry. Fetch the oil can." },
+        { needs: [], unless: ["flags.lamp_full"], has: [], lacks: [], text: "The tank is dry. FILL LAMP WITH OIL." },
+        { needs: [], unless: ["flags.clock_wound"], has: [], lacks: [], text: "A light that stands still is some other lighthouse. Wind the clockwork on the landing below, with its crank." },
+        { needs: [], unless: [], has: [], lacks: ["items.matches"], text: "All that it needs now is a match. Fetch the matches." },
+        { needs: [], unless: [], has: [], lacks: [], text: "Everything is ready. LIGHT LAMP WITH MATCHES." },
+      ],
       paintings: [
         { needs: ["flags.lamp_lit"], name: "lamproom-lit" },
       ] },
@@ -171,6 +237,10 @@ const WORLD = {
       ],
       extras: [
       ],
+      hints: [
+        { needs: [], unless: [], has: [], lacks: ["items.feather"], text: "TAKE FEATHER. It doesn't help with the light, but it is worth having." },
+        { needs: [], unless: [], has: [], lacks: [], text: "Nothing here but the view. Go WEST." },
+      ],
       paintings: [
       ] },
     { id: "rooms.stair", x: 3, y: 3, behind: false, dark: true, title: "Under the Hatch", text: "Steps cut into the rock, worn hollow in the middle. Here and there one is missing altogether. They lead up to the hatch, and a passage runs east towards a smell of old grease.",
@@ -179,6 +249,12 @@ const WORLD = {
         { dir: "east", to: "rooms.pumps", needs: [], blocked: "You can't go that way yet." },
       ],
       extras: [
+      ],
+      hints: [
+        { needs: [], unless: ["flags.wheel_on"], has: [], lacks: ["items.wheel"], text: "EAST is a pump without its wheel. There was a red one on the landing in the tower." },
+        { needs: [], unless: ["flags.lens_cast"], has: [], lacks: [], text: "Mind the missing steps, and keep your light burning. Go EAST." },
+        { needs: [], unless: ["flags.lens_set"], has: [], lacks: ["items.lens"], text: "Your new lens is still in the glassworks. Go EAST." },
+        { needs: [], unless: [], has: [], lacks: [], text: "Go UP. The lamp is waiting." },
       ],
       paintings: [
       ] },
@@ -193,6 +269,14 @@ const WORLD = {
         { needs: [], unless: ["flags.drained"], text: "The ramp is flooded almost to the top." },
         { needs: ["flags.drained"], unless: [], text: "The pump nods slowly, and the ramp is wet but clear." },
       ],
+      hints: [
+        { needs: [], unless: ["flags.wheel_on"], has: [], lacks: ["items.wheel"], text: "The spindle is square and bare. The red wheel that fits it is on the landing in the tower." },
+        { needs: [], unless: ["flags.wheel_on"], has: [], lacks: [], text: "PUT WHEEL ON SPINDLE." },
+        { needs: [], unless: ["flags.drained"], has: [], lacks: [], text: "TURN WHEEL." },
+        { needs: [], unless: ["flags.lens_cast"], has: [], lacks: [], text: "The ramp is clear. Go DOWN." },
+        { needs: [], unless: ["flags.lens_set"], has: [], lacks: ["items.lens"], text: "Your new lens is still in the glassworks. Go DOWN." },
+        { needs: [], unless: [], has: [], lacks: [], text: "You have what you came for. Go WEST, and up." },
+      ],
       paintings: [
       ] },
     { id: "rooms.works", x: 4, y: 4, behind: false, dark: true, title: "Glassworks", text: "So this is where the lenses came from. A brick furnace squats against the rock with a crucible in its crown, and an iron lever beside it tips the crucible into a round mould. The ramp leads up, a tiled door is east, and a low tunnel goes west.",
@@ -204,6 +288,21 @@ const WORLD = {
       extras: [
         { needs: ["flags.furnace_lit"], unless: [], text: "The furnace roars, and the walls sweat." },
       ],
+      hints: [
+        { needs: [], unless: ["flags.fuel_in"], has: [], lacks: ["items.driftwood"], text: "The coal is damp, and wants dry wood under it. There was driftwood on the landing where you came ashore." },
+        { needs: [], unless: ["flags.fuel_in"], has: [], lacks: [], text: "PUT DRIFTWOOD IN FURNACE." },
+        { needs: [], unless: ["flags.furnace_lit"], has: [], lacks: ["items.matches"], text: "The fire is laid, and wants a match." },
+        { needs: [], unless: ["flags.furnace_lit"], has: [], lacks: [], text: "LIGHT FURNACE WITH MATCHES." },
+        { needs: [], unless: ["flags.sand_in"], has: ["items.sand"], lacks: [], text: "PUT SAND IN CRUCIBLE." },
+        { needs: [], unless: ["flags.salt_in"], has: ["items.crystal"], lacks: [], text: "PUT CRYSTAL IN CRUCIBLE." },
+        { needs: [], unless: ["flags.salt_in"], has: [], lacks: [], text: "The recipe wants vault salt. Go WEST, and be polite to whoever lives there." },
+        { needs: [], unless: ["flags.sand_dug"], has: [], lacks: [], text: "The recipe wants white sand. There is a bank of it on the beach, and a spade in the shed." },
+        { needs: [], unless: ["flags.sand_in"], has: [], lacks: [], text: "The recipe wants your white sand. Fetch it." },
+        { needs: [], unless: ["flags.lens_cast"], has: [], lacks: [], text: "Sand, salt and a fierce heat. PULL LEVER." },
+        { needs: [], unless: ["flags.lens_set"], has: [], lacks: ["items.lens"], text: "TAKE LENS. It has cooled enough." },
+        { needs: [], unless: ["flags.clock_wound"], has: [], lacks: ["items.crank"], text: "One more thing before you leave: look in the office, to the EAST." },
+        { needs: [], unless: [], has: [], lacks: [], text: "You have what you came for. Go UP." },
+      ],
       paintings: [
       ] },
     { id: "rooms.office", x: 5, y: 4, behind: false, dark: true, title: "Foreman's Office", text: "White tiles, a sloping desk and a row of pegs with nobody's coats. The water stood to the ceiling here, and it has left a skin of salt on everything. The glassworks is west.",
@@ -211,6 +310,11 @@ const WORLD = {
         { dir: "west", to: "rooms.works", needs: [], blocked: "You can't go that way yet." },
       ],
       extras: [
+      ],
+      hints: [
+        { needs: [], unless: ["flags.clock_wound"], has: [], lacks: ["items.crank"], text: "TAKE CRANK. It says where it wants to go." },
+        { needs: [], unless: [], has: [], lacks: ["items.heron"], text: "TAKE HERON. It doesn't help with the light, but it is worth having." },
+        { needs: [], unless: [], has: [], lacks: [], text: "Nobody has worked here for a long time. Go WEST." },
       ],
       paintings: [
       ] },
@@ -221,6 +325,12 @@ const WORLD = {
       ],
       extras: [
       ],
+      hints: [
+        { needs: [], unless: ["flags.crab_fed"], has: ["items.kipper"], lacks: [], text: "GIVE KIPPER TO CRAB." },
+        { needs: [], unless: ["flags.crab_fed"], has: [], lacks: [], text: "Don't fight the crab: feed it. There was a kipper in the keeper's kitchen." },
+        { needs: [], unless: ["flags.salt_in"], has: [], lacks: ["items.crystal"], text: "The way is free. Go WEST." },
+        { needs: [], unless: [], has: [], lacks: [], text: "Salt is no use without a fire. Go EAST." },
+      ],
       paintings: [
       ] },
     { id: "rooms.vault", x: 2, y: 4, behind: false, dark: true, title: "Salt Vault", text: "Your light goes into the walls and comes back from everywhere. The whole chamber is salt, clear as water, grown in cubes from the size of dice to the size of wardrobes. Openings lead east and west.",
@@ -230,6 +340,11 @@ const WORLD = {
       ],
       extras: [
       ],
+      hints: [
+        { needs: [], unless: ["flags.salt_in"], has: [], lacks: ["items.crystal"], text: "TAKE CRYSTAL. The keeper's recipe wants vault salt." },
+        { needs: [], unless: [], has: [], lacks: ["items.whistle"], text: "Something silver lies in the cave to the WEST." },
+        { needs: [], unless: [], has: [], lacks: [], text: "You have your salt. Go EAST, back to the furnace." },
+      ],
       paintings: [
       ] },
     { id: "rooms.cave", x: 1, y: 4, behind: false, dark: true, title: "Sea Cave", text: "The sea breathes in and out through a slot in the rock. A chimney of wedged boulders climbs up towards the landing. You could get up that way, but the last drop means nobody could come down it. The vault is east.",
@@ -238,6 +353,11 @@ const WORLD = {
         { dir: "up", to: "rooms.shingle", needs: [], blocked: "You can't go that way yet." },
       ],
       extras: [
+      ],
+      hints: [
+        { needs: [], unless: [], has: [], lacks: ["items.whistle"], text: "TAKE WHISTLE. It doesn't help with the light, but it is worth having." },
+        { needs: [], unless: ["flags.sand_dug"], has: [], lacks: [], text: "UP is the beach, with the white sand. But you can't come back down this way." },
+        { needs: [], unless: [], has: [], lacks: [], text: "EAST is the vault. UP is the beach, but you can't come back down this way." },
       ],
       paintings: [
       ] },
@@ -552,7 +672,8 @@ const WORLD = {
     { id: "verbs.inventory", words: ["inventory", "i", "inv"], free: false, otherwise: "Nothing comes of it." },
     { id: "verbs.wait", words: ["wait", "z"], free: false, otherwise: "Nothing comes of it." },
     { id: "verbs.score", words: ["score"], free: true, otherwise: "Nothing comes of it." },
-    { id: "verbs.help", words: ["help", "hint", "about"], free: true, otherwise: "Nothing comes of it." },
+    { id: "verbs.help", words: ["help", "about"], free: true, otherwise: "Nothing comes of it." },
+    { id: "verbs.hint", words: ["hint", "hints", "clue"], free: true, otherwise: "Nothing comes of it." },
     { id: "verbs.undo", words: ["undo"], free: true, otherwise: "Nothing comes of it." },
     { id: "verbs.save", words: ["save"], free: true, otherwise: "Nothing comes of it." },
     { id: "verbs.restore", words: ["restore", "load"], free: true, otherwise: "Nothing comes of it." },
@@ -587,6 +708,7 @@ const WORLD = {
 const MSG = {
   prompt: "> ",
   dark: "It is pitch dark. The steps behind you are the only ones you are sure of.",
+  hint_dark: "Light your lantern, if you have it with you, and oil and matches. Otherwise go back the way you came. In the dark the next step can be your last.",
   dark_title: "Darkness",
   fell: "You feel for the next step with your foot, and there isn't one.",
   here: "There is {item} here.",
@@ -617,7 +739,7 @@ const MSG = {
   restored: "Restored.",
   no_save: "There is no saved game that fits.",
   bye: "The sea goes on without you.",
-  help: "Type short commands, such as LOOK, EXAMINE DOOR, TAKE SPADE or LIGHT LANTERN WITH MATCHES. Move with NORTH, SOUTH, EAST, WEST, UP and DOWN, or N, S, E, W, U and D. INVENTORY (I) shows what you carry. SAVE, RESTORE, UNDO, RESTART, SCORE and QUIT do what they say. Look closely at things: most of them tell you what they want.",
+  help: "Type short commands, such as LOOK, EXAMINE DOOR, TAKE SPADE or LIGHT LANTERN WITH MATCHES. Move with NORTH, SOUTH, EAST, WEST, UP and DOWN, or N, S, E, W, U and D. INVENTORY (I) shows what you carry. SAVE, RESTORE, UNDO, RESTART, SCORE and QUIT do what they say. Look closely at things: most of them tell you what they want. When they don't, type HINT.",
 };
 const CARRIED = "carried";
 const HEADER = WORLD.id + "-save 1";
@@ -856,7 +978,17 @@ function step(s, input) {
   return { text: out, want: "" };
 }
 
+// The first hint of the room that applies.
+function hint(s) {
+  if (s.over) return MSG.over;
+  if (!lit(s)) return MSG.hint_dark;
+  const h = roomOf(s.room).hints.find(h => holds(s, h.needs, h.unless) &&
+    h.has.every(i => s.at[i] === CARRIED) && !h.lacks.some(i => s.at[i] === CARRIED));
+  return h ? h.text : MSG.nothing;
+}
+
 function freeVerb(s, verb) {
+  if (verb === "verbs.hint") return { text: hint(s) + "\n", want: "" };
   if (verb === "verbs.score") return { text: scoreLine(s, s.moves), want: "" };
   if (verb === "verbs.help") return { text: MSG.help + "\n", want: "" };
   if (verb === "verbs.undo") {
